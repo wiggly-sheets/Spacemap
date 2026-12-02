@@ -76,11 +76,44 @@ extension HUDDisplay {
         panel.setFrameOrigin(currentConfig.hudPosition.point(for: size, screen: screenFrame))
     }
 
+    /// All-spaces membership every HUD panel carries: one surface that stays
+    /// put while the grid under it changes space.
+    static let panelCollectionBehavior: NSWindow.CollectionBehavior = [
+        .canJoinAllSpaces, .stationary, .ignoresCycle
+    ]
+
+    /// AppKit leaves a panel registered to the space where it was last shown,
+    /// so an all-spaces HUD can stay invisible on every other space while its
+    /// keys still drive the grid. Re-register the panel on the active space,
+    /// then restore all-spaces membership so the next switch carries it along.
+    func reattachToActiveSpace(_ panel: NSPanel) {
+        // Each behavior change needs its own run-loop turn; the window server
+        // ignores a move that is undone in the same turn.
+        panel.collectionBehavior = .managed
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak panel] in
+            guard let panel, panel.isVisible else { return }
+            panel.collectionBehavior = .moveToActiveSpace
+            panel.orderFrontRegardless()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak panel] in
+                panel?.collectionBehavior = Self.panelCollectionBehavior
+            }
+        }
+    }
+
+    /// A space switch does not keep the HUD's registration, so every panel the
+    /// user can see has to be brought back to the space they just moved to.
+    func reattachVisiblePanelsToActiveSpace() {
+        if let panel, panel.isVisible { reattachToActiveSpace(panel) }
+        for displayPanel in displayPanels.values where displayPanel.isVisible {
+            reattachToActiveSpace(displayPanel)
+        }
+    }
+
     func makePanel() -> NSPanel {
         presenter.makePanel(PanelPresenter.Surface(
             level: .floating,
             hasShadow: currentConfig.hudShadow,
-            collectionBehavior: [.canJoinAllSpaces, .stationary, .ignoresCycle]
+            collectionBehavior: Self.panelCollectionBehavior
         ))
     }
 

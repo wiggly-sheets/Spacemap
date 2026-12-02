@@ -12,6 +12,9 @@ extension HUDDisplay {
             panel.orderFrontRegardless()
             return
         }
+        // A panel ordered out on one space can stay bound to it, and would then
+        // paint nowhere while the HUD believes it is presented.
+        reattachToActiveSpace(panel)
         // NSAnimationContext needs a running app; unit tests create windows but
         // do not spin an app event loop, so animate only in the real app.
         guard PanelPresenter.canAnimate(currentConfig.hudAnimationsEnabled) else {

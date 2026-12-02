@@ -54,9 +54,26 @@ final class HUDDisplay {
     var onSpaceDragStart: ((Int) -> Void)?
     var onWindowDragStart: ((Int) -> Void)?
 
+    /// The HUD stays up while the keys navigate spaces, so it has to follow
+    /// every switch instead of only the one it was presented on.
+    private var spaceObserver: NSObjectProtocol?
+
     init(yabaiService: YabaiService, themeStore: ThemeStore) {
         self.yabaiService = yabaiService
         self.themeStore = themeStore
+        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.reattachVisiblePanelsToActiveSpace()
+        }
+    }
+
+    deinit {
+        if let spaceObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver)
+        }
     }
 
     func updateConfig(_ config: SpacemapConfig) {

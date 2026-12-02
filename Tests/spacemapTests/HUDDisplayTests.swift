@@ -202,6 +202,38 @@ final class HUDDisplayTests: XCTestCase {
         XCTAssertFalse(panel.isVisible, "the retained panel must be ordered out")
     }
 
+    /// A panel ordered out on one space can stay bound to it; presenting again
+    /// must leave it registered on every space, not just the one it opened on.
+    func testPresentRestoresAllSpacesBehavior() throws {
+        hudDisplay.screenFramesOverride = [CGRect(x: 0, y: 0, width: 1440, height: 900)]
+        hudDisplay.updateState(cannedState())
+        let panel = try XCTUnwrap(hudDisplay.unifiedPanel)
+
+        let restored = expectation(description: "collection behavior restored")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { restored.fulfill() }
+        wait(for: [restored], timeout: 1)
+
+        XCTAssertEqual(panel.collectionBehavior, HUDDisplay.panelCollectionBehavior)
+    }
+
+    /// The keys keep the HUD up across a space switch, so a switch must bring
+    /// the visible panel along instead of leaving it behind.
+    func testSpaceChangeReattachesTheVisiblePanel() throws {
+        hudDisplay.screenFramesOverride = [CGRect(x: 0, y: 0, width: 1440, height: 900)]
+        hudDisplay.updateState(cannedState())
+        let panel = try XCTUnwrap(hudDisplay.unifiedPanel)
+
+        NSWorkspace.shared.notificationCenter.post(
+            name: NSWorkspace.activeSpaceDidChangeNotification,
+            object: nil
+        )
+        let restored = expectation(description: "collection behavior restored")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { restored.fulfill() }
+        wait(for: [restored], timeout: 1)
+
+        XCTAssertEqual(panel.collectionBehavior, HUDDisplay.panelCollectionBehavior)
+    }
+
     func testUpdateHoveredCellDoesNoRenderOrPreloadWork() {
         var config = SpacemapConfig.default
         config.cellStyle = .thumbnails
