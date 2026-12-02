@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-02
+
 ### Added
 - `[glyphStrip] plainPosition` and `plainMargin` place the strip on a display without a notch, independently from the notch anchors. Notch presets on a plain display no longer jump to the screen edge; the default is centred. Settings > Glyph Strip shows one position picker per screen type.
 
