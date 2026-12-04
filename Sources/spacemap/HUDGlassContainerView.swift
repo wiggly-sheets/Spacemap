@@ -89,7 +89,10 @@ final class HUDGlassContainerView: NSView {
             glass.isHidden = false
             // The public styles alone render nearly flat for third-party
             // views; the private variant picks the refractive finish.
-            GlassVariant.apply(glassAppearance.variant, to: glass)
+            let variant = glassAppearance.style == .tinted
+                ? GlassFinishes.tintedVariant(glassAppearance.variant)
+                : glassAppearance.variant
+            GlassVariant.apply(variant, to: glass)
             return
         }
         #endif

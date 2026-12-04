@@ -58,7 +58,7 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         let defaults = SpacemapConfig.default
         XCTAssertEqual(defaults.glassClearVariant, GlassFinishes.defaultIndex)
         XCTAssertEqual(defaults.glassRegularVariant, GlassFinishes.defaultIndex)
-        XCTAssertEqual(defaults.glassTintedVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(defaults.glassTintedVariant, GlassFinishes.defaultIndex(for: .tinted))
 
         var config = SpacemapConfig.default
         config.glassClearVariant = 21

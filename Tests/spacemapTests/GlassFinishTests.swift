@@ -15,11 +15,30 @@ final class GlassFinishTests: XCTestCase {
     }
 
     func testTintedUsesItsOwnNames() {
-        XCTAssertEqual(GlassFinishes.name(for: 0, style: .tinted), "Accent")
+        XCTAssertEqual(GlassFinishes.name(for: 2, style: .tinted), "Tangerine")
         XCTAssertEqual(GlassFinishes.name(for: 0, style: .clear), "Frosted")
-        XCTAssertEqual(GlassFinishes.name(for: 6, style: .tinted), "Midnight")
+        XCTAssertEqual(GlassFinishes.name(for: 6, style: .tinted), "Ember")
         XCTAssertEqual(GlassFinishes.name(for: 12, style: .clear), "Sheer")
         XCTAssertFalse(GlassFinishes.isCurated(12, style: .tinted))
+    }
+
+    func testOnlyTintBearingVariantsAreCuratedForTinted() {
+        // Measured on macOS 27: every other variant drops the accent entirely.
+        XCTAssertEqual(Set(GlassFinishes.all(for: .tinted).map(\.index)), [2, 4, 6, 9])
+        XCTAssertFalse(GlassFinishes.isCurated(0, style: .tinted))
+        XCTAssertFalse(GlassFinishes.isCurated(11, style: .tinted))
+        XCTAssertFalse(GlassFinishes.isCurated(15, style: .tinted))
+        XCTAssertEqual(GlassFinishes.defaultIndex(for: .tinted), 2)
+        XCTAssertEqual(GlassFinishes.defaultIndex(for: .clear), 0)
+    }
+
+    func testTintedVariantNeverFallsBackToUntintedGlass() {
+        for index in [2, 4, 5, 6, 9] {
+            XCTAssertEqual(GlassFinishes.tintedVariant(index), index)
+        }
+        for index in [0, 11, 15, 21] {
+            XCTAssertEqual(GlassFinishes.tintedVariant(index), GlassFinishes.defaultIndex(for: .tinted))
+        }
     }
 
     func testUncuratedValueKeepsACustomName() {

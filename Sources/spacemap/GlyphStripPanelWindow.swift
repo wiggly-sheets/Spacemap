@@ -115,7 +115,10 @@ final class GlyphStripContainerView: NSView {
             // alpha then carries the opacity without fading the glyphs, the way
             // macOS menu-bar overlays do it.
             addSubview(glass, positioned: .below, relativeTo: glyphs)
-            GlassVariant.apply(controller.glassVariant, to: glass)
+            let variant = controller.glassStyle == .tinted
+                ? GlassFinishes.tintedVariant(controller.glassVariant)
+                : controller.glassVariant
+            GlassVariant.apply(variant, to: glass)
             glass.tintColor = controller.glassTintColor
             glass.cornerRadius = backdrop.cornerRadius
             glass.frame = backdrop.rect

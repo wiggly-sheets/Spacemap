@@ -83,7 +83,10 @@ final class SpaceGlassHostView: NSView {
             glass.tintColor = appearance.tint
             glass.cornerRadius = appearance.cornerRadius
             glass.alphaValue = appearance.opacity
-            GlassVariant.apply(appearance.variant, to: glass)
+            let variant = appearance.tint == nil
+                ? appearance.variant
+                : GlassFinishes.tintedVariant(appearance.variant)
+            GlassVariant.apply(variant, to: glass)
             glass.isHidden = false
             applyCapture(image)
             return

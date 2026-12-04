@@ -97,7 +97,7 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
         var strip = GlyphStripConfig.default
         XCTAssertEqual(strip.glassClearVariant, GlassFinishes.defaultIndex)
         XCTAssertEqual(strip.glassRegularVariant, GlassFinishes.defaultIndex)
-        XCTAssertEqual(strip.glassTintedVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(strip.glassTintedVariant, GlassFinishes.defaultIndex(for: .tinted))
 
         strip.glassClearVariant = 99
         strip.glassRegularVariant = -4

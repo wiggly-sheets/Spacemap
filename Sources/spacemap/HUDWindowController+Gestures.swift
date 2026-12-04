@@ -6,6 +6,9 @@ extension HUDWindowController {
         gestureMonitor.onStep = { [weak self] direction in
             self?.navigate(direction: direction > 0 ? .right : .left)
         }
+        gestureMonitor.onStepRow = { [weak self] direction in
+            self?.navigate(direction: direction > 0 ? .down : .up)
+        }
         gestureMonitor.isHUDVisible = { [weak self] in self?.isVisible ?? false }
         gestureMonitor.isPointInHUD = { [weak self] point in
             guard let self else { return false }

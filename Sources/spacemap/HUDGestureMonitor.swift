@@ -40,11 +40,14 @@ final class HUDGestureMonitor {
     var onLaunch: (() -> Void)?
     /// +1 steps forward, -1 back.
     var onStep: ((Int) -> Void)?
+    /// +1 steps down a row, -1 up.
+    var onStepRow: ((Int) -> Void)?
     var isHUDVisible: () -> Bool = { false }
     var isPointInHUD: (CGPoint) -> Bool = { _ in false }
 
     private let eventTapHost: EventTapHost
     private var hudSwipe = HUDScrollSwipe()
+    private var hudRowSwipe = HUDScrollSwipe()
     private var launchSwipe = HUDScrollSwipe()
     private var launchCooldownUntil: TimeInterval = 0
 
@@ -79,16 +82,28 @@ final class HUDGestureMonitor {
         // Momentum would count a single flick twice.
         guard nsEvent.momentumPhase == [] else { return }
         let deltaX = nsEvent.scrollingDeltaX
-        guard abs(deltaX) > abs(nsEvent.scrollingDeltaY) else { return }
+        let deltaY = nsEvent.scrollingDeltaY
         let now = ProcessInfo.processInfo.systemUptime
 
         if isHUDVisible(), isPointInHUD(NSEvent.mouseLocation) {
-            if let direction = hudSwipe.feed(delta: deltaX, at: now) {
-                onStep?(direction)
+            if abs(deltaX) >= abs(deltaY) {
+                hudRowSwipe.reset()
+                if let direction = hudSwipe.feed(delta: deltaX, at: now) {
+                    onStep?(direction)
+                }
+            } else {
+                hudSwipe.reset()
+                if let direction = hudRowSwipe.feed(delta: deltaY, at: now) {
+                    onStepRow?(direction)
+                }
             }
             return
         }
         hudSwipe.reset()
+        hudRowSwipe.reset()
+
+        // Launch is a horizontal swipe only; a vertical flick must not open it.
+        guard abs(deltaX) > abs(deltaY) else { return }
 
         guard isLaunchEnabled,
               now >= launchCooldownUntil,

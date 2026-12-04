@@ -14,6 +14,21 @@ enum GlassFinishes {
     /// Neutral finish used by new configs.
     static let defaultIndex = 0
 
+    /// Tinted configs start on the first finish that actually shows the tint:
+    /// most variants swallow the accent, so a neutral default would look untinted.
+    static func defaultIndex(for style: HUDGlassStyle) -> Int {
+        style == .tinted ? 2 : 0
+    }
+
+    /// Variants measured to paint the accent over the desktop.
+    static let tintBearing: Set<Int> = [2, 4, 5, 6, 9]
+
+    /// Tinted glass must never render untinted, so a saved or custom variant
+    /// outside the tint-bearing set falls back to the tinted default.
+    static func tintedVariant(_ index: Int) -> Int {
+        tintBearing.contains(index) ? index : defaultIndex(for: .tinted)
+    }
+
     /// Clear and Regular share one set: the same `_variant` index reads as the
     /// same translucency family on either material.
     private static let material: [GlassFinish] = [
@@ -27,16 +42,13 @@ enum GlassFinishes {
         GlassFinish(index: 15, name: "Hairline"),
     ]
 
-    /// Tint hides most of the material, so the same indices render as
-    /// different looks and get their own names.
+    /// Only these variants paint the accent over the desktop. Every other
+    /// index drops the tint entirely, so a name for it would be a lie.
     private static let tinted: [GlassFinish] = [
-        GlassFinish(index: 0, name: "Accent"),
-        GlassFinish(index: 2, name: "Shaded Accent"),
-        GlassFinish(index: 4, name: "Ink"),
-        GlassFinish(index: 6, name: "Midnight"),
-        GlassFinish(index: 11, name: "Prism"),
-        GlassFinish(index: 14, name: "Crystal"),
-        GlassFinish(index: 15, name: "Hairline"),
+        GlassFinish(index: 9, name: "Apricot"),
+        GlassFinish(index: 2, name: "Tangerine"),
+        GlassFinish(index: 6, name: "Ember"),
+        GlassFinish(index: 4, name: "Umber"),
     ]
 
     static func all(for style: HUDGlassStyle) -> [GlassFinish] {

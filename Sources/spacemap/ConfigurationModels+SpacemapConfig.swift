@@ -90,7 +90,7 @@ struct SpacemapConfig: Equatable {
     /// Private `NSGlassEffectView._variant` finish per glass style, 0...21.
     var glassClearVariant: Int = GlassFinishes.defaultIndex
     var glassRegularVariant: Int = GlassFinishes.defaultIndex
-    var glassTintedVariant: Int = GlassFinishes.defaultIndex
+    var glassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     /// Material tinted glass draws over; tint is the theme accent.
     var glassTintedMaterial: HUDGlassMaterial = .clear
     /// Per-style background opacities. Used unless `matchBackgroundOpacity`.
@@ -104,7 +104,7 @@ struct SpacemapConfig: Equatable {
     var spacesGlassStyle: HUDGlassStyle = .clear
     var spacesGlassClearVariant: Int = GlassFinishes.defaultIndex
     var spacesGlassRegularVariant: Int = GlassFinishes.defaultIndex
-    var spacesGlassTintedVariant: Int = GlassFinishes.defaultIndex
+    var spacesGlassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     var spacesGlassTintedMaterial: HUDGlassMaterial = .clear
     var spacesOpacity: Double = 0.5
     var spacesCornerRadius: Double = 4
