@@ -97,7 +97,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `spaceDragFocus` | `DragFocusMode` | `stay` | — | Focus after rearranging spaces |
 | `windowDragFocus` | `DragFocusMode` | `destination` | — | Focus after moving an app icon |
 | `hudAnimationsEnabled` / `hudAnimationStyle` / `hudAnimationSpeed` | Bool / String / String | true / `natural` / `regular` | `natural‖springy‖fast`; `regular‖fast‖veryFast‖slow‖verySlow` | HUD fade and cell-change motion; speed scales the duration; off is instant |
-| `hudSearchMode` | String | `smart` | `spaces‖windows‖smart` | What typed letters match: space names, window titles and app names, or a unique space name first |
+| `hudSearchMode` | String | `smart` | `spaces‖windows‖smart` | What typed letters match: space names, window titles and app names, or a unique space name first. `/` or Command-F starts a text-only window search |
 | `hudSwipeLaunch` | String | `off` | `off‖modifier` | Trackpad launch: a horizontal swipe with the modifier held opens or closes the HUD |
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
 | `hudSwipeInverted` | Bool | `false` | | Reverse the system scrolling direction for HUD swipes |

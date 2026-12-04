@@ -102,18 +102,12 @@ extension GlyphStripStatusView {
     /// Hover sized to the glyph line box and centred, so the menu bar highlight
     /// keeps the same margin on all four sides instead of hugging one edge.
     private func hoverRect(for index: Int, in layout: GlyphStrip.SegmentLayout) -> CGRect? {
-        guard let controller, let slot = layout.slot(index) else { return nil }
-        let runHeight = controller.runHeight(forSegment: index)
-        let padding = controller.hoverPadding
-        let sideGap = max((slot.height - min(runHeight, slot.height)) / 2 - padding, 0)
-        return GlyphStrip.hoverFill(
-            segmentRect: slot.insetBy(dx: GlyphStripPanelController.segmentPadding, dy: 0),
-            runHeight: runHeight,
-            padding: padding,
-            cornerRadius: controller.hoverCornerRadius,
-            within: bounds,
-            horizontalPadding: sideGap
-        )?.rect
+        guard let slot = layout.slot(index) else { return nil }
+        // Equal inset on every edge: glyph metrics make an ink-tight rect read
+        // lopsided once the menu bar crops it, so the slot is the reference.
+        let inset = max(GlyphStripPanelController.segmentPadding - (controller?.hoverPadding ?? 0), 0)
+        let rect = slot.insetBy(dx: inset, dy: inset).intersection(bounds)
+        return rect.width > 0 && rect.height > 0 ? rect : nil
     }
 
     func drawHighlight(for rect: CGRect?, color: NSColor, opacity: CGFloat, inset: CGFloat = 3) {

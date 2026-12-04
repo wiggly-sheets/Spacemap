@@ -41,9 +41,10 @@ extension HUDInput {
             let ss = state.displayIndex(forSpace: currentIdx).map { state.spaces(forDisplay: $0) } ?? state.spaces
             target = SpaceNavigator.destination(
                 from: currentIdx,
-                visibleSpaceIndices: SpaceNavigator.navigableSpaceIndices(
-                    activeSpaceIndices: ss.map(\.index),
-                    maxSpaces: config?.maxSpaces ?? 10
+                visibleSpaceIndices: GridLayout.visibleSpaceIndices(
+                    maxSpaces: config?.maxSpaces ?? 10,
+                    showMode: config?.showMode ?? .all,
+                    activeIndices: Set(ss.map(\.index))
                 ),
                 columns: config?.cols ?? 8,
                 direction: direction
@@ -52,7 +53,7 @@ extension HUDInput {
             target = SpaceNavigator.destinationAcrossDisplays(
                 from: currentIdx,
                 displaySpaceIndices: state.populatedDisplayIndices.map { state.spaces(forDisplay: $0).map(\.index) },
-                maxSpaces: config?.maxSpaces ?? 10,
+                maxSpaces: min(max(config?.maxSpaces ?? 10, state.spaces.map(\.index).max() ?? 0), 16),
                 columns: config?.cols ?? 8,
                 direction: direction
             )
@@ -66,6 +67,8 @@ extension HUDInput {
             }
             return
         }
+        // A drawn placeholder cell is not a space: never jump onto one.
+        guard state.spaces.contains(where: { $0.index == target }) else { return }
         jump(to: target)
     }
 
@@ -117,7 +120,7 @@ extension HUDInput {
             // do not exist yet; navigation must not land on one of those.
             return SpaceNavigator.navigableSpaceIndices(
                 activeSpaceIndices: state.spaces.map(\.index),
-                maxSpaces: state.config.maxSpaces
+                maxSpaces: min(max(state.config.maxSpaces, state.spaces.map(\.index).max() ?? 0), 16)
             )
         case .separate:
             guard let currentIdx = lastFocusedSpaceIndex,
