@@ -16,22 +16,19 @@ struct SettingsSpaceNames: View {
     @State private var newProfileName: String = ""
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Space Names").settingsAnchor("spaceNames.names")) {
+        Section(header: SettingsSectionHeader(title: "Space Names", help: "Each input corresponds to its space number, up to Max Spaces.\nShows names derived from each space's apps. Custom names return when you switch back.").settingsAnchor("spaceNames.names")) {
             Picker("Names", selection: $namingMode) {
                 Text("Custom").tag(SpaceNamingMode.custom)
                 Text("Auto from apps").tag(SpaceNamingMode.auto)
             }
             if namingMode == .auto {
-                stepper("Apps per name", value: $autoNameAppCount, range: 1...3)
-                SettingsFootnote(text: "Each space shows up to \(autoNameAppCount) window apps, in window order.")
+                stepper("Apps per name", value: $autoNameAppCount, range: 1...3, help: "Each space shows up to \(autoNameAppCount) window apps, in window order.")
             }
             Toggle("Show Space Names", isOn: $showSpaceNames)
 
             if showSpaceNames {
                 if namingMode == .custom {
-                    SettingsFootnote(text: "Each input corresponds to its space number, up to Max Spaces.")
                 } else {
-                    SettingsFootnote(text: "Shows names derived from each space's apps. Custom names return when you switch back.")
                 }
                 ForEach(1...max(1, maxSpaces), id: \.self) { spaceIndex in
                     HStack {
@@ -50,8 +47,7 @@ struct SettingsSpaceNames: View {
             }
         }
 
-        Section(header: SettingsSectionHeader(title: "Space Name Profiles").settingsAnchor("spaceNames.profiles")) {
-            SettingsFootnote(text: "Each profile stores a set of space names. Switch profiles from the menu bar or here.")
+        Section(header: SettingsSectionHeader(title: "Space Name Profiles", help: "Each profile stores a set of space names. Switch profiles from the menu bar or here.").settingsAnchor("spaceNames.profiles")) {
 
             if profiles.isEmpty {
                 Text("No profiles. Click + to add one.")

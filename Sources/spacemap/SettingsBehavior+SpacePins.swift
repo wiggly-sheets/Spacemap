@@ -4,7 +4,7 @@ import SwiftUI
 /// the source line limit.
 extension SettingsBehavior {
     var spacePinsSection: some View {
-        Section(header: SettingsSectionHeader(title: "Space Pins").settingsAnchor("behavior.spacePins")) {
+        Section(header: SettingsSectionHeader(title: "Space Pins", help: "Pinned apps open on their space. Spacemap adds runtime yabai rules and re-adds them after a restart; .yabairc is untouched.").settingsAnchor("behavior.spacePins")) {
             ForEach(spacePins.keys.sorted(), id: \.self) { app in
                 HStack {
                     Text(app)
@@ -49,12 +49,11 @@ extension SettingsBehavior {
                     .textSelection(.enabled)
                     .foregroundStyle(.secondary)
             }
-            SettingsFootnote(text: "Pinned apps open on their space. Spacemap adds runtime yabai rules and re-adds them after a restart; .yabairc is untouched.")
         }
     }
 
     var spaceTemplatesSection: some View {
-        Section(header: SettingsSectionHeader(title: "Space Templates").settingsAnchor("behavior.spaceTemplates")) {
+        Section(header: SettingsSectionHeader(title: "Space Templates", help: "A template sets the focused space's layout and pins its apps there. Apply by hotkey, --space-template NAME or spacemap://space-template/ link.").settingsAnchor("behavior.spaceTemplates")) {
             ForEach(spaceTemplates.keys.sorted(), id: \.self) { name in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -92,7 +91,6 @@ extension SettingsBehavior {
                 }
                 .disabled(newTemplateName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            SettingsFootnote(text: "A template sets the focused space's layout and pins its apps there. Apply by hotkey, --space-template NAME or spacemap://space-template/ link.")
         }
     }
 

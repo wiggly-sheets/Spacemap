@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The HUD grows rows instead of hiding spaces. `maxSpaces` still picks the default shape, but every space yabai reports is shown, up to 16: 10 spaces at 4 columns now render three rows rather than dropping spaces 9 and 10.
-- Settings help text moved behind info bubbles: hover the marker for the tooltip, click to pin it. Most texts are shorter.
+- Settings help moved out of the rows: each pane carries its notes in an info bubble beside the section title, and simple toggles and steppers show the marker next to their own label. Hover shows the tooltip, click pins it. Most texts are shorter.
 - Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Wash (9), Vivid (2), Deep (6), Muted (4) — names describe the tint, not a colour, and only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Vivid for tinted; a saved number outside the list still applies and shows as Custom. The Tinted Material selector is gone: clear and regular materials render identically under a tint on macOS 27, so the saved `glassTintedMaterial` value is accepted but has no visible effect.
 
 ### Fixed

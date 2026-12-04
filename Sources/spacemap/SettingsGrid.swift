@@ -31,7 +31,7 @@ struct SettingsGrid: View {
     }
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Grid").settingsAnchor("grid")) {
+        Section(header: SettingsSectionHeader(title: "Grid", help: "Used by hybrid and icon cells. App Font Glyphs need the sketchybar-app-font installed.\nThe strip follows the cell icon style.").settingsAnchor("grid")) {
             Picker("Max Spaces", selection: $maxSpaces) {
                 ForEach(maxSpacesOptions, id: \.self) { n in
                     Text("\(n)").tag(n)
@@ -102,8 +102,7 @@ struct SettingsGrid: View {
                 }
             }
             if cellStyle == .thumbnails {
-                Toggle("Show Wallpaper in Thumbnails", isOn: $showThumbnailWallpaper)
-                SettingsFootnote(text: "Draws the wallpaper behind windows. Off is easier to read on busy desktops.")
+                settingsToggle("Show Wallpaper in Thumbnails", isOn: $showThumbnailWallpaper, help: "Draws the wallpaper behind windows. Off is easier to read on busy desktops.")
             }
 
             Toggle(showSpaceNumbersTitle, isOn: $showSpaceNumbers)
@@ -112,8 +111,7 @@ struct SettingsGrid: View {
             if showSpaceLayout {
                 Toggle("Show BSP Layout (b)", isOn: $showBSPLayoutBadge)
                 Toggle("Show Stack Layout (s)", isOn: $showStackLayoutBadge)
-                Toggle("Show Float Layout (f)", isOn: $showFloatLayoutBadge)
-                SettingsFootnote(text: "Which layout letters the badge draws. Hiding a letter only blanks the badge.")
+                settingsToggle("Show Float Layout (f)", isOn: $showFloatLayoutBadge, help: "Which layout letters the badge draws. Hiding a letter only blanks the badge.")
             }
             Toggle("Show Icon Strip", isOn: $showIconStrip)
 
@@ -123,7 +121,6 @@ struct SettingsGrid: View {
                     Text("Native App Icons").tag(GlyphStripIconSource.nativeIcons)
                     Text("App Font Glyphs").tag(GlyphStripIconSource.sbarFont)
                 }
-                SettingsFootnote(text: "Used by hybrid and icon cells. App Font Glyphs need the sketchybar-app-font installed.")
 
                 Toggle("Separate Icon Strip Style", isOn: $hudIconStripSeparate)
                 if hudIconStripSeparate {
@@ -132,7 +129,6 @@ struct SettingsGrid: View {
                         Text("App Font Glyphs").tag(GlyphStripIconSource.sbarFont)
                     }
                 } else {
-                    SettingsFootnote(text: "The strip follows the cell icon style.")
                 }
             }
         }

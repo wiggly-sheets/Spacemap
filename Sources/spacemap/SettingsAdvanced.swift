@@ -36,7 +36,7 @@ struct SettingsAdvanced: View {
     }
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Permissions").settingsAnchor("advanced.permissions")) {
+        Section(header: SettingsSectionHeader(title: "Permissions", help: "After changing a permission, come back here; the status refreshes. macOS prompts once, then opens System Settings.\nScreen Recording is checked at launch. Relaunch after granting it or thumbnails stay empty.").settingsAnchor("advanced.permissions")) {
             VStack(alignment: .leading, spacing: 12) {
                 PermissionRow(
                     title: "Accessibility",
@@ -68,13 +68,11 @@ struct SettingsAdvanced: View {
                     }
                 )
 
-                SettingsFootnote(text: "After changing a permission, come back here; the status refreshes. macOS prompts once, then opens System Settings.")
 
                 Button("Relaunch Spacemap") {
                     SystemPermissions.relaunch()
                 }
                 .liquidGlassButtonStyle()
-                SettingsFootnote(text: "Screen Recording is checked at launch. Relaunch after granting it or thumbnails stay empty.")
             }
             .padding(.vertical, 4)
         }
@@ -82,7 +80,7 @@ struct SettingsAdvanced: View {
             refresh()
         }
 
-        Section(header: SettingsSectionHeader(title: "Diagnostics").settingsAnchor("advanced.diagnostics")) {
+        Section(header: SettingsSectionHeader(title: "Diagnostics", help: "Confirms yabai is running and its signals can reach Spacemap's Unix socket.\nRegular app windows are always shown, whether tiled or floating.").settingsAnchor("advanced.diagnostics")) {
             VStack(alignment: .leading, spacing: 12) {
                 DiagnosticStatusRow(title: "Yabai Process", isHealthy: isYabaiHealthy)
                 DiagnosticStatusRow(title: "Spacemap Signal Socket", isHealthy: isSocketHealthy)
@@ -93,7 +91,6 @@ struct SettingsAdvanced: View {
                 .disabled(isRefreshingDiagnostics)
                 .liquidGlassButtonStyle()
 
-                SettingsFootnote(text: "Confirms yabai is running and its signals can reach Spacemap's Unix socket.")
 
                 Picker("Socket Health Interval (s)", selection: $socketHealthInterval) {
                     ForEach(socketHealthOptions, id: \.self) { v in
@@ -103,14 +100,12 @@ struct SettingsAdvanced: View {
 
                 Toggle("Show Extra Windows", isOn: $showExtraWindows)
 
-                SettingsFootnote(text: "Regular app windows are always shown, whether tiled or floating.")
             }
             .padding(.vertical, 4)
         }
 
-        Section(header: SettingsSectionHeader(title: "Config Presets").settingsAnchor("advanced.presets")) {
+        Section(header: SettingsSectionHeader(title: "Config Presets", help: "One complete config.toml per preset in ~/.config/spacemap/presets. Applying saves current settings into the outgoing preset first.\nImport replaces the current config file. Font install state is not exported.").settingsAnchor("advanced.presets")) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingsFootnote(text: "One complete config.toml per preset in ~/.config/spacemap/presets. Applying saves current settings into the outgoing preset first.")
 
                 HStack(spacing: 8) {
                     Picker("Preset", selection: $selectedPreset) {
@@ -150,7 +145,6 @@ struct SettingsAdvanced: View {
                     Button("Export Config…") { exportConfig() }
                     Button("Import Config…") { importConfig() }
                 }
-                SettingsFootnote(text: "Import replaces the current config file. Font install state is not exported.")
 
                 if let presetMessage {
                     SettingsFootnote(text: presetMessage)

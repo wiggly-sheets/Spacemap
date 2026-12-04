@@ -3,63 +3,22 @@ import AppKit
 
 struct SettingsSectionHeader: View {
     let title: String
+    var help: String? = nil
 
     var body: some View {
         // The type is `String` because some call sites build names at runtime;
         // routing through `LocalizedStringKey` still lets literal titles hit
         // the strings table, which `Text(String)` would bypass.
-        Text(LocalizedStringKey(stringLiteral: title))
-            .font(.title2.weight(.semibold))
-            .textCase(nil)
-            .foregroundStyle(.primary)
-            .padding(.bottom, 4)
-    }
-}
-
-struct DiagnosticStatusRow: View {
-    let title: String
-    let isHealthy: Bool?
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 10, height: 10)
+        HStack(spacing: 6) {
             Text(LocalizedStringKey(stringLiteral: title))
-            Spacer()
-            Text(LocalizedStringKey(stringLiteral: statusText))
-                .foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var statusColor: Color {
-        guard let isHealthy else { return .secondary }
-        return isHealthy ? .green : .red
-    }
-
-    private var statusText: String {
-        guard let isHealthy else { return "Checking…" }
-        return isHealthy ? "Running" : "Unavailable"
-    }
-}
-
-/// Named glass finishes, with saved values outside the curated list kept
-/// visible so an old config never loses its look silently.
-struct GlassFinishPicker: View {
-    let label: String
-    let style: HUDGlassStyle
-    @Binding var selection: Int
-
-    var body: some View {
-        Picker(label, selection: $selection) {
-            ForEach(GlassFinishes.all(for: style)) { finish in
-                Text(finish.name).tag(finish.index)
-            }
-            if !GlassFinishes.isCurated(selection, style: style) {
-                Text(GlassFinishes.name(for: selection, style: style)).tag(selection)
+                .font(.title2.weight(.semibold))
+                .textCase(nil)
+                .foregroundStyle(.primary)
+            if let help {
+                SettingsHelpBadge(text: help)
             }
         }
+        .padding(.bottom, 4)
     }
 }
 
@@ -98,10 +57,12 @@ func stepper(
     _ label: String,
     value: Binding<Double>,
     range: ClosedRange<Double>,
-    step: Double = 1
+    step: Double = 1,
+    help: String? = nil
 ) -> some View {
     HStack {
         Text(label)
+        if let help { SettingsHelpBadge(text: help) }
         Spacer()
         Text(String(format: step < 1 ? "%.2f" : "%.0f", value.wrappedValue))
             .foregroundStyle(.secondary)
@@ -114,10 +75,12 @@ func stepper(
 func stepper(
     _ label: String,
     value: Binding<Int>,
-    range: ClosedRange<Int>
+    range: ClosedRange<Int>,
+    help: String? = nil
 ) -> some View {
     HStack {
         Text(label)
+        if let help { SettingsHelpBadge(text: help) }
         Spacer()
         Text("\(value.wrappedValue)")
             .foregroundStyle(.secondary)

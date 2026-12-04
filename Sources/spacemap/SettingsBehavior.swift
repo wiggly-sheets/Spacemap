@@ -99,7 +99,7 @@ struct SettingsBehavior: View {
     }
 
     private var hotkeysSection: some View {
-        Section(header: SettingsSectionHeader(title: "Hotkeys").settingsAnchor("behavior.hotkeys")) {
+        Section(header: SettingsSectionHeader(title: "Hotkeys", help: "Optional. Keeps the HUD open until a hotkey hides it. The glyph strip hotkey toggles the menu-bar strip.\nTyping a space name jumps to it. Needs space names shown.").settingsAnchor("behavior.hotkeys")) {
             HotkeyRecorder(
                 label: "Hotkey",
                 hotkey: $hotkeyString,
@@ -139,7 +139,6 @@ struct SettingsBehavior: View {
                         pinnedHotkeyString = "none"
                     }
                 }
-            SettingsFootnote(text: "Optional. Keeps the HUD open until a hotkey hides it. The glyph strip hotkey toggles the menu-bar strip.")
 
             Toggle("Jump to Space with Number Keys", isOn: $jumpToSpaceEnabled)
 
@@ -153,13 +152,12 @@ struct SettingsBehavior: View {
                     .foregroundStyle(showSpaceNames ? .primary : .secondary)
             }
             .disabled(!showSpaceNames)
-            SettingsFootnote(text: "Typing a space name jumps to it. Needs space names shown.")
 
         }
     }
 
     private var hudKeySection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD Keys").settingsAnchor("behavior.hudKeys")) {
+        Section(header: SettingsSectionHeader(title: "HUD Keys", help: "Defaults are vim keys and arrows. Clear a shortcut to unbind it.").settingsAnchor("behavior.hudKeys")) {
             ForEach(HUDCommand.allCases, id: \.rawValue) { command in
                 HUDKeyBindingEditor(
                     label: command.label,
@@ -170,12 +168,11 @@ struct SettingsBehavior: View {
                     coordinator: hotkeyRecorderCoordinator
                 )
             }
-            SettingsFootnote(text: "Defaults are vim keys and arrows. Clear a shortcut to unbind it.")
         }
     }
 
     private var hudSection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD").settingsAnchor("behavior.hud")) {
+        Section(header: SettingsSectionHeader(title: "HUD", help: "Drag the HUD to reposition. Position is saved automatically.").settingsAnchor("behavior.hud")) {
             GlassSegmentedPicker("HUD Position", selection: $hudPositionKind, options: [
                 (title: "Center", value: .center),
                 (title: "Top", value: .top),
@@ -184,7 +181,6 @@ struct SettingsBehavior: View {
             ])
 
             if case .custom = hudPositionKind {
-                SettingsFootnote(text: "Drag the HUD to reposition. Position is saved automatically.")
             }
 
             stepper("Auto-hide Timeout (s) (0 = disabled):", value: $autoHideTimeout, range: 0...60)
@@ -201,8 +197,7 @@ struct SettingsBehavior: View {
             SettingsFootnote(text: displayNavigationWrap == .within
                 ? "Keeps navigation within the display containing the focused space."
                 : "Allows navigation to wrap from one display's spaces into another's.")
-            Toggle("Create Missing Spaces on Jumps", isOn: $hudCreatesMissingSpaces)
-            SettingsFootnote(text: "Jumps past the last space create the gap first, then focus the target.")
+            settingsToggle("Create Missing Spaces on Jumps", isOn: $hudCreatesMissingSpaces, help: "Jumps past the last space create the gap first, then focus the target.")
         }
     }
 
@@ -233,12 +228,10 @@ struct SettingsBehavior: View {
     }
 
     private var feedbackSection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD Feedback").settingsAnchor("behavior.feedback")) {
-            Toggle("Show HUD on Space Change", isOn: $showHUDOnSpaceChange)
-            SettingsFootnote(text: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
+        Section(header: SettingsSectionHeader(title: "HUD Feedback", help: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.\nNatural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.\nStretches or shortens every HUD animation. Regular is the reference length.\nWhat typed letters match: space names, window titles and app names, or the space name first when unique.").settingsAnchor("behavior.feedback")) {
+            settingsToggle("Show HUD on Space Change", isOn: $showHUDOnSpaceChange, help: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
 
-            Toggle("HUD Animations", isOn: $hudAnimationsEnabled)
-            SettingsFootnote(text: "Animates the HUD fade, highlights and add/delete changes. Off makes them instant.")
+            settingsToggle("HUD Animations", isOn: $hudAnimationsEnabled, help: "Animates the HUD fade, highlights and add/delete changes. Off makes them instant.")
             if hudAnimationsEnabled {
                 Picker("Entrance", selection: $hudEntranceStyle) {
                     ForEach(HUDEntranceStyle.allCases) { style in
@@ -246,7 +239,6 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.")
 
                 Picker("Motion", selection: $hudAnimationStyle) {
                     ForEach(HUDAnimationStyle.allCases) { style in
@@ -254,7 +246,6 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "Natural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.")
 
                 Picker("Speed", selection: $hudAnimationSpeed) {
                     ForEach(HUDAnimationSpeed.allCases) { speed in
@@ -262,7 +253,6 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "Stretches or shortens every HUD animation. Regular is the reference length.")
             }
 
             Picker("Search", selection: $hudSearchMode) {
@@ -271,16 +261,14 @@ struct SettingsBehavior: View {
                 }
             }
             .pickerStyle(.menu)
-            SettingsFootnote(text: "What typed letters match: space names, window titles and app names, or the space name first when unique.")
 
-            Toggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback)
-            SettingsFootnote(text: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
+            settingsToggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback, help: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
 
         }
     }
 
     private var menuBarSection: some View {
-        Section(header: SettingsSectionHeader(title: "Menu Bar").settingsAnchor("behavior.menuBar")) {
+        Section(header: SettingsSectionHeader(title: "Menu Bar", help: "Shows the configured workspace grid as dots, highlighting the focused space.\nDraws each space's window layout in the menu bar, one horizontal row.").settingsAnchor("behavior.menuBar")) {
             Picker("Show Spacemap In", selection: $presence) {
                 Text("Menu Bar").tag(AppPresence.menuBar)
                 Text("Dock").tag(AppPresence.dock)
@@ -303,9 +291,7 @@ struct SettingsBehavior: View {
                 }
 
                 if menuBarDisplayMode == .dots {
-                    SettingsFootnote(text: "Shows the configured workspace grid as dots, highlighting the focused space.")
                 } else if menuBarDisplayMode != .icon {
-                    SettingsFootnote(text: "Draws each space's window layout in the menu bar, one horizontal row.")
                 }
             }
 
@@ -313,11 +299,9 @@ struct SettingsBehavior: View {
     }
 
     private var menuBarStripSection: some View {
-        Section(header: SettingsSectionHeader(title: "Glyph Strip Menu Bar").settingsAnchor("behavior.menuBarStrip")) {
-            Toggle("Show Glyph Strip in Menu Bar", isOn: $glyphStripMenuBarItem)
-            SettingsFootnote(text: "Makes the strip a menu-bar item. Shape, glass, free placement and vertical layouts stop applying.")
+        Section(header: SettingsSectionHeader(title: "Glyph Strip Menu Bar", help: "Turn off in Glyph Strip > General to remove it; off returns it to the floating strip.").settingsAnchor("behavior.menuBarStrip")) {
+            settingsToggle("Show Glyph Strip in Menu Bar", isOn: $glyphStripMenuBarItem, help: "Makes the strip a menu-bar item. Shape, glass, free placement and vertical layouts stop applying.")
             if glyphStripMenuBarItem {
-                SettingsFootnote(text: "Turn off in Glyph Strip > General to remove it; off returns it to the floating strip.")
             }
         }
     }
@@ -338,12 +322,11 @@ struct SettingsBehavior: View {
     }
 
     private var appFontSection: some View {
-        Section(header: SettingsSectionHeader(title: "App Font").settingsAnchor("behavior.appFont")) {
+        Section(header: SettingsSectionHeader(title: "App Font", help: "Auto checks GitHub once a day for sketchybar-app-font updates.").settingsAnchor("behavior.appFont")) {
             GlassSegmentedPicker("Font Update Mode", selection: $appFontUpdateMode, options: [
                 (title: "Manual", value: .manual),
                 (title: "Auto", value: .auto),
             ])
-            SettingsFootnote(text: "Auto checks GitHub once a day for sketchybar-app-font updates.")
 
             HStack {
                 Text(installedFontVersion.isEmpty

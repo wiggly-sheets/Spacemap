@@ -25,12 +25,9 @@ struct SettingsGlyphStrip: View {
     }
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Glyph Strip").settingsAnchor("glyphStrip.general")) {
-            Toggle("Enabled", isOn: $glyphStrip.enabled)
-            SettingsFootnote(text: "Each space shows its index plus a glyph per window.")
-            SettingsFootnote(text: "To show the strip as a compact menu-bar item, use General > Glyph Strip Menu Bar.")
-            Toggle("Hide in Fullscreen", isOn: $glyphStrip.hideInFullscreen)
-            SettingsFootnote(text: "Hides the strip while another app is in native fullscreen.")
+        Section(header: SettingsSectionHeader(title: "Glyph Strip", help: "To show the strip as a compact menu-bar item, use General > Glyph Strip Menu Bar.\nPosition is stored per display type; a no-notch screen keeps its own.\nBeside Numbers keeps one row. Under Numbers stacks icons below the number.\nOne space per row for edge strips. Drag to place; position and display are saved per screen type.").settingsAnchor("glyphStrip.general")) {
+            settingsToggle("Enabled", isOn: $glyphStrip.enabled, help: "Each space shows its index plus a glyph per window.")
+            settingsToggle("Hide in Fullscreen", isOn: $glyphStrip.hideInFullscreen, help: "Hides the strip while another app is in native fullscreen.")
 
             if glyphStrip.displayMode == .floating {
             Picker("Position on Notched Screen", selection: $glyphStrip.position) {
@@ -45,7 +42,6 @@ struct SettingsGlyphStrip: View {
                 Text("Right Edge").tag(GlyphStripPosition.rightOfNotch)
                 Text("Custom").tag(GlyphStripPosition.custom)
             }
-            SettingsFootnote(text: "Position is stored per display type; a no-notch screen keeps its own.")
 
             if glyphStrip.position == .custom || glyphStrip.plainPosition == .custom {
                 Picker("Layout", selection: $glyphStrip.orientation) {
@@ -57,34 +53,27 @@ struct SettingsGlyphStrip: View {
                         Text("Beside Numbers").tag(GlyphStripVerticalLayout.inline)
                         Text("Under Numbers").tag(GlyphStripVerticalLayout.stacked)
                     }
-                    SettingsFootnote(text: "Beside Numbers keeps one row. Under Numbers stacks icons below the number.")
                 }
-                SettingsFootnote(text: "One space per row for edge strips. Drag to place; position and display are saved per screen type.")
-                Toggle("Lock Position", isOn: $glyphStrip.lockPosition)
-                SettingsFootnote(text: "Locks the strip where both screen types use Custom. Off by default.")
+                settingsToggle("Lock Position", isOn: $glyphStrip.lockPosition, help: "Locks the strip where both screen types use Custom. Off by default.")
             }
 
             if glyphStrip.position == .leftOfNotch || glyphStrip.position == .rightOfNotch {
-                stepper("Notch Margin", value: $glyphStrip.margin, range: 0...40, step: 1)
-                SettingsFootnote(text: "Gap between the strip and the edge of the notch area.")
+                stepper("Notch Margin", value: $glyphStrip.margin, range: 0...40, step: 1, help: "Gap between the strip and the edge of the notch area.")
             }
             if glyphStrip.plainPosition == .leftOfNotch || glyphStrip.plainPosition == .rightOfNotch {
-                stepper("Edge Margin", value: $glyphStrip.plainMargin, range: 0...40, step: 1)
-                SettingsFootnote(text: "Gap between the strip and the screen edge on a display without a notch.")
+                stepper("Edge Margin", value: $glyphStrip.plainMargin, range: 0...40, step: 1, help: "Gap between the strip and the screen edge on a display without a notch.")
             }
             }
 
             Toggle("Same Padding on All Sides", isOn: $glyphStrip.lockPadding)
             if glyphStrip.lockPadding {
-                stepper("Padding", value: $glyphStrip.padding, range: 0...40, step: 1)
-                SettingsFootnote(text: "Space between the glyphs and the strip edge, on every side.")
+                stepper("Padding", value: $glyphStrip.padding, range: 0...40, step: 1, help: "Space between the glyphs and the strip edge, on every side.")
             } else {
                 stepper("Horizontal Padding", value: $glyphStrip.horizontalPadding, range: 0...40, step: 1)
-                stepper("Vertical Padding", value: $glyphStrip.verticalPadding, range: 0...40, step: 1)
-                SettingsFootnote(text: "Separate left/right and top/bottom padding.")
+                stepper("Vertical Padding", value: $glyphStrip.verticalPadding, range: 0...40, step: 1, help: "Separate left/right and top/bottom padding.")
             }
 
-            Section(header: SettingsSectionHeader(title: "Contents").settingsAnchor("glyphStrip.contents")) {
+            Section(header: SettingsSectionHeader(title: "Contents", help: "Names come from the active profile. Unnamed spaces keep their number; names are shortened past 12 characters. Names mode drops the layout suffix.\nFloating spaces are marked f, stack spaces s, bsp spaces b. Each letter can be hidden.\nApp Font draws sketchybar-app-font glyphs. Native Icons draws app icons, falling back to glyphs then initials.").settingsAnchor("glyphStrip.contents")) {
                 Toggle(showSpaceNumbersTitle, isOn: $glyphStrip.showSpaceNumbers)
                 if glyphStrip.showSpaceNumbers {
                     Picker("Space Labels", selection: $glyphStrip.spaceLabelStyle) {
@@ -92,7 +81,6 @@ struct SettingsGlyphStrip: View {
                         Text("Names").tag(GlyphStripSpaceLabelStyle.names)
                         Text("Number and Name").tag(GlyphStripSpaceLabelStyle.both)
                     }
-                    SettingsFootnote(text: "Names come from the active profile. Unnamed spaces keep their number; names are shortened past 12 characters. Names mode drops the layout suffix.")
                 }
                 Toggle("Show Layout Suffix (f / s / b)", isOn: $glyphStrip.showLayoutSuffix)
                 if glyphStrip.showLayoutSuffix {
@@ -100,25 +88,20 @@ struct SettingsGlyphStrip: View {
                     Toggle("Show Stack Layout (s)", isOn: $glyphStrip.showStackLayoutBadge)
                     Toggle("Show Float Layout (f)", isOn: $glyphStrip.showFloatLayoutBadge)
                 }
-                SettingsFootnote(text: "Floating spaces are marked f, stack spaces s, bsp spaces b. Each letter can be hidden.")
                 Toggle("Show App Icons", isOn: $glyphStrip.showAppIcons)
                 Picker("Icon Source", selection: $glyphStrip.iconSource) {
                     Text("App Font").tag(GlyphStripIconSource.sbarFont)
                     Text("Native Icons").tag(GlyphStripIconSource.nativeIcons)
                 }
-                SettingsFootnote(text: "App Font draws sketchybar-app-font glyphs. Native Icons draws app icons, falling back to glyphs then initials.")
-                Toggle("One Glyph Per App", isOn: $glyphStrip.dedupeAppsPerSpace)
-                SettingsFootnote(text: "When on, an app with several windows on one space shows a single glyph.")
+                settingsToggle("One Glyph Per App", isOn: $glyphStrip.dedupeAppsPerSpace, help: "When on, an app with several windows on one space shows a single glyph.")
                 Toggle("Show Empty Space Placeholder", isOn: $glyphStrip.showPlaceholders)
-                Toggle("Show Display Separators", isOn: $glyphStrip.showDisplaySeparators)
-                SettingsFootnote(text: "Draws a | between spaces that sit on different displays.")
+                settingsToggle("Show Display Separators", isOn: $glyphStrip.showDisplaySeparators, help: "Draws a | between spaces that sit on different displays.")
                 Toggle("Show Add Space Button", isOn: $glyphStrip.showAddSpaceButton)
 
-                stepper("Icons Per Space (0 = unlimited)", value: $glyphStrip.maxIconsPerSpace, range: 0...16)
-                SettingsFootnote(text: "Extra windows on a space collapse into a +N indicator once this cap is reached.")
+                stepper("Icons Per Space (0 = unlimited)", value: $glyphStrip.maxIconsPerSpace, range: 0...16, help: "Extra windows on a space collapse into a +N indicator once this cap is reached.")
             }
 
-            Section(header: SettingsSectionHeader(title: "Appearance").settingsAnchor("glyphStrip.appearance")) {
+            Section(header: SettingsSectionHeader(title: "Appearance", help: "Glyphs, fills and the glass edge use this theme. Follow main HUD uses the Appearance pane's theme.\nClear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named glass look. Opacity still applies on top.").settingsAnchor("glyphStrip.appearance")) {
                 Toggle("Match HUD Appearance", isOn: matchHUDBinding)
                 SettingsFootnote(
                     text: glyphStrip.matchHUDAppearance
@@ -133,18 +116,14 @@ struct SettingsGlyphStrip: View {
                             Text(name.capitalized).tag(name)
                         }
                     }
-                    SettingsFootnote(text: "Glyphs, fills and the glass edge use this theme. Follow main HUD uses the Appearance pane's theme.")
                 }
 
                 stepper("Icon Size", value: $glyphStrip.iconSize, range: 6...24, step: 1)
                 stepper("Space Number Size", value: $glyphStrip.indexSize, range: 6...24, step: 1)
                 stepper("Icon Spacing", value: $glyphStrip.iconSpacing, range: 0...20, step: 0.5)
-                stepper("Index Padding", value: $glyphStrip.indexPadding, range: 0...20, step: 0.5)
-                SettingsFootnote(text: "Icon Spacing separates icons and stacked lines. Index Padding separates a space's number from its first icon.")
-                stepper("Maximum Length", value: $glyphStrip.autoResizeMaxLength, range: 0...2000, step: 25)
-                SettingsFootnote(text: "Shrinks glyphs to fit this length. 0 lets the strip grow at the configured sizes.")
-                Toggle("Highlight Current Space", isOn: $glyphStrip.highlightCurrentSpace)
-                SettingsFootnote(text: "Colours come from the \(effectiveThemeName.capitalized) theme: focused for the current space, + and hover; text elsewhere.")
+                stepper("Index Padding", value: $glyphStrip.indexPadding, range: 0...20, step: 0.5, help: "Icon Spacing separates icons and stacked lines. Index Padding separates a space's number from its first icon.")
+                stepper("Maximum Length", value: $glyphStrip.autoResizeMaxLength, range: 0...2000, step: 25, help: "Shrinks glyphs to fit this length. 0 lets the strip grow at the configured sizes.")
+                settingsToggle("Highlight Current Space", isOn: $glyphStrip.highlightCurrentSpace, help: "Colours come from the \(effectiveThemeName.capitalized) theme: focused for the current space, + and hover; text elsewhere.")
 
                 if !glyphStrip.matchHUDAppearance {
                     // A status item cannot sample the desktop without flashing,
@@ -162,14 +141,12 @@ struct SettingsGlyphStrip: View {
                             (title: "Regular", value: .regular),
                             (title: "Tinted", value: .tinted),
                         ])
-                        SettingsFootnote(text: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.")
 
                         GlassFinishPicker(
                             label: "Glass Finish",
                             style: glyphStrip.glassStyle,
                             selection: stripVariantBinding
                         )
-                        SettingsFootnote(text: "Finish picks a named glass look. Opacity still applies on top.")
                     }
                 }
 
@@ -177,12 +154,10 @@ struct SettingsGlyphStrip: View {
                 // nothing to act on while the material is transparent. Matching
                 // the HUD may still resolve to a drawn background.
                 if glyphStrip.matchHUDAppearance || glyphStrip.backgroundMaterial != .none {
-                    stepper("Background Corner Radius", value: $glyphStrip.cornerRadius, range: 0...40, step: 1)
-                    SettingsFootnote(text: "Rounds the background and glass mask; half the strip height or more looks like a pill.")
+                    stepper("Background Corner Radius", value: $glyphStrip.cornerRadius, range: 0...40, step: 1, help: "Rounds the background and glass mask; half the strip height or more looks like a pill.")
                 }
 
-                Toggle("Outline", isOn: $glyphStrip.borderEnabled)
-                SettingsFootnote(text: "Outline around the strip, independent of the material. None follows the strip bounds.")
+                settingsToggle("Outline", isOn: $glyphStrip.borderEnabled, help: "Outline around the strip, independent of the material. None follows the strip bounds.")
 
                 if !glyphStrip.matchHUDAppearance, glyphStrip.backgroundMaterial != .none {
                     Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)
@@ -216,15 +191,13 @@ struct SettingsGlyphStrip: View {
 
             Section(header: SettingsSectionHeader(title: "Hover Highlight").settingsAnchor("glyphStrip.hover")) {
                 stepper("Hover Padding", value: $glyphStrip.hoverPadding, range: 0...12, step: 0.5)
-                stepper("Hover Corner Radius", value: $glyphStrip.hoverCornerRadius, range: 0...20, step: 0.5)
-                SettingsFootnote(text: "The highlight is the hovered glyph box plus Hover Padding, not the menu bar height.")
+                stepper("Hover Corner Radius", value: $glyphStrip.hoverCornerRadius, range: 0...20, step: 0.5, help: "The highlight is the hovered glyph box plus Hover Padding, not the menu bar height.")
             }
 
-            Section(header: SettingsSectionHeader(title: "Clicks").settingsAnchor("glyphStrip.clicks")) {
+            Section(header: SettingsSectionHeader(title: "Clicks", help: "Destroy Space applies immediately. Window actions use the focused window; Merge moves every window of the clicked space.").settingsAnchor("glyphStrip.clicks")) {
                 actionPicker("Left Click", selection: $glyphStrip.leftClickAction)
                 actionPicker("Right Click", selection: $glyphStrip.rightClickAction)
                 actionPicker("Middle Click", selection: $glyphStrip.middleClickAction)
-                SettingsFootnote(text: "Destroy Space applies immediately. Window actions use the focused window; Merge moves every window of the clicked space.")
             }
         }
         .onAppear { themeStore.reload() }
