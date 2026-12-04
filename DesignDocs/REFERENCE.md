@@ -87,7 +87,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[appearance]` | `backgroundAlpha` | 0.3 | Shared HUD opacity 0–1 when `matchBackgroundOpacity` is on |
 | `[appearance]` | `backgroundStyle` | `glass` | `glass` or `solid`; solid at zero opacity hides the fill |
 | `[appearance]` | `glassStyle` | `regular` | Glass sub-type: `clear` (native light material), `regular` (frosted), or `tinted` (accent over a chosen material) |
-| `[appearance]` | `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | 11 / 5 / 2 | Private `NSGlassEffectView._variant` finish per style, 0–21, freely chosen in Settings. Variant numbers and the probe approach follow [JulianWindeck/liquid-glass](https://github.com/JulianWindeck/liquid-glass) |
+| `[appearance]` | `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | 0 / 0 / 0 | Private `NSGlassEffectView._variant` finish per style, 0–21. Settings lists named finishes: 0 Frosted, 2 Milky, 4 Smoked, 6 Opal, 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline; any other saved value shows as Custom. Variant numbers and the probe approach follow [JulianWindeck/liquid-glass](https://github.com/JulianWindeck/liquid-glass) |
 | `[appearance]` | `glassTintedMaterial` | `clear` | Material under the tint: `clear` or `regular` |
 | `[appearance]` | `glassClearOpacity` / `glassRegularOpacity` / `glassTintedOpacity` | 0.05 / 0.35 / 0.35 | Per-glass-style opacity 0–1. Glass clamps to its floor (clear 0.35, regular 0.40, tinted 0.45) so it never becomes a hole. Used when `matchBackgroundOpacity` is off |
 | `[appearance]` | `solidOpacity` | 0.35 | Solid HUD fill opacity 0–1 (no blur; zero is fully transparent) |
@@ -97,7 +97,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[appearance]` | `spacesMatchBackground` | true | Clear cells, so the panel material shows through. When off, the cell layer below applies |
 | `[appearance]` | `spacesBackgroundStyle` | `glass` | Cell layer: `none`, `solid`, or `glass` (only read when not matching) |
 | `[appearance]` | `spacesGlassStyle` | `clear` | Cell glass sub-type: `clear`, `regular`, or `tinted` |
-| `[appearance]` | `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | 11 / 5 / 2 | Cell glass finish per style, 0–21 |
+| `[appearance]` | `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | 0 / 0 / 0 | Cell glass finish per style, 0–21, same named finishes as the HUD |
 | `[appearance]` | `spacesGlassTintedMaterial` | `clear` | Material under a tinted cell fill |
 | `[appearance]` | `spacesOpacity` | 0.5 | Cell fill or glass opacity 0–1 |
 | `[appearance]` | `spacesCornerRadius` | 4 | Cell corner radius 0–60 for the custom cell layer |
@@ -135,7 +135,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[glyphStrip]` | `iconSize` / `indexSize` / `iconSpacing` / `indexPadding` / `autoResizeMaxLength` | 11 / 11 / 3 / 6 / 0 | Glyph metrics; auto-resize 0 is off, otherwise a width or height target |
 | `[glyphStrip]` | `backgroundMaterial` / `cornerRadius` / `borderEnabled` | none / 20 / true | Backdrop for both strip modes; menu-bar mode resolves to `none` or `solid` only, and switching to it from glass saves `solid`; a saved glass material heals to `solid` on load. `cornerRadius` is the shape: half the strip height or more is a pill, 0 is square ends. |
 | `[glyphStrip]` | `glassStyle` / `matchHUDAppearance` / `matchBackgroundOpacity` | regular / false / false | Appearance inheritance and per-style opacity |
-| `[glyphStrip]` | `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` / `glassTintedMaterial` | 11 / 5 / 2 / clear | Private glass finish per style, 0–21 |
+| `[glyphStrip]` | `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` / `glassTintedMaterial` | 0 / 0 / 0 / clear | Private glass finish per style, 0–21, same named finishes as the HUD |
 | `[glyphStrip]` | `glassClearOpacity` / `glassRegularOpacity` / `glassTintedOpacity` / `solidOpacity` / `backgroundOpacity` | 0.05 / 0.35 / 0.35 / 0.35 / 0.35 | Per-material opacity; glass keeps its floor |
 | `[glyphStrip]` | `position` / `plainPosition` / `orientation` / `verticalLayout` / `customX` / `customY` / `customScreen` / `plainCustomX` / `plainCustomY` / `plainCustomScreen` / `lockPosition` | leftOfNotch / center / horizontal / inline / 0.5 / 0.5 / "" / 0.5 / 0.5 / "" / false | Placement. A notched display reads `position`; a display without a notch reads `plainPosition`, where `leftOfNotch`/`rightOfNotch` mean the screen's left/right edge. Free placement for either screen type uses `custom`, with its own screen fraction and display identity per type (`custom*` for notch, `plainCustom*` for plain). `lockPosition` is one global lock for both |
 | `[glyphStrip]` | `hoverPadding` / `hoverCornerRadius` / `verticalPadding` / `margin` / `plainMargin` | 1 / 4 / 4 / 6 / 6 | Spacing and hover highlight; `margin` is the notch gap, `plainMargin` the screen-edge gap on a display without a notch |

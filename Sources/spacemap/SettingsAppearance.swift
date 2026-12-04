@@ -91,7 +91,7 @@ struct SettingsAppearanceView: View {
                         (title: "Regular", value: .regular),
                     ])
                 }
-                SettingsFootnote(text: "Finish is the private macOS glass variant, 0 to 21; results vary by OS and wallpaper. Tinted draws the accent over the chosen material.")
+                SettingsFootnote(text: "Finish picks a named glass look; results vary by OS and wallpaper. Tinted draws the accent over the chosen material.")
             }
 
             Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)
@@ -225,11 +225,7 @@ struct SettingsAppearanceView: View {
     }
 
     private func variantPicker(_ label: String, selection: Binding<Int>) -> some View {
-        Picker(label, selection: selection) {
-            ForEach(0...21, id: \.self) { number in
-                Text("Variant \(number)").tag(number)
-            }
-        }
+        GlassFinishPicker(label: label, selection: selection)
     }
 
     private var glassVariantBinding: Binding<Int> {

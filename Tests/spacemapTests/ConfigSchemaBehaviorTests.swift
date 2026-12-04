@@ -57,7 +57,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertTrue(defaults.spacesMatchBackground)
         XCTAssertEqual(defaults.spacesBackgroundStyle, .glass)
         XCTAssertEqual(defaults.spacesGlassStyle, .clear)
-        XCTAssertEqual(defaults.spacesGlassClearVariant, 11)
+        XCTAssertEqual(defaults.spacesGlassClearVariant, GlassFinishes.defaultIndex)
         XCTAssertEqual(defaults.spacesOpacity, 0.5)
         XCTAssertEqual(defaults.spacesCornerRadius, 4)
 

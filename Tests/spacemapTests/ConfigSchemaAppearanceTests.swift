@@ -56,9 +56,9 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
 
     func testPerStyleGlassVariantsClampAndRoundTrip() throws {
         let defaults = SpacemapConfig.default
-        XCTAssertEqual(defaults.glassClearVariant, 11)
-        XCTAssertEqual(defaults.glassRegularVariant, 5)
-        XCTAssertEqual(defaults.glassTintedVariant, 2)
+        XCTAssertEqual(defaults.glassClearVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(defaults.glassRegularVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(defaults.glassTintedVariant, GlassFinishes.defaultIndex)
 
         var config = SpacemapConfig.default
         config.glassClearVariant = 21

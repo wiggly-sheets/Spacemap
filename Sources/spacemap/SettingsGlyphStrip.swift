@@ -164,18 +164,14 @@ struct SettingsGlyphStrip: View {
                         ])
                         SettingsFootnote(text: "Clear is the native light material, Regular the frosted one, and Tinted adds the theme accent.")
 
-                        Picker("Glass Finish", selection: stripVariantBinding) {
-                            ForEach(0...21, id: \.self) { number in
-                                Text("Variant \(number)").tag(number)
-                            }
-                        }
+                        GlassFinishPicker(label: "Glass Finish", selection: stripVariantBinding)
                         if glyphStrip.glassStyle == .tinted {
                             GlassSegmentedPicker("Tinted Material", selection: $glyphStrip.glassTintedMaterial, options: [
                                 (title: "Clear", value: .clear),
                                 (title: "Regular", value: .regular),
                             ])
                         }
-                        SettingsFootnote(text: "Finish is the private macOS glass variant, 0 to 21. Opacity still applies on top.")
+                        SettingsFootnote(text: "Finish picks a named glass look. Opacity still applies on top.")
                     }
                 }
 

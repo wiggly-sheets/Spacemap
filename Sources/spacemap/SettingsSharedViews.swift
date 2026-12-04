@@ -44,6 +44,24 @@ struct DiagnosticStatusRow: View {
     }
 }
 
+/// Named glass finishes, with saved values outside the curated list kept
+/// visible so an old config never loses its look silently.
+struct GlassFinishPicker: View {
+    let label: String
+    @Binding var selection: Int
+
+    var body: some View {
+        Picker(label, selection: $selection) {
+            ForEach(GlassFinishes.all) { finish in
+                Text(finish.name).tag(finish.index)
+            }
+            if !GlassFinishes.isCurated(selection) {
+                Text(GlassFinishes.name(for: selection)).tag(selection)
+            }
+        }
+    }
+}
+
 struct SettingsFootnote: View {
     let text: String
 

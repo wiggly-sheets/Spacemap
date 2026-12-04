@@ -95,9 +95,9 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
 
     func testPerStyleGlassVariantsClampAndFollowHUD() {
         var strip = GlyphStripConfig.default
-        XCTAssertEqual(strip.glassClearVariant, 11)
-        XCTAssertEqual(strip.glassRegularVariant, 5)
-        XCTAssertEqual(strip.glassTintedVariant, 2)
+        XCTAssertEqual(strip.glassClearVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(strip.glassRegularVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(strip.glassTintedVariant, GlassFinishes.defaultIndex)
 
         strip.glassClearVariant = 99
         strip.glassRegularVariant = -4
