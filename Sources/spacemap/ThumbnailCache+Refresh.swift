@@ -156,6 +156,14 @@ extension ThumbnailCache {
                         outputSize: outputSize
                     )
                 }
+                // Wallpaper capture does not depend on the windows, so it runs
+                // alongside them instead of adding a second wait.
+                async let desktopImagesTask = Self.captureDesktopsIfNeeded(
+                    requests: effectiveRequests,
+                    displays: content.displays,
+                    windows: content.windows,
+                    include: effectiveRequests.contains(where: \.includeWallpaper)
+                )
                 async let windowImagesTask = Self.captureWindows(targets)
                 var windowImages = await windowImagesTask
                 // A stale shareable-content list (or one transient failure) can
@@ -181,16 +189,7 @@ extension ThumbnailCache {
                         windowImages.merge(retried) { first, _ in first }
                     }
                 }
-                var desktopImages: [FrameKey: CGImage]
-                if effectiveRequests.contains(where: \.includeWallpaper) {
-                    desktopImages = await Self.captureDesktops(
-                        requests: effectiveRequests,
-                        displays: content.displays,
-                        windows: content.windows
-                    )
-                } else {
-                    desktopImages = [:]
-                }
+                let desktopImages = await desktopImagesTask
 
                 var captures: [Int: CGImage] = [:]
                 for request in effectiveRequests {

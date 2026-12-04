@@ -147,6 +147,7 @@ final class ApplicationLifecycleService {
             if config.cellStyle == .thumbnails, !SystemPermissions.hasScreenRecording {
                 SystemPermissions.requestScreenRecording()
                 SystemPermissions.openScreenRecordingSettings()
+                PermissionDragWindowController.shared.show(.screenRecording)
             }
 
             AccessibilityHealthMonitor.shared.start()

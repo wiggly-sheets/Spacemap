@@ -59,12 +59,12 @@ struct SettingsAdvanced: View {
                     isGranted: hasScreenRecording,
                     request: {
                         SystemPermissions.requestScreenRecordingOrOpenSettings()
-                        PermissionDragWindowController.shared.show()
+                        PermissionDragWindowController.shared.show(.screenRecording)
                         refresh()
                     },
                     openSettings: {
                         SystemPermissions.openScreenRecordingSettings()
-                        PermissionDragWindowController.shared.show()
+                        PermissionDragWindowController.shared.show(.screenRecording)
                     }
                 )
 

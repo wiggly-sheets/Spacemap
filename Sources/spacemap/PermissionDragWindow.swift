@@ -2,6 +2,29 @@ import AppKit
 
 /// Small floating helper whose app icon can be dragged into the permission list
 /// in System Settings. macOS adds an app when its bundle is dropped there.
+enum PermissionDragKind {
+    case accessibility
+    case screenRecording
+
+    var title: String { "Drag Spacemap" }
+
+    var instruction: String {
+        switch self {
+        case .accessibility: return "Drag into Accessibility"
+        case .screenRecording: return "Drag into Screen Recording"
+        }
+    }
+
+    var settingsURL: String {
+        switch self {
+        case .accessibility:
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        case .screenRecording:
+            return "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+        }
+    }
+}
+
 final class PermissionDragWindowController: NSWindowController {
     static let shared = PermissionDragWindowController()
 
@@ -26,7 +49,9 @@ final class PermissionDragWindowController: NSWindowController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    func show() {
+    func show(_ kind: PermissionDragKind = .accessibility) {
+        (window?.contentView as? DraggableAppIconView)?.permission = kind
+        if let url = URL(string: kind.settingsURL) { NSWorkspace.shared.open(url) }
         window?.center()
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -36,6 +61,7 @@ final class PermissionDragWindowController: NSWindowController {
 /// Drag source for the app bundle. A plain `NSImageView` cannot start a file
 /// drag, so the icon and its label are drawn here.
 private final class DraggableAppIconView: NSView, NSDraggingSource {
+    var permission: PermissionDragKind = .accessibility { didSet { needsDisplay = true } }
     private var icon: NSImage { NSApp.applicationIconImage ?? NSImage() }
     private let iconSide: CGFloat = 96
 
@@ -45,7 +71,7 @@ private final class DraggableAppIconView: NSView, NSDraggingSource {
 
     override func draw(_ dirtyRect: NSRect) {
         icon.draw(in: iconRect)
-        let text = "Drag into Permissions" as NSString
+        let text = permission.instruction as NSString
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 11, weight: .medium),
             .foregroundColor: NSColor.secondaryLabelColor,

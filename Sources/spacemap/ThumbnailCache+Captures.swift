@@ -56,6 +56,17 @@ extension ThumbnailCache {
         }
     }
 
+    /// Wallpaper capture guarded by one flag so callers can start it early.
+    static func captureDesktopsIfNeeded(
+        requests: [CaptureRequest],
+        displays: [SCDisplay],
+        windows: [SCWindow],
+        include: Bool
+    ) async -> [FrameKey: CGImage] {
+        guard include else { return [:] }
+        return await captureDesktops(requests: requests, displays: displays, windows: windows)
+    }
+
     static func captureDesktops(
         requests: [CaptureRequest],
         displays: [SCDisplay],

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Screen Recording requests show the same draggable Spacemap icon helper as Accessibility, labelled for the Screen Recording pane.
 - Glyph strip scroll bindings (`scrollUpAction`, `scrollDownAction`) and a `previewSpace` action that floats that space's screenshot beside the strip, below it near the menu bar and above it near the bottom of the screen. The preview captures that space on demand, so it works without opening the HUD in Thumbnails style, and choosing a Preview Space action asks for Screen Recording when it is missing. Preview Size scales it from half to double, and a missed window capture is retried once against a fresh window list so a space no longer renders empty.
 - Spaces can go past macOS's 16-space limit up to 32. Space Pins, Max Spaces and every space-number field take a typed value with arrows, and anything above 16 shows a red warning that yabai is using an undocumented API Apple can break.
 - Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space. Set Space Layout, Move Window to Space, Create Space, Destroy Space (with Confirm), and Get Space Status (returns the focused space and count) join them. The app's intent metadata is generated during `make app` from the Swift constants the compiler already emits, so no Xcode project is needed.
@@ -248,10 +249,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The strip's solid fill uses the HUD's `background` role while `matchHUDAppearance` is on, and its own `cellBg` otherwise.
 - The strip's hover highlight is no longer clipped 2pt short inside native glass.
 - Reduce Transparency changes re-apply the strip and HUD backgrounds without waiting for the next refresh.
-- A glass sub-type change rebuilds `NSGlassEffectView`, which caches its effect and does not repaint on `needsDisplay` alone.
-- Selecting the strip's “Under Numbers” vertical layout no longer crashes: the stacked height no longer recurses through `contentHeight`.
-- App-font glyphs stack centred under their space number. Centring now uses the glyph ink bounds rather than the advance box, whose asymmetric bearings left the visible glyph off-centre; native icons keep advance centring.
-- The Notch Margin setting only appears for `leftOfNotch` and `rightOfNotch`, where it applies.
-- `iconSpacing` now also sets the gap between stacked icon lines, and `indexPadding` separates the number from the first stacked icon, so vertical and horizontal layouts each read their spacing keys.
-- Align HUD drag-and-drop hit rectangles with the grid instead of shifting every target down one row.
-- Keep `recent` focus, space creation, and other yabai actions off the main thread.

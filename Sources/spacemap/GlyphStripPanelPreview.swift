@@ -37,7 +37,9 @@ extension GlyphStripPanelController {
         content.layer?.masksToBounds = true
         content.layer?.borderWidth = 1
         content.layer?.borderColor = NSColor.white.withAlphaComponent(0.15).cgColor
-        content.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.85).cgColor
+        // Lighter while the capture is in flight so the wait reads as loading
+        // rather than a black box.
+        content.layer?.backgroundColor = NSColor.black.withAlphaComponent(image == nil ? 0.5 : 0.85).cgColor
 
         let imageView = NSImageView(frame: content.bounds)
         imageView.image = image
@@ -99,7 +101,7 @@ extension GlyphStripPanelController {
         guard !requests.isEmpty else { return }
         ThumbnailCache.shared.refreshSpaces(requests, force: true)
         spacePreviewPollTimer?.invalidate()
-        spacePreviewPollTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) {
+        spacePreviewPollTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) {
             [weak self, weak window, weak imageView, weak label] _ in
             Task { @MainActor in
                 guard let self, let window, self.spacePreviewWindow === window,
