@@ -38,7 +38,8 @@ extension HUDInputTestCase {
         jumpToSpaceEnabled: Bool = true,
         fuzzySpaceJumpEnabled: Bool = true,
         searchMode: HUDSearchMode = .spaces,
-        spaceTemplates: [String: SpaceTemplate] = [:]
+        spaceTemplates: [String: SpaceTemplate] = [:],
+        createsMissingSpaces: Bool = false
     ) -> HUDInput {
         let input = HUDInput(
             panel: nil,
@@ -53,7 +54,8 @@ extension HUDInputTestCase {
             jumpToSpaceEnabled: jumpToSpaceEnabled,
             fuzzySpaceJumpEnabled: fuzzySpaceJumpEnabled,
             searchMode: searchMode,
-            spaceTemplates: spaceTemplates
+            spaceTemplates: spaceTemplates,
+            createsMissingSpaces: createsMissingSpaces
         )
         var config = SpacemapConfig.default
         config.spaceNames = names

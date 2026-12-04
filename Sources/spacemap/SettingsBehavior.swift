@@ -30,6 +30,7 @@ struct SettingsBehavior: View {
     @Binding var hudSwipeModifier: WindowDropFocusModifier
     @Binding var hudSwipeInverted: Bool
     @Binding var hudSwipeSensitivity: HUDGestureSensitivity
+    @Binding var hudCreatesMissingSpaces: Bool
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var spacePins: [String: Int]
     @Binding var spaceTemplates: [String: SpaceTemplate]
@@ -200,7 +201,8 @@ struct SettingsBehavior: View {
             SettingsFootnote(text: displayNavigationWrap == .within
                 ? "Keeps navigation within the display containing the focused space."
                 : "Allows navigation to wrap from one display's spaces into another's.")
-
+            Toggle("Create Missing Spaces on Jumps", isOn: $hudCreatesMissingSpaces)
+            SettingsFootnote(text: "When a HUD jump points past the last space, yabai creates the spaces in between and the HUD lands on the one you picked.")
         }
     }
 

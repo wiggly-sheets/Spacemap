@@ -125,6 +125,16 @@ extension YabaiClientImpl {
         }
     }
 
+    func createSpaces(_ count: Int) {
+        guard count > 0 else { return }
+        focusQueue.async { [weak self] in
+            guard let self, self.yabaiIsExecutable else { return }
+            for _ in 0..<count {
+                self.runIgnoringFailure(["-m", "space", "--create"], "createSpaces")
+            }
+        }
+    }
+
     func destroySpace(_ index: Int) {
         guard index > 0 else { return }
         focusQueue.async { [weak self] in

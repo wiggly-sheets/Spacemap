@@ -46,6 +46,8 @@ final class HUDInput {
     var jumpToSpaceEnabled = false
     var fuzzySpaceJumpEnabled = true
     var searchMode: HUDSearchMode = .smart
+    /// A jump past the last space creates the missing ones first.
+    var createsMissingSpaces = false
     var dragHandlerCellFrames: [(spaceIndex: Int, frame: CGRect)] = []
 
 
@@ -137,12 +139,14 @@ final class HUDInput {
         jumpToSpaceEnabled: Bool = false,
         fuzzySpaceJumpEnabled: Bool = true,
         searchMode: HUDSearchMode = .smart,
-        spaceTemplates: [String: SpaceTemplate] = [:]
+        spaceTemplates: [String: SpaceTemplate] = [:],
+        createsMissingSpaces: Bool = false
     ) {
         self.hudKeys = hudKeys
         self.jumpToSpaceEnabled = jumpToSpaceEnabled
         self.fuzzySpaceJumpEnabled = fuzzySpaceJumpEnabled
         self.searchMode = searchMode
+        self.createsMissingSpaces = createsMissingSpaces
         self.templateHotkeys = spaceTemplates.compactMap { name, template in
             guard !template.hotkey.isEmpty,
                   let hotkey = Hotkey.parseHotkey(template.hotkey) else { return nil }

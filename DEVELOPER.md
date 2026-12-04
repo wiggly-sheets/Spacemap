@@ -101,6 +101,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudSwipeLaunch` | String | `off` | `off‖modifier` | Trackpad launch: a horizontal swipe with the modifier held opens or closes the HUD |
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
 | `hudSwipeInverted` | Bool | `false` | | Reverse the system scrolling direction for HUD swipes |
+| `hudCreatesMissingSpaces` | Bool | `false` | | Jumps past the last space create the gap first |
 | `hudSwipeSensitivity` | Enum | `medium` | `low` / `high` | Swipe travel needed before a step: low 90 pt, medium 55 pt, high 28 pt |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
 | `updateMode` | String | `notify` | `auto‖notify‖off` | Sparkle update check behavior. `auto` downloads and installs; `notify` prompts; `off` disables automatic checks and downloads but keeps manual "Check for Updates" working |

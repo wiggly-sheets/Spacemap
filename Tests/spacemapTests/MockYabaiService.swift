@@ -34,6 +34,8 @@ final class MockYabaiService: YabaiService {
     private(set) var syncSpacePinsCallCount = 0
     private(set) var lastFocusedWindowID: Int?
     private(set) var createSpaceCallCount = 0
+    private(set) var createSpacesCallCount = 0
+    private(set) var lastCreatedSpaceCount = 0
     private(set) var destroySpaceCallCount = 0
     private(set) var lastDestroySpaceIndex: Int?
     private(set) var moveWindowCallCount = 0
@@ -196,6 +198,11 @@ final class MockYabaiService: YabaiService {
 
     func createSpace() {
         createSpaceCallCount += 1
+    }
+
+    func createSpaces(_ count: Int) {
+        createSpacesCallCount += 1
+        lastCreatedSpaceCount = count
     }
 
     func destroySpace(_ index: Int) {

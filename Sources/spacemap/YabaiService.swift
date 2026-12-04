@@ -47,6 +47,8 @@ protocol YabaiService {
     /// `.spaces` moves the spaces themselves.
     func swapSpaces(_ first: Int, _ second: Int, mode: SpaceDropMode, focusMode: DragFocusMode)
     func createSpace()
+    /// Creates `count` spaces at the end, in one queue pass.
+    func createSpaces(_ count: Int)
     func destroySpace(_ index: Int)
     func moveFocusedWindow(toSpace index: Int)
     func moveWindows(_ windowIDs: [Int], toSpace index: Int)

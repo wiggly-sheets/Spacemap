@@ -191,6 +191,8 @@ struct SpacemapConfig: Equatable {
     var hudSwipeModifier: WindowDropFocusModifier = .option
     var hudSwipeInverted: Bool = false
     var hudSwipeSensitivity: HUDGestureSensitivity = .medium
+    /// A jump past the last space creates the missing spaces first.
+    var hudCreatesMissingSpaces: Bool = false
     /// App name -> space index. Applied as runtime yabai rules, so a pinned app
     /// opens on that space. Spacemap never edits `.yabairc`.
     var spacePins: [String: Int] = [:]
@@ -265,6 +267,7 @@ struct SpacemapConfig: Equatable {
         hudSwipeModifier: .option,
         hudSwipeInverted: false,
         hudSwipeSensitivity: .medium,
+        hudCreatesMissingSpaces: false,
         spacePins: [:],
         spaceTemplates: [:],
         hudEntranceStyle: .fade,

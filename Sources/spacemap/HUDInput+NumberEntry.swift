@@ -76,7 +76,12 @@ extension HUDInput {
             guard let self, self.numberEntryGeneration == generation else { return }
             self.onNumberEntry?(nil)
         }
-        guard exists else { return }
+        if !exists {
+            guard createsMissingSpaces, target <= (config?.maxSpaces ?? 16) else { return }
+            NSLog("spacemap/HUD: create spaces up to \(target)")
+            createMissingSpaces(upTo: target)
+            return
+        }
         NSLog("spacemap/HUD: jump to space \(target)")
         focus(space: target)
     }

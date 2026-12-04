@@ -93,4 +93,28 @@ final class HUDInputNumberJumpTests: HUDInputTestCase {
         XCTAssertEqual(state.typedText, HUDTypedFeedback(text: "w", matches: true))
     }
 
+    func testAJumpPastTheLastSpaceCreatesTheGapWhenEnabled() {
+        let input = makeTypingInput(names: [1: "One"], createsMissingSpaces: true)
+        let yabai = MockYabaiService()
+        input.yabaiService = yabai
+
+        press(input, 23) // 5, one past the eight-space default? 5 is missing here
+        waitUntil("spaces created") { yabai.createSpacesCallCount == 1 }
+        XCTAssertEqual(yabai.lastCreatedSpaceCount, 4, "spaces 2...5 are missing")
+        waitUntil("target focused") { yabai.focusSpaceAsyncCallCount == 1 }
+        input.stop()
+    }
+
+    func testAJumpPastTheLastSpaceDoesNothingWhenDisabled() {
+        let input = makeTypingInput(names: [1: "One"])
+        let yabai = MockYabaiService()
+        input.yabaiService = yabai
+
+        press(input, 23) // 5
+        RunLoop.current.run(until: Date().addingTimeInterval(0.7))
+        XCTAssertEqual(yabai.createSpacesCallCount, 0)
+        XCTAssertEqual(yabai.focusSpaceAsyncCallCount, 0)
+        input.stop()
+    }
+
 }

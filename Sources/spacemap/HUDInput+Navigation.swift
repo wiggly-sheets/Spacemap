@@ -59,7 +59,30 @@ extension HUDInput {
         case .none:
             target = nil
         }
-        guard let target else { return }
+        guard let target else {
+            if createsMissingSpaces, direction == .right || direction == .down {
+                let last = state.spaces.map(\.index).max() ?? 0
+                createMissingSpaces(upTo: last + 1)
+            }
+            return
+        }
+        jump(to: target)
+    }
+
+    /// Creates any spaces between the last one and `target`, then focuses it.
+    func createMissingSpaces(upTo target: Int) {
+        guard target >= 1, target <= (config?.maxSpaces ?? 16) else { return }
+        let last = currentState?.spaces.map(\.index).max() ?? 0
+        if target > last { yabaiService?.createSpaces(target - last) }
+        focus(space: target)
+    }
+
+    private func jump(to target: Int) {
+        let exists = currentState?.spaces.contains { $0.index == target } ?? false
+        if !exists, createsMissingSpaces {
+            createMissingSpaces(upTo: target)
+            return
+        }
         focus(space: target)
     }
 

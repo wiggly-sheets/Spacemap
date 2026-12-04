@@ -106,7 +106,8 @@ class HUDWindowController {
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
             fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
             searchMode: config.hudSearchMode,
-            spaceTemplates: config.spaceTemplates
+            spaceTemplates: config.spaceTemplates,
+            createsMissingSpaces: config.hudCreatesMissingSpaces
         )
         hudInput.yabaiService = services.yabaiService
         hudInput.config = config
@@ -338,7 +339,8 @@ class HUDWindowController {
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
             fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
             searchMode: config.hudSearchMode,
-            spaceTemplates: config.spaceTemplates
+            spaceTemplates: config.spaceTemplates,
+            createsMissingSpaces: config.hudCreatesMissingSpaces
         )
         hudDisplay.updateConfig(config)
         updateGestureConfig()

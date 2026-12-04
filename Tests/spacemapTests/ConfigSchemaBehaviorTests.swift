@@ -195,6 +195,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "hudSwipeModifier = \"option\"\n",
             "hudSwipeInverted = false\n",
             "hudSwipeSensitivity = \"medium\"\n",
+            "hudCreatesMissingSpaces = false\n",
             "hudEntranceStyle = \"fade\"\n"
         ]
         let stripped = silentKeys.reduce(full) { $0.replacingOccurrences(of: $1, with: "") }
@@ -211,6 +212,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.hudSwipeModifier, SpacemapConfig.default.hudSwipeModifier)
         XCTAssertEqual(config.hudSwipeInverted, SpacemapConfig.default.hudSwipeInverted)
         XCTAssertEqual(config.hudSwipeSensitivity, SpacemapConfig.default.hudSwipeSensitivity)
+        XCTAssertEqual(config.hudCreatesMissingSpaces, SpacemapConfig.default.hudCreatesMissingSpaces)
         XCTAssertEqual(config.hudEntranceStyle, SpacemapConfig.default.hudEntranceStyle)
     }
 
@@ -223,6 +225,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         config.hudSwipeModifier = .control
         config.hudSwipeInverted = true
         config.hudSwipeSensitivity = .high
+        config.hudCreatesMissingSpaces = true
         config.hudEntranceStyle = .contract
         config.hudAnimationsEnabled = false
         config.presence = .both
@@ -244,6 +247,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(reread.hudSwipeModifier, .control)
         XCTAssertTrue(reread.hudSwipeInverted)
         XCTAssertEqual(reread.hudSwipeSensitivity, .high)
+        XCTAssertTrue(reread.hudCreatesMissingSpaces)
         XCTAssertEqual(reread.hudEntranceStyle, .contract)
         XCTAssertFalse(reread.hudAnimationsEnabled)
         XCTAssertEqual(reread.presence, .both)
