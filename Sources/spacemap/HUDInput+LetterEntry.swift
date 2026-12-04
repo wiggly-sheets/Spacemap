@@ -5,6 +5,7 @@ extension HUDInput {
     func handleLetterEntry(_ letter: String) {
         // One typed readout at a time: a letter ends any number entry.
         if !pendingNumber.isEmpty { clearNumberEntry() }
+        onAutoHideActivity?()
         pendingLetters += letter
         letterEntryCount = pendingLetters.count
         evaluatePendingLetters()
@@ -12,6 +13,7 @@ extension HUDInput {
 
     func handleLetterBackspace() {
         guard !pendingLetters.isEmpty else { return }
+        onAutoHideActivity?()
         pendingLetters.removeLast()
         letterEntryCount = pendingLetters.count
         evaluatePendingLetters()
@@ -106,6 +108,8 @@ extension HUDInput {
     func startSearchEntry() {
         clearLetterEntry()
         searchEntryActive = true
+        onAutoHideActivity?()
+        onSearchActiveChanged?(true)
         onTypedText?(HUDTypedFeedback(text: "Search windows", matches: false))
     }
 
@@ -115,7 +119,9 @@ extension HUDInput {
     }
 
     func clearLetterEntry() {
+        let wasSearching = searchEntryActive
         searchEntryActive = false
+        if wasSearching { onSearchActiveChanged?(false) }
         letterEntryTimer?.invalidate()
         letterEntryTimer = nil
         clearWindowMatches()

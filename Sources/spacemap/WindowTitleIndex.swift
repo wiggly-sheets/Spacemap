@@ -1,8 +1,8 @@
 import AppKit
 import CoreGraphics
 
-/// Window titles by yabai window id. yabai does not report titles, so read them
-/// from the window server when a search keystroke arrives.
+/// Window titles by yabai window id, read from the window server. yabai reports
+/// a title itself, so this is only a fallback for empty ones.
 enum WindowTitleIndex {
     static func titles() -> [Int: String] {
         guard let list = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] else {

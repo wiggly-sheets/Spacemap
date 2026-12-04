@@ -69,6 +69,8 @@ final class HUDInput {
     var onRefresh: (() -> Void)?
     /// The presenter owns auto-hide; this asks it to re-arm the timer.
     var onAutoHideActivity: (() -> Void)?
+    /// Search entry owns the HUD: it must not auto hide while a query is open.
+    var onSearchActiveChanged: ((Bool) -> Void)?
     /// Panel drags disarm auto-hide for their duration.
     var onPanelDragChanged: ((Bool) -> Void)?
     var onNumberEntry: ((HUDNumberFeedback?) -> Void)?

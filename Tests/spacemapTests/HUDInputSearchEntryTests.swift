@@ -37,4 +37,40 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         XCTAssertEqual(yabai.focusSpaceAsyncCallCount, 0, "cell 6 is a placeholder, not a space")
         input.stop()
     }
+
+    func testArrowCreatesAPlaceholderCellWhenAllowed() {
+        let input = makeTypingInput(names: [1: "One"], createsMissingSpaces: true)
+        let yabai = MockYabaiService()
+        input.yabaiService = yabai
+        input.lastFocusedSpaceIndex = 1
+
+        input.navigate(direction: .right)
+        waitUntil("space 2 is created") { yabai.focusSpaceAsyncCallCount == 1 }
+
+        XCTAssertEqual(yabai.createSpacesCallCount, 1)
+        XCTAssertEqual(yabai.lastCreatedSpaceCount, 1)
+        input.stop()
+    }
+
+    func testWindowSearchUsesTheTitleYabaiReports() {
+        let window = YabaiWindow(
+            id: 132743,
+            app: "Yab",
+            title: "Swift (programming language) - Wikipedia",
+            space: 5,
+            frame: .init(x: 0, y: 0, w: 800, h: 600),
+            isHidden: false,
+            isMinimized: false,
+            subLayer: "normal",
+            role: "AXWindow",
+            subrole: "AXStandardWindow",
+            isRootWindow: true
+        )
+        let input = makeTypingInput(names: [1: "One"], windows: [window], searchMode: .windows)
+
+        XCTAssertTrue(input.updateWindowMatches("wikipedia"))
+        XCTAssertEqual(input.pendingWindowMatches, [132743])
+        XCTAssertEqual(input.pendingWindowLabels[132743], "Yab — Swift (programming language) - Wikipedia")
+        input.stop()
+    }
 }

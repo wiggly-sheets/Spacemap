@@ -45,6 +45,7 @@ struct YabaiDisplay: Decodable, Equatable {
 struct YabaiWindow: Decodable, Equatable {
     let id: Int
     let app: String
+    var title: String? = nil
     let space: Int
     let frame: WindowFrame
     let isHidden: Bool
@@ -69,7 +70,7 @@ struct YabaiWindow: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, app, space, frame, pid, role, subrole
+        case id, app, title, space, frame, pid, role, subrole
         case isHidden = "is-hidden"
         case isMinimized = "is-minimized"
         case subLayer = "sub-layer"

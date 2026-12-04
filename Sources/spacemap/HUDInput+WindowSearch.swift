@@ -10,10 +10,13 @@ extension HUDInput {
     func updateWindowMatches(_ query: String) -> Bool {
         guard let state = currentState else { return false }
         let showExtra = config?.showExtraWindows ?? false
-        let titles = WindowTitleIndex.titles()
+        // yabai reports titles now; the window server is only a fallback for
+        // windows whose title yabai leaves empty.
+        let fallbackTitles = WindowTitleIndex.titles()
         let scored = state.windows.compactMap { window -> (window: YabaiWindow, score: Int)? in
+            let title = window.title ?? fallbackTitles[window.id]
             guard window.shouldDisplay(showExtraWindows: showExtra),
-                  let score = HUDWindowSearch.score(query: query, app: window.app, title: titles[window.id])
+                  let score = HUDWindowSearch.score(query: query, app: window.app, title: title)
             else { return nil }
             return (window, score)
         }
@@ -32,7 +35,7 @@ extension HUDInput {
         pendingWindowCursor = 0
         pendingWindowSpaces = Set(matches.map(\.space))
         pendingWindowLabels = Dictionary(uniqueKeysWithValues: matches.map { window in
-            let title = titles[window.id].map { " — " + $0 } ?? ""
+            let title = (window.title ?? fallbackTitles[window.id]).map { " — " + $0 } ?? ""
             return (window.id, window.app + title)
         })
         publishWindowSelection()

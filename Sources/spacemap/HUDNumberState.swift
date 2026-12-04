@@ -80,6 +80,9 @@ struct HUDNumberOverlay: View {
                         .opacity(typed.matches ? 0.9 : 0.8)
                 )
                 .strikethrough(!typed.matches, color: Color(hex: theme.dropTarget))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .allowsHitTesting(false)
         } else if let feedback = state.feedback {
             Text("\(feedback.number)")
@@ -89,6 +92,9 @@ struct HUDNumberOverlay: View {
                         .opacity(feedback.exists ? 0.9 : 0.8)
                 )
                 .strikethrough(!feedback.exists, color: Color(hex: theme.dropTarget))
+                .padding(.horizontal, 20)
+                .padding(.vertical, 4)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .allowsHitTesting(false)
         }
     }
@@ -123,6 +129,7 @@ struct HUDNoticeOverlay: View {
                 .foregroundStyle((overrideColor ?? Color(hex: theme.text)).opacity(0.9))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 4)
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .allowsHitTesting(false)
         }
     }

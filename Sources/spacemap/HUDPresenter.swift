@@ -32,6 +32,7 @@ final class HUDPresenter {
     /// Test seam: Mission Control shield check.
     var isMissionControlActive: () -> Bool = ScreenContext.isMissionControlActive
     private var autoHideSuppressed = false
+    private var searchActive = false
     private var panelDragActive = false
     private var dragAutoHidePoll: DispatchWorkItem?
     private var hoveredCell: Int?
@@ -250,6 +251,18 @@ final class HUDPresenter {
 
     /// Hold/release auto-hide while a drag is live, so the HUD cannot vanish
     /// mid-drop.
+    /// Search entry keeps the HUD open until the query is confirmed or left.
+    func setSearchActive(_ active: Bool) {
+        guard searchActive != active else { return }
+        searchActive = active
+        if active {
+            autoHideTimer?.invalidate()
+            autoHideTimer = nil
+        } else {
+            resetAutoHideTimer()
+        }
+    }
+
     func setAutoHideSuppressed(_ suppressed: Bool) {
         guard autoHideSuppressed != suppressed else { return }
         autoHideSuppressed = suppressed
@@ -262,7 +275,7 @@ final class HUDPresenter {
     }
 
     func resetAutoHideTimer() {
-        guard !panelDragActive, !autoHideSuppressed else { return }
+        guard !panelDragActive, !autoHideSuppressed, !searchActive else { return }
         autoHideTimer?.invalidate()
         autoHideTimer = nil
         guard !isPinned, autoHideTimeout > 0 else { return }

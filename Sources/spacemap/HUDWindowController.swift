@@ -118,6 +118,7 @@ class HUDWindowController {
         hudInput.onNumberEntry = { [weak self] feedback in self?.hudDisplay.updateDisplayNumber(feedback) }
         hudInput.onTypedText = { [weak self] text in self?.hudDisplay.updateDisplayTypedText(text) }
         hudInput.onMatchingSpacesChanged = { [weak self] spaces in self?.hudDisplay.updateMatchingSpaces(spaces) }
+        hudInput.onSearchActiveChanged = { [weak self] active in self?.presenter.setSearchActive(active) }
         hudInput.onApplySpaceTemplate = { [weak self] name in
             guard let self else { return }
             self.hide()

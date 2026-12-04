@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings > Grid draws a small cell grid beside each Grid Layout option, so 4×2 and 2×4 read at a glance instead of as numbers.
 - Window search ranks matches instead of listing them in window order: app name, then title, then prefixes, then fuzzy subsequences, so the most likely window is selected first.
 - Press `/` (or Command-F) in the open HUD to search windows without letters firing their keys: every letter and digit goes into the query, Return focuses the match, arrows step through matches, and Escape leaves search. Window search also ranks its results, so the likeliest app or title comes first. Commands outside search are unchanged.
+- Window search reads the title yabai already reports, with the window server only as a fallback. Typing a word from a page title now finds that window even when Screen Recording is off.
+- Typed search text, number feedback and notices sit on a translucent rounded backing, so they stay readable over the glass grid.
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed
@@ -32,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Wash (9), Vivid (2), Deep (6), Muted (4) — names describe the tint, not a colour, and only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Vivid for tinted; a saved number outside the list still applies and shows as Custom. The Tinted Material selector is gone: clear and regular materials render identically under a tint on macOS 27, so the saved `glassTintedMaterial` value is accepted but has no visible effect.
 
 ### Fixed
+- Window search keeps the HUD open until you confirm a match or press Escape; it no longer disappears on the auto-hide timeout while you are still typing.
+- Arrows that land on a drawn placeholder cell create that space when Create Missing Spaces is on, instead of silently doing nothing.
 - Arrow keys follow the rows you see in a ragged grid: with 8 spaces at 5 columns a short second row sits centred, so Down from space 2 lands on 6 and a wrap from the last row picks the cell drawn above or below the current column. Arrows also count the empty placeholder cells the HUD draws, refuse to land on one, and can reach spaces above Max Spaces.
 - The menu bar glyph strip hover highlight is inset the same amount on all four sides, so it no longer hugs one edge.
 - Tinted glass now always shows its tint. Only variants 2, 4, 5, 6, and 9 paint the accent, so the tinted finish list offers those four looks (Wash, Vivid, Deep, Muted) and any other saved variant falls back to Vivid instead of rendering untinted.

@@ -68,13 +68,17 @@ extension HUDInput {
             return
         }
         // A drawn placeholder cell is not a space: never jump onto one.
-        guard state.spaces.contains(where: { $0.index == target }) else { return }
+        guard state.spaces.contains(where: { $0.index == target }) else {
+            // A drawn placeholder cell: create the space when that is allowed.
+            if createsMissingSpaces { createMissingSpaces(upTo: target) }
+            return
+        }
         jump(to: target)
     }
 
     /// Creates any spaces between the last one and `target`, then focuses it.
     func createMissingSpaces(upTo target: Int) {
-        guard target >= 1, target <= (config?.maxSpaces ?? 16) else { return }
+        guard target >= 1, target <= 16 else { return }
         let last = currentState?.spaces.map(\.index).max() ?? 0
         if target > last { yabaiService?.createSpaces(target - last) }
         focus(space: target)
