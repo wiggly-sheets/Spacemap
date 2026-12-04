@@ -31,16 +31,28 @@ final class SpaceNavigatorTests: XCTestCase {
         let cells = [1, 2, 3, 4, 5]
 
         XCTAssertEqual(destination(from: 1, in: cells, columns: 4, direction: .up), 5)
-        XCTAssertEqual(destination(from: 5, in: cells, columns: 4, direction: .down), 1)
+        XCTAssertEqual(destination(from: 5, in: cells, columns: 4, direction: .down), 2)
     }
 
-    func testVerticalNavigationNeverMovesAcrossColumnsWhenFinalRowIsPartial() {
+    func testVerticalNavigationClampsIntoTheShorterRow() {
         let cells = [1, 2, 3, 4, 5]
 
-        XCTAssertEqual(destination(from: 3, in: cells, columns: 3, direction: .up), 3)
-        XCTAssertEqual(destination(from: 3, in: cells, columns: 3, direction: .down), 3)
+        XCTAssertEqual(destination(from: 3, in: cells, columns: 3, direction: .up), 5)
+        XCTAssertEqual(destination(from: 3, in: cells, columns: 3, direction: .down), 5)
         XCTAssertEqual(destination(from: 2, in: cells, columns: 3, direction: .down), 5)
         XCTAssertEqual(destination(from: 5, in: cells, columns: 3, direction: .up), 2)
+    }
+
+    /// A centred short row puts space 6 under space 2, not under space 7.
+    func testVerticalNavigationFollowsTheCentredShortRow() {
+        let cells = Array(1...8)
+
+        XCTAssertEqual(destination(from: 2, in: cells, columns: 5, direction: .down), 6)
+        XCTAssertEqual(destination(from: 3, in: cells, columns: 5, direction: .down), 7)
+        XCTAssertEqual(destination(from: 4, in: cells, columns: 5, direction: .down), 8)
+        XCTAssertEqual(destination(from: 5, in: cells, columns: 5, direction: .down), 8)
+        XCTAssertEqual(destination(from: 6, in: cells, columns: 5, direction: .up), 2)
+        XCTAssertEqual(destination(from: 8, in: cells, columns: 5, direction: .up), 4)
     }
 
     func testNavigationSupportsNonContiguousVisibleSpaces() {

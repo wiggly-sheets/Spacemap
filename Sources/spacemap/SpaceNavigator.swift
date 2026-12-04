@@ -17,6 +17,22 @@ enum SpaceNavigator {
             .sorted()
     }
 
+    /// One drawn row: the positions it covers and the empty cells centred
+    /// before it, which is how SwiftUI draws a short final row.
+    private struct Row {
+        let start: Int
+        let length: Int
+        let leadingOffset: Int
+    }
+
+    private static func rows(count: Int, columns: Int) -> [Row] {
+        let columnCount = clampedColumns(columns)
+        return stride(from: 0, to: count, by: columnCount).map { start in
+            let length = min(columnCount, count - start)
+            return Row(start: start, length: length, leadingOffset: (columnCount - length) / 2)
+        }
+    }
+
     static func destination(
         from currentSpaceIndex: Int,
         visibleSpaceIndices: [Int],
@@ -24,46 +40,36 @@ enum SpaceNavigator {
         direction: SpaceNavigationDirection
     ) -> Int? {
         guard !visibleSpaceIndices.isEmpty else { return nil }
-
-        let columnCount = clampedColumns(columns)
         guard let currentPosition = visibleSpaceIndices.firstIndex(of: currentSpaceIndex) else {
             return visibleSpaceIndices.first
         }
 
-        let rowStart = (currentPosition / columnCount) * columnCount
-        let rowEnd = min(rowStart + columnCount, visibleSpaceIndices.count)
+        let gridRows = rows(count: visibleSpaceIndices.count, columns: columns)
+        guard let rowIndex = gridRows.firstIndex(where: {
+            currentPosition >= $0.start && currentPosition < $0.start + $0.length
+        }) else {
+            return nil
+        }
+        let row = gridRows[rowIndex]
 
         switch direction {
         case .left:
-            let targetPosition = currentPosition == rowStart ? rowEnd - 1 : currentPosition - 1
+            let targetPosition = currentPosition == row.start ? row.start + row.length - 1 : currentPosition - 1
             return visibleSpaceIndices[targetPosition]
 
         case .right:
-            let targetPosition = currentPosition + 1 == rowEnd ? rowStart : currentPosition + 1
+            let targetPosition = currentPosition + 1 == row.start + row.length ? row.start : currentPosition + 1
             return visibleSpaceIndices[targetPosition]
 
         case .up, .down:
-            let column = currentPosition % columnCount
-            let positionsInColumn = stride(
-                from: column,
-                to: visibleSpaceIndices.count,
-                by: columnCount
-            ).map { $0 }
-
-            guard let positionInColumn = positionsInColumn.firstIndex(of: currentPosition) else {
-                return nil
-            }
-
-            let targetOffset: Int
-            switch direction {
-            case .up:
-                targetOffset = (positionInColumn - 1 + positionsInColumn.count) % positionsInColumn.count
-            case .down:
-                targetOffset = (positionInColumn + 1) % positionsInColumn.count
-            case .left, .right:
-                return nil
-            }
-            return visibleSpaceIndices[positionsInColumn[targetOffset]]
+            // Rows are centred, so follow the column the cell is drawn in.
+            let drawnColumn = row.leadingOffset + (currentPosition - row.start)
+            let targetRowIndex = direction == .down
+                ? (rowIndex + 1) % gridRows.count
+                : (rowIndex - 1 + gridRows.count) % gridRows.count
+            let targetRow = gridRows[targetRowIndex]
+            let targetOffset = min(max(drawnColumn - targetRow.leadingOffset, 0), targetRow.length - 1)
+            return visibleSpaceIndices[targetRow.start + targetOffset]
         }
     }
 
@@ -116,35 +122,26 @@ enum SpaceNavigator {
         columns: Int,
         direction: SpaceNavigationDirection
     ) -> Bool {
-        let columnCount = clampedColumns(columns)
         guard let currentPosition = visibleSpaceIndices.firstIndex(of: currentSpaceIndex) else {
             return false
         }
+        let gridRows = rows(count: visibleSpaceIndices.count, columns: columns)
+        guard let rowIndex = gridRows.firstIndex(where: {
+            currentPosition >= $0.start && currentPosition < $0.start + $0.length
+        }) else {
+            return false
+        }
+        let row = gridRows[rowIndex]
 
         switch direction {
         case .left:
-            return currentPosition % columnCount == 0
+            return currentPosition == row.start
         case .right:
-            let rowEnd = min(((currentPosition / columnCount) + 1) * columnCount, visibleSpaceIndices.count)
-            return currentPosition + 1 == rowEnd
-        case .up, .down:
-            let column = currentPosition % columnCount
-            let positionsInColumn = stride(
-                from: column,
-                to: visibleSpaceIndices.count,
-                by: columnCount
-            ).map { $0 }
-            guard let positionInColumn = positionsInColumn.firstIndex(of: currentPosition) else {
-                return false
-            }
-            switch direction {
-            case .up:
-                return positionInColumn == 0
-            case .down:
-                return positionInColumn + 1 == positionsInColumn.count
-            case .left, .right:
-                return false
-            }
+            return currentPosition + 1 == row.start + row.length
+        case .up:
+            return rowIndex == 0
+        case .down:
+            return rowIndex == gridRows.count - 1
         }
     }
 }
