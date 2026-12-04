@@ -14,7 +14,7 @@ struct GridView: View {
     let onSelect: (Int) -> Void
     let uiScale: Double
     let theme: String
-    let numberState: HUDNumberState
+    @ObservedObject var numberState: HUDNumberState
     let noticeState: HUDNoticeState
     /// `nil` means animations are off.
     let hudAnimation: Animation?
@@ -170,6 +170,7 @@ struct GridView: View {
         let cellDisplayBounds = displayIndexBySpace[spaceIndex].flatMap { boundsByDisplayIndex[$0] } ?? state.displayBounds
         let cellStyle = state.config.cellStyle
         let cellIsActive = activeSpaceIndices.contains(spaceIndex)
+        let cellIsSearchDimmed = numberState.matchingSpaces.map { !$0.contains(spaceIndex) } ?? false
 
         return CellView(
             spaceIndex: cellSpaceIndex,
@@ -186,6 +187,7 @@ struct GridView: View {
             isFocused: cellIsFocused,
             isDropTarget: cellIsDropTarget,
             isActive: cellIsActive,
+            isSearchDimmed: cellIsSearchDimmed,
             spaceExists: activeSpaceIndices.contains(spaceIndex),
             windows: cellWindows,
             displayBounds: cellDisplayBounds,
@@ -265,7 +267,7 @@ struct GridView: View {
     ) {
         self.state = state
         self.hoveredCell = hoveredCell
-        self.numberState = numberState
+        self._numberState = ObservedObject(wrappedValue: numberState)
         self.noticeState = noticeState
         self.hudAnimation = hudAnimation
         self.usesNativeGlass = usesNativeGlass

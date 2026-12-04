@@ -24,6 +24,9 @@ final class HUDNumberState: ObservableObject {
     /// Typed letters for a fuzzy space-name jump. Shares this observable so the
     /// one overlay host repaints without a grid render.
     @Published private(set) var typedText: HUDTypedFeedback?
+    /// Spaces still matching the typed number or letters. Nil means no entry
+    /// is active, so every cell draws at full strength.
+    @Published private(set) var matchingSpaces: Set<Int>?
     private var clearWork: DispatchWorkItem?
 
     /// Shows `feedback`, or clears when nil. Invalid numbers can ask for a
@@ -38,6 +41,13 @@ final class HUDNumberState: ObservableObject {
         let work = DispatchWorkItem { [weak self] in self?.feedback = nil }
         clearWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    /// Dims every space that is not a live match. An empty match set means
+    /// nothing matched, so the grid stays at full strength.
+    func updateMatchingSpaces(_ spaces: Set<Int>?) {
+        let value = spaces?.isEmpty == true ? nil : spaces
+        if value != matchingSpaces { matchingSpaces = value }
     }
 
     /// Shows typed letters, or clears when nil. Holds are scheduled by the

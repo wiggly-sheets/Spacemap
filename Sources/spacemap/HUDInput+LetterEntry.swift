@@ -30,6 +30,7 @@ extension HUDInput {
             return
         }
         let matches = Self.nameMatchOutcome(prefix: pendingLetters, names: spaceNames)
+        onMatchingSpacesChanged?(matches.matches.isEmpty ? nil : Set(matches.matches))
         onTypedText?(Self.letterFeedback(
             prefix: pendingLetters,
             matches: matches.matches,
@@ -58,6 +59,7 @@ extension HUDInput {
         letterEntryTimer?.invalidate()
         letterEntryTimer = nil
         pendingLetters = ""
+        onMatchingSpacesChanged?(nil)
         letterEntryCount = 0
         letterEntryGeneration += 1
         guard !entered.isEmpty else {
@@ -86,6 +88,7 @@ extension HUDInput {
         pendingLetters = ""
         letterEntryCount = 0
         letterEntryGeneration += 1
+        onMatchingSpacesChanged?(nil)
         onTypedText?(nil)
     }
 

@@ -7,6 +7,7 @@ extension HUDInput {
         if !pendingLetters.isEmpty { clearLetterEntry() }
         let indices = currentState?.spaces.map(\.index) ?? []
         pendingNumber = Self.appendedNumber("\(number)", to: pendingNumber, indices: indices)
+        publishNumberMatches(indices: indices)
         numberEntryTimer?.invalidate()
         numberEntryGeneration += 1
         guard let outcome = Self.numberOutcome(pending: pendingNumber, indices: indices) else { return }
@@ -44,11 +45,22 @@ extension HUDInput {
         return (number, indices.contains(number), possible != [number])
     }
 
+    /// Dims every space whose number cannot continue the typed prefix.
+    func publishNumberMatches(indices: [Int]) {
+        guard !pendingNumber.isEmpty else {
+            onMatchingSpacesChanged?(nil)
+            return
+        }
+        let matches = indices.filter { String($0).hasPrefix(pendingNumber) }
+        onMatchingSpacesChanged?(matches.isEmpty ? nil : Set(matches))
+    }
+
     func processPendingNumber() {
         let enteredNumber = pendingNumber
         numberEntryTimer?.invalidate()
         numberEntryTimer = nil
         pendingNumber = ""
+        onMatchingSpacesChanged?(nil)
         numberEntryGeneration += 1
         guard let target = Int(enteredNumber) else {
             onNumberEntry?(nil)
@@ -74,6 +86,7 @@ extension HUDInput {
         numberEntryTimer = nil
         pendingNumber = ""
         numberEntryGeneration += 1
+        onMatchingSpacesChanged?(nil)
         onNumberEntry?(nil)
     }
 }

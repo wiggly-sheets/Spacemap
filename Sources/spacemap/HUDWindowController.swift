@@ -110,6 +110,7 @@ class HUDWindowController {
         hudInput.onShowSettings = { [weak self] in self?.showSettings() }
         hudInput.onNumberEntry = { [weak self] feedback in self?.hudDisplay.updateDisplayNumber(feedback) }
         hudInput.onTypedText = { [weak self] text in self?.hudDisplay.updateDisplayTypedText(text) }
+        hudInput.onMatchingSpacesChanged = { [weak self] spaces in self?.hudDisplay.updateMatchingSpaces(spaces) }
         hudInput.onPanelDragEnded = { [weak self] in self?.hudDisplay.savePanelPosition() }
         hudInput.onAccessibilityRevoked = { [weak self] in self?.hide() }
         // Drag targeting is controller glue: the presenter decides when a

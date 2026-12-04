@@ -15,6 +15,8 @@ struct CellView: View {
     let isFocused: Bool
     let isDropTarget: Bool
     let isActive: Bool
+    /// Typed entry matched another space, so this cell recedes.
+    let isSearchDimmed: Bool
     /// The space exists in yabai. A placeholder cell for a space that does not
     /// exist gets a dashed outline so it cannot be mistaken for an empty space.
     let spaceExists: Bool
@@ -72,6 +74,7 @@ init(spaceIndex: Int,
             isFocused: Bool,
             isDropTarget: Bool,
             isActive: Bool,
+             isSearchDimmed: Bool = false,
              spaceExists: Bool = true,
              windows: [YabaiWindow],
              displayBounds: CGRect,
@@ -107,6 +110,7 @@ init(spaceIndex: Int,
         self.isFocused = isFocused
         self.isDropTarget = isDropTarget
         self.isActive = isActive
+        self.isSearchDimmed = isSearchDimmed
         self.spaceExists = spaceExists
         self.windows = windows
         self.displayBounds = displayBounds
@@ -211,6 +215,8 @@ var body: some View {
         )
         .animation(hudAnimation, value: filteredWindows.map(\.id))
         .animation(hudAnimation, value: showMultiAppIcons)
+        .animation(hudAnimation, value: isSearchDimmed)
+        .opacity(isSearchDimmed ? 0.3 : 1)
         .onReceive(NotificationCenter.default.publisher(for: IconCache.didChange)) { _ in
             iconGeneration += 1
         }

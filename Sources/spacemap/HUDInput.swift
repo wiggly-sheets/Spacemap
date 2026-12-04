@@ -59,6 +59,8 @@ final class HUDInput {
     /// Panel drags disarm auto-hide for their duration.
     var onPanelDragChanged: ((Bool) -> Void)?
     var onNumberEntry: ((HUDNumberFeedback?) -> Void)?
+    /// Spaces still matching a typed number or letters; nil ends the filter.
+    var onMatchingSpacesChanged: ((Set<Int>?) -> Void)?
     var onTypedText: ((HUDTypedFeedback?) -> Void)?
     var onFocusSpaceChanged: ((Int) -> Void)?
     var onPanelDragEnded: (() -> Void)?

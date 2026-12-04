@@ -107,6 +107,11 @@ final class HUDDisplay {
         numberState.updateTypedText(feedback)
     }
 
+    /// Dims non-matching cells while a typed entry is live.
+    func updateMatchingSpaces(_ spaces: Set<Int>?) {
+        numberState.updateMatchingSpaces(spaces)
+    }
+
     /// Action feedback is optional; the action itself never depends on it.
     func showNotice(_ text: String) {
         guard currentConfig.showHUDInteractionFeedback else { return }
