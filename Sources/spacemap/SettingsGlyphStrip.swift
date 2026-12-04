@@ -281,6 +281,11 @@ struct SettingsGlyphStrip: View {
                 Text(Self.label(for: action)).tag(action)
             }
         }
+        .onChange(of: selection.wrappedValue) { action in
+            if action == .previewSpace, SystemPermissions.needsScreenRecordingRequest() {
+                SystemPermissions.requestScreenRecordingOrOpenSettings()
+            }
+        }
     }
 
     private static func label(for action: GlyphStripAction) -> String {

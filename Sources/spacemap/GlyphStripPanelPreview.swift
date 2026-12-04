@@ -39,26 +39,28 @@ extension GlyphStripPanelController {
         content.layer?.borderColor = NSColor.white.withAlphaComponent(0.15).cgColor
         content.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.85).cgColor
 
-        if let image {
-            let imageView = NSImageView(frame: content.bounds)
-            imageView.image = image
-            imageView.imageScaling = .scaleAxesIndependently
-            imageView.autoresizingMask = [.width, .height]
-            content.addSubview(imageView)
-        } else {
-            let label = NSTextField(labelWithString: "Space \(index)")
-            label.font = .systemFont(ofSize: 15, weight: .medium)
-            label.textColor = .secondaryLabelColor
-            label.alignment = .center
-            label.frame = content.bounds
-            label.autoresizingMask = [.width, .height]
-            content.addSubview(label)
-        }
+        let imageView = NSImageView(frame: content.bounds)
+        imageView.image = image
+        imageView.imageScaling = .scaleAxesIndependently
+        imageView.autoresizingMask = [.width, .height]
+        content.addSubview(imageView)
+
+        let label = NSTextField(labelWithString: "Space \(index)")
+        label.font = .systemFont(ofSize: 15, weight: .medium)
+        label.textColor = .secondaryLabelColor
+        label.alignment = .center
+        label.frame = content.bounds
+        label.autoresizingMask = [.width, .height]
+        label.isHidden = image != nil
+        content.addSubview(label)
 
         window.contentView = content
         window.setFrameOrigin(previewOrigin(size: size, strip: strip, screen: screen))
         window.orderFrontRegardless()
         spacePreviewWindow = window
+        if image == nil {
+            requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
+        }
 
         // Stale screenshots are better than none, but a timed clear keeps the
         // desktop free when the pointer moves on.
@@ -70,13 +72,46 @@ extension GlyphStripPanelController {
     func hideSpacePreview() {
         spacePreviewTimer?.invalidate()
         spacePreviewTimer = nil
+        spacePreviewPollTimer?.invalidate()
+        spacePreviewPollTimer = nil
         spacePreviewWindow?.orderOut(nil)
         spacePreviewWindow = nil
     }
 
+    /// Captures this space on demand: the store is only filled while the HUD
+    /// draws thumbnail cells, so a preview from the strip usually starts empty.
+    private func requestPreviewImage(
+        index: Int,
+        window: NSPanel,
+        imageView: NSImageView,
+        label: NSTextField
+    ) {
+        guard #available(macOS 14.0, *), let state = coordinator.state else { return }
+        let requests = ThumbnailRequestBuilder.captureRequests(
+            for: state,
+            spaceIndices: [index],
+            thumbnailPixelSize: ThumbnailCache.defaultThumbnailPixelSize,
+            includeWallpaper: config.showThumbnailWallpaper
+        )
+        guard !requests.isEmpty else { return }
+        ThumbnailCache.shared.refreshSpaces(requests, force: true)
+        spacePreviewPollTimer?.invalidate()
+        spacePreviewPollTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) {
+            [weak self, weak window, weak imageView, weak label] _ in
+            Task { @MainActor in
+                guard let self, let window, self.spacePreviewWindow === window,
+                      let fresh = ThumbnailStore.shared.image(forSpace: index) else { return }
+                imageView?.image = fresh
+                label?.isHidden = true
+                self.spacePreviewPollTimer?.invalidate()
+                self.spacePreviewPollTimer = nil
+            }
+        }
+    }
+
     private func previewSize(for image: NSImage?, maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
         guard let image, image.size.width > 0, image.size.height > 0 else {
-            return CGSize(width: 240, height: 80)
+            return CGSize(width: 320, height: 200)
         }
         let scale = min(maxWidth / image.size.width, maxHeight / image.size.height, 1)
         return CGSize(width: image.size.width * scale, height: image.size.height * scale)

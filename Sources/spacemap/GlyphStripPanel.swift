@@ -76,6 +76,7 @@ final class GlyphStripPanelController: NSObject {
     var panel: NSPanel?
     var spacePreviewWindow: NSPanel?
     var spacePreviewTimer: Timer?
+    var spacePreviewPollTimer: Timer?
     /// Panel lifecycle: window construction, alpha fades, drag frame math.
     let presenter = PanelPresenter(factory: { mask in
         GlyphStripPanel(
