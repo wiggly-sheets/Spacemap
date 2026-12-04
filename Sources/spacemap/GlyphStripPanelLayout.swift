@@ -270,7 +270,8 @@ extension GlyphStripPanelController {
     /// reads as a slightly darker opaque glass instead of a tinted one.
     var glassTintColor: NSColor? {
         guard glassStyle == .tinted else { return nil }
-        return GlyphStrip.color(for: "focused", theme: themeStore.named(effectiveThemeName)) ?? solidColor
+        let accent = GlyphStrip.color(for: "focused", theme: themeStore.named(effectiveThemeName)) ?? solidColor
+        return config.glassTintStrength.applied(to: accent)
     }
 
     /// Tinted glass gets the theme-blended hairline; clear/opaque stay neutral.

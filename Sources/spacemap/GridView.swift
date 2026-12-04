@@ -78,7 +78,8 @@ struct GridView: View {
                           alpha: state.config.effectiveBackgroundOpacity(for: state.config.backgroundStyle),
                           isDarkMode: isDarkMode,
                           themeColor: Color(hex: resolvedTheme.background),
-                          tintColor: Color(hex: resolvedTheme.focused),
+                          tintColor: Color(hex: resolvedTheme.focused)
+                              .opacity(Double(state.config.glassTintStrength.alpha)),
                           glassTintedMaterial: state.config.glassTintedMaterial,
                           usesNativeGlass: usesNativeGlass)
         )

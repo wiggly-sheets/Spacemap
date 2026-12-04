@@ -11,7 +11,7 @@ struct SettingsAppearanceView: View {
     @Binding var glassClearVariant: Int
     @Binding var glassRegularVariant: Int
     @Binding var glassTintedVariant: Int
-    @Binding var glassTintedMaterial: HUDGlassMaterial
+    @Binding var glassTintedStrength: HUDTintStrength
     @Binding var glassClearOpacity: Double
     @Binding var glassRegularOpacity: Double
     @Binding var glassTintedOpacity: Double
@@ -86,12 +86,13 @@ struct SettingsAppearanceView: View {
                 SettingsFootnote(text: "Clear is the native light material, Regular the frosted one, and Tinted adds the theme accent.")
                 variantPicker("Glass Finish", selection: glassVariantBinding, style: glassStyle)
                 if glassStyle == .tinted {
-                    GlassSegmentedPicker("Tinted Material", selection: $glassTintedMaterial, options: [
-                        (title: "Clear", value: .clear),
-                        (title: "Regular", value: .regular),
+                    GlassSegmentedPicker("Tint Strength", selection: $glassTintedStrength, options: [
+                        (title: "Light", value: .light),
+                        (title: "Medium", value: .medium),
+                        (title: "Full", value: .full),
                     ])
                 }
-                SettingsFootnote(text: "Finish picks a named glass look; results vary by OS and wallpaper. Tinted draws the accent over the chosen material.")
+                SettingsFootnote(text: "Finish picks a named glass look; results vary by OS and wallpaper. Tint Strength sets how strongly the theme accent shows on tinted glass.")
             }
 
             Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)

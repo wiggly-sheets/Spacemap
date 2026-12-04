@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import CoreGraphics
 
@@ -53,6 +54,36 @@ enum HUDGlassStyle: String, CaseIterable, Identifiable, Codable, Equatable {
 enum HUDGlassMaterial: String, CaseIterable, Identifiable, Equatable {
     case clear, regular
     var id: String { rawValue }
+}
+
+/// How strongly tinted glass shows the accent. The accent itself comes from the
+/// theme; this scales its alpha, since the finish already decides the hue.
+enum HUDTintStrength: String, CaseIterable, Identifiable, Equatable {
+    case light, medium, full
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .light: return "Light"
+        case .medium: return "Medium"
+        case .full: return "Full"
+        }
+    }
+
+    /// Multiplier applied to the accent's own alpha.
+    var alpha: CGFloat {
+        switch self {
+        case .light: return 0.45
+        case .medium: return 0.7
+        case .full: return 1
+        }
+    }
+
+    func applied(to color: NSColor) -> NSColor {
+        guard alpha < 1 else { return color }
+        return color.withAlphaComponent(color.alphaComponent * alpha)
+    }
 }
 
 /// What the HUD's space cells draw behind their content when they do not match

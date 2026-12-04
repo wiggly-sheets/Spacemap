@@ -272,7 +272,7 @@ struct SettingsView: View {
                     glassClearVariant: draft.binding(\.glassClearVariant),
                     glassRegularVariant: draft.binding(\.glassRegularVariant),
                     glassTintedVariant: draft.binding(\.glassTintedVariant),
-                    glassTintedMaterial: draft.binding(\.glassTintedMaterial),
+                    glassTintedStrength: draft.binding(\.glassTintStrength),
                     glassClearOpacity: draft.binding(\.glassClearOpacity),
                     glassRegularOpacity: draft.binding(\.glassRegularOpacity),
                     glassTintedOpacity: draft.binding(\.glassTintedOpacity),

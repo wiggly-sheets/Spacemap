@@ -15,9 +15,9 @@ final class GlassFinishTests: XCTestCase {
     }
 
     func testTintedUsesItsOwnNames() {
-        XCTAssertEqual(GlassFinishes.name(for: 2, style: .tinted), "Tangerine")
+        XCTAssertEqual(GlassFinishes.name(for: 2, style: .tinted), "Vivid")
         XCTAssertEqual(GlassFinishes.name(for: 0, style: .clear), "Frosted")
-        XCTAssertEqual(GlassFinishes.name(for: 6, style: .tinted), "Ember")
+        XCTAssertEqual(GlassFinishes.name(for: 6, style: .tinted), "Deep")
         XCTAssertEqual(GlassFinishes.name(for: 12, style: .clear), "Sheer")
         XCTAssertFalse(GlassFinishes.isCurated(12, style: .tinted))
     }
@@ -39,6 +39,15 @@ final class GlassFinishTests: XCTestCase {
         for index in [0, 11, 15, 21] {
             XCTAssertEqual(GlassFinishes.tintedVariant(index), GlassFinishes.defaultIndex(for: .tinted))
         }
+    }
+
+    func testTintStrengthScalesTheAccentAlpha() {
+        XCTAssertEqual(HUDTintStrength.allCases.map(\.alpha), [0.45, 0.7, 1])
+        let accent = NSColor(red: 1, green: 0.5, blue: 0.25, alpha: 1)
+        let light = HUDTintStrength.light.applied(to: accent)
+        XCTAssertEqual(light.alphaComponent, 0.45, accuracy: 0.001)
+        XCTAssertEqual(light.redComponent, accent.redComponent, accuracy: 0.001)
+        XCTAssertEqual(HUDTintStrength.full.applied(to: accent).alphaComponent, 1, accuracy: 0.001)
     }
 
     func testUncuratedValueKeepsACustomName() {

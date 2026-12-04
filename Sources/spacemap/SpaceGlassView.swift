@@ -27,7 +27,11 @@ extension CellSpaceBackground {
             return .glass(SpaceGlassAppearance(
                 material: style.material(tintedMaterial: config.spacesGlassTintedMaterial),
                 variant: variant,
-                tint: style == .tinted ? GlyphStrip.color(for: "focused", theme: resolvedTheme) : nil,
+                tint: style == .tinted
+                    ? config.glassTintStrength.applied(
+                        to: GlyphStrip.color(for: "focused", theme: resolvedTheme) ?? .controlAccentColor
+                    )
+                    : nil,
                 opacity: CGFloat(config.spacesOpacity),
                 cornerRadius: CGFloat(config.spacesCornerRadius)
             ))

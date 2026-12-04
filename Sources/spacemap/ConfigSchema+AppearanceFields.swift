@@ -62,6 +62,12 @@ extension ConfigSchema {
             encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
         ).erased,
         Field(
+            key: "glassTintStrength", section: "appearance",
+            keyPath: \.glassTintStrength,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "glassClearOpacity", section: "appearance",
             keyPath: \.glassClearOpacity,
             decode: { rangedDouble($0) }, encode: { "\($0)" },

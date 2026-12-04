@@ -169,12 +169,6 @@ struct SettingsGlyphStrip: View {
                             style: glyphStrip.glassStyle,
                             selection: stripVariantBinding
                         )
-                        if glyphStrip.glassStyle == .tinted {
-                            GlassSegmentedPicker("Tinted Material", selection: $glyphStrip.glassTintedMaterial, options: [
-                                (title: "Clear", value: .clear),
-                                (title: "Regular", value: .regular),
-                            ])
-                        }
                         SettingsFootnote(text: "Finish picks a named glass look. Opacity still applies on top.")
                     }
                 }

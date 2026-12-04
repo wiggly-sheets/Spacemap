@@ -54,6 +54,15 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         XCTAssertEqual(reread.effectiveBackgroundOpacity(for: .solid), 0)
     }
 
+    func testTintStrengthRoundTrips() throws {
+        XCTAssertEqual(SpacemapConfig.default.glassTintStrength, .full)
+
+        var config = SpacemapConfig.default
+        config.glassTintStrength = .medium
+        let reread = try decoded(written(config)).config
+        XCTAssertEqual(reread.glassTintStrength, .medium)
+    }
+
     func testPerStyleGlassVariantsClampAndRoundTrip() throws {
         let defaults = SpacemapConfig.default
         XCTAssertEqual(defaults.glassClearVariant, GlassFinishes.defaultIndex)

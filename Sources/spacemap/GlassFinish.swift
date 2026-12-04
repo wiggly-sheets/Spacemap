@@ -45,10 +45,10 @@ enum GlassFinishes {
     /// Only these variants paint the accent over the desktop. Every other
     /// index drops the tint entirely, so a name for it would be a lie.
     private static let tinted: [GlassFinish] = [
-        GlassFinish(index: 9, name: "Apricot"),
-        GlassFinish(index: 2, name: "Tangerine"),
-        GlassFinish(index: 6, name: "Ember"),
-        GlassFinish(index: 4, name: "Umber"),
+        GlassFinish(index: 9, name: "Wash"),
+        GlassFinish(index: 2, name: "Vivid"),
+        GlassFinish(index: 6, name: "Deep"),
+        GlassFinish(index: 4, name: "Muted"),
     ]
 
     static func all(for style: HUDGlassStyle) -> [GlassFinish] {

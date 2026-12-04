@@ -185,8 +185,10 @@ final class HUDDisplay {
             style: currentConfig.glassStyle,
             tintedMaterial: currentConfig.glassTintedMaterial,
             opacity: CGFloat(currentConfig.effectiveBackgroundOpacity(for: .glass)),
-            tint: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.theme))
-                ?? .controlAccentColor,
+            tint: currentConfig.glassTintStrength.applied(
+                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.theme))
+                    ?? .controlAccentColor
+            ),
             cornerRadius: CGFloat(currentConfig.hudCornerRadius),
             variant: currentConfig.glassStyle == .clear
                 ? currentConfig.glassClearVariant

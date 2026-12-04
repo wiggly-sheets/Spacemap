@@ -91,8 +91,11 @@ struct SpacemapConfig: Equatable {
     var glassClearVariant: Int = GlassFinishes.defaultIndex
     var glassRegularVariant: Int = GlassFinishes.defaultIndex
     var glassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
-    /// Material tinted glass draws over; tint is the theme accent.
+    /// Material tinted glass draws over. Kept for config compatibility; on
+    /// macOS 27 clear and regular render the same under a tint.
     var glassTintedMaterial: HUDGlassMaterial = .clear
+    /// How strongly every tinted surface shows the accent.
+    var glassTintStrength: HUDTintStrength = .full
     /// Per-style background opacities. Used unless `matchBackgroundOpacity`.
     var glassClearOpacity: Double = 0.05
     var glassRegularOpacity: Double = 0.3
