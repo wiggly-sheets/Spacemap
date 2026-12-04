@@ -49,7 +49,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `backgroundAlpha` | Double | 0.3 | 0.0–1.0 | Shared HUD opacity, used only when `matchBackgroundOpacity` is true; otherwise the per-style opacities apply |
 | `backgroundStyle` | String | `glass` | `glass‖solid` | HUD background style |
 | `glassStyle` | String | `regular` | `clear‖regular‖tinted` | Glass sub-type; only read when `backgroundStyle` is `glass` |
-| `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | Int | 0 / 0 / 0 | 0...21 | Private glass finish per style; Settings lists the named finishes from `GlassFinishes` |
+| `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | Int | 0 / 0 / 0 | 0...21 | Private glass finish per style; Settings lists the named finishes from `GlassFinishes.all(for:)` (tinted has its own list) |
 | `glassTintedMaterial` | String | `clear` | `clear‖regular` | Material under the tint |
 | `spacesMatchBackground` | Bool | true | — | Clear cells over the panel material |
 | `spacesBackgroundStyle` | String | `glass` | `none‖solid‖glass` | Per-cell fill when not matching |

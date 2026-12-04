@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed
-- Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), and Hairline (15). New configs default to Frosted; a saved number outside the list still applies and shows as Custom.
+- Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Accent (0), Shaded Accent (2), Ink (4), Midnight (6), Prism (11), Crystal (14), Hairline (15). New configs default to Frosted or Accent; a saved number outside the list still applies and shows as Custom.
 
 ### Fixed
 - The HUD `scale` entrance now scales the drawn content instead of animating the window frame. Animating the frame raced the SwiftUI layout pass, so the grid could be clipped and appear to slide in during the first part of the entrance.
