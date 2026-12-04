@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+- Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space. The app's intent metadata is generated during `make app` from the Swift constants the compiler already emits, so no Xcode project is needed.
 - Search has one master switch. Off, the key does nothing instead of opening an empty box, and its sub-switches hide; on, Space Names and Windows and Apps can each be chosen.
 - Space number jumps create the spaces they skip, up to yabai's limit of 16, the same as jumping with the arrow keys.
 - Search has its own [hudKeys] bind, defaulting to `/`. Search Auto-hide sets how long the HUD waits while a query is active; 0 keeps it open until Return or Escape.

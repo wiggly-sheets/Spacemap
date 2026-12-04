@@ -195,6 +195,9 @@ Use these from shortcuts, scripts, Raycast, or other automation:
 | `spacemap://space/4` | Focus a space and show the HUD (same selectors as `--space`) |
 | `spacemap://config-preset/Work` | Apply a config preset |
 | `spacemap://space-template/Deep%20Work` | Apply a space template to the focused space |
+| `spacemap://pin-app/4/Safari` | Pin an app to a space |
+
+The app also ships Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space.
 
 ### Command line
 

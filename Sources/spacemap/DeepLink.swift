@@ -2,7 +2,7 @@ import Foundation
 
 /// One action vocabulary shared by the CLI and the `spacemap://` scheme, so a
 /// flag can never drift from its link. Link shapes:
-/// `spacemap://toggle-hud`, `spacemap://space/next`, `spacemap://config-preset/Work`.
+/// `spacemap://toggle-hud`, `spacemap://space/next`, `spacemap://pin-app/4/Safari`.
 enum DeepLinkAction: Equatable {
     case toggleHUD
     case pinHUD
@@ -15,6 +15,7 @@ enum DeepLinkAction: Equatable {
     case space(SpaceFocusTarget)
     case configPreset(String)
     case spaceTemplate(String)
+    case pinApp(app: String, space: Int)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "spacemap" else { return nil }
@@ -43,6 +44,11 @@ enum DeepLinkAction: Equatable {
             let name = components[0].trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty, name.count <= 64 else { return nil }
             self = .spaceTemplate(name)
+        case "pin-app":
+            guard components.count == 2, let space = Int(components[0]), (1...16).contains(space) else { return nil }
+            let name = components[1].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, name.count <= 64 else { return nil }
+            self = .pinApp(app: name, space: space)
         case "config-preset", "preset":
             guard components.count == 1,
                   ConfigPresetStore.sanitizedName(components[0]) != nil else { return nil }

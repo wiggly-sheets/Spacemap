@@ -66,6 +66,14 @@ final class SpacemapServices {
             applySpaceTemplate: { [weak self] name in
                 self?.applySpaceTemplate(name) ?? false
             },
+            pinApp: { [weak self] app, space in
+                guard let self else { return false }
+                _ = ConfigStore.updateConfig { config in
+                    config.spacePins[app] = space
+                }
+                self.hud.reloadConfig()
+                return true
+            },
             checkForUpdates: { [weak self] in self?.checkForUpdates() },
             checkForFontUpdate: { [weak self] in self?.checkForFontUpdate() }
         )

@@ -198,12 +198,40 @@ _assemble:
 	cp -R $(THEME_RESOURCE_DIR) $(BUNDLE)/Contents/Resources/Themes
 	cp $(MAN_PAGE) $(BUNDLE)/Contents/Resources/spacemap.1
 	@$(MAKE) --no-print-directory verify-localizations BUNDLE=$(BUNDLE)
+	@$(MAKE) --no-print-directory app-intents BUNDLE=$(BUNDLE)
 	# Sign ad-hoc so every bundle, dev or release, is a valid update target.
 	codesign --force --sign - --options runtime \
 		--entitlements sparkle-entitlements.plist \
 		$(BUNDLE)
 	codesign --verify --deep --strict $(BUNDLE)
 
+
+# App Intents metadata so Shortcuts can list Spacemap actions without an
+# Xcode project. Silent no-op when the toolchain has no metadata processor.
+app-intents:
+	@test -n "$(BUNDLE)" || { echo "BUNDLE is required"; exit 1; }
+	@tool="$$(xcrun --find appintentsmetadataprocessor 2>/dev/null)"; \
+	if [ -z "$$tool" ]; then echo "warning: appintentsmetadataprocessor not found — skipping App Intents metadata"; exit 0; fi; \
+	objs="$(CURDIR)/.build/out/Intermediates.noindex/spacemap.build/Release/Spacemap-p.build/Objects-normal"; \
+	vals="$$(find "$$objs" -name '*.swiftconstvalues' | head -50)"; \
+	if [ -z "$$vals" ]; then echo "warning: no swiftconstvalues found — skipping App Intents metadata"; exit 0; fi; \
+	tmp="$$(mktemp -d)"; \
+	find "$(CURDIR)/Sources/spacemap" -name '*.swift' > "$$tmp/sources.txt"; \
+	printf '%s\n' "$$vals" > "$$tmp/vals.txt"; \
+	"$$tool" \
+		--output "$$tmp/out" \
+		--toolchain-dir "$$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" \
+		--module-name spacemap \
+		--sdk-root "$$(xcrun --show-sdk-path)" \
+		--xcode-version "$$(xcodebuild -version | sed -n 's/Build version //p')" \
+		--platform-family macos \
+		--deployment-target 13.0 \
+		--target-triple arm64-apple-macosx13.0 \
+		--source-file-list "$$tmp/sources.txt" \
+		--swift-const-vals-list "$$tmp/vals.txt"; \
+	rm -rf "$(BUNDLE)/Contents/Resources/Metadata.appintents"; \
+	if [ -d "$$tmp/out/Metadata.appintents" ]; then cp -R "$$tmp/out/Metadata.appintents" "$(BUNDLE)/Contents/Resources/"; fi; \
+	rm -rf "$$tmp"
 
 verify-localizations:
 	@test -n "$(BUNDLE)" || { echo "BUNDLE is required"; exit 1; }
@@ -331,6 +359,8 @@ install: app
 	rm -rf $(INSTALL_PATH)/Contents/Resources/Themes
 	rm -rf $(INSTALL_PATH)/Contents/Resources/Themes
 	cp -R $(APP_CONTENTS)/Resources/Themes $(INSTALL_PATH)/Contents/Resources/Themes
+	rm -rf $(INSTALL_PATH)/Contents/Resources/Metadata.appintents
+	@if [ -d "$(APP_CONTENTS)/Resources/Metadata.appintents" ]; then cp -R $(APP_CONTENTS)/Resources/Metadata.appintents $(INSTALL_PATH)/Contents/Resources/; fi
 	cp $(MAN_PAGE) $(INSTALL_PATH)/Contents/Resources/spacemap.1
 	@$(MAKE) --no-print-directory verify-localizations BUNDLE=$(INSTALL_PATH)
 	# Sign with Sparkle entitlements (ad-hoc for dev builds)

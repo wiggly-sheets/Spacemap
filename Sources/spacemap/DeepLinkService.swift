@@ -8,6 +8,7 @@ final class DeepLinkService {
     private let focusSpace: (SpaceFocusTarget) -> Void
     private let applyConfigPreset: (String) -> Bool
     private let applySpaceTemplate: (String) -> Bool
+    private let pinApp: (String, Int) -> Bool
     private let checkForUpdates: () -> Void
     private let checkForFontUpdate: () -> Void
     private var isReady = false
@@ -21,6 +22,7 @@ final class DeepLinkService {
         focusSpace: @escaping (SpaceFocusTarget) -> Void = { _ in },
         applyConfigPreset: @escaping (String) -> Bool = { _ in false },
         applySpaceTemplate: @escaping (String) -> Bool = { _ in false },
+        pinApp: @escaping (String, Int) -> Bool = { _, _ in false },
         checkForUpdates: @escaping () -> Void = {},
         checkForFontUpdate: @escaping () -> Void = {}
     ) {
@@ -31,6 +33,7 @@ final class DeepLinkService {
         self.focusSpace = focusSpace
         self.applyConfigPreset = applyConfigPreset
         self.applySpaceTemplate = applySpaceTemplate
+        self.pinApp = pinApp
         self.checkForUpdates = checkForUpdates
         self.checkForFontUpdate = checkForFontUpdate
     }
@@ -71,6 +74,10 @@ final class DeepLinkService {
         case .spaceTemplate(let name):
             if !applySpaceTemplate(name) {
                 NSLog("Spacemap: no space template named %@", name)
+            }
+        case .pinApp(let app, let space):
+            if !pinApp(app, space) {
+                NSLog("Spacemap: could not pin %@ to space %d", app, space)
             }
         }
     }

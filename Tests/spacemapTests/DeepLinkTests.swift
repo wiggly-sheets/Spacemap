@@ -16,6 +16,7 @@ final class DeepLinkTests: XCTestCase {
             ("spacemap://space/4", .space(SpaceFocusTarget(argument: "4")!)),
             ("spacemap://config-preset/My%20Work", .configPreset("My Work")),
             ("spacemap://space-template/Deep%20Work", .spaceTemplate("Deep Work")),
+            ("spacemap://pin-app/4/Safari", .pinApp(app: "Safari", space: 4)),
         ]
 
         for (urlString, action) in expected {
@@ -50,6 +51,10 @@ final class DeepLinkTests: XCTestCase {
             "spacemap://space-template",
             "spacemap://space-template/work/extra",
             "spacemap://space-template/\(String(repeating: "a", count: 65))",
+            "spacemap://pin-app/4",
+            "spacemap://pin-app/17/Safari",
+            "spacemap://pin-app/0/Safari",
+            "spacemap://pin-app/4/",
             "spacemap://settings?open=1",
             "spacemap://settings#top",
         ]
