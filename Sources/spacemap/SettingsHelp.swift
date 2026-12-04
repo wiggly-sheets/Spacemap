@@ -86,9 +86,9 @@ struct SpaceNumberField: View {
     @Binding var value: Int
 
     var body: some View {
-        HStack(spacing: 4) {
-            TextField("Space", value: $value, format: .number)
-                .frame(width: 44)
+        HStack(spacing: 8) {
+            TextField("", value: $value, format: .number)
+                .frame(width: 52)
                 .multilineTextAlignment(.trailing)
                 .textFieldStyle(.roundedBorder)
             Stepper("", value: $value, in: SpaceLimits.maximum)

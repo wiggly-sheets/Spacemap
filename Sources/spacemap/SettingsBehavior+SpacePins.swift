@@ -10,7 +10,8 @@ extension SettingsBehavior {
                     Text(app)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                    Spacer(minLength: 8)
+                        .padding(.trailing, 12)
+                    Spacer(minLength: 12)
                     spaceNumberField(spacePinBinding(app))
                     Button {
                         spacePins.removeValue(forKey: app)
