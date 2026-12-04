@@ -141,6 +141,22 @@ enum WindowDropFocusMode: String, CaseIterable, Identifiable, Equatable {
         }
     }
 }
+/// How a trackpad swipe opens the HUD. A modifier keeps the gesture from
+/// colliding with system swipes; Spacemap only listens, never blocks.
+enum HUDSwipeLaunch: String, CaseIterable, Identifiable, Equatable {
+    case off
+    case modifier
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .off: return "Off"
+        case .modifier: return "Modifier + Swipe"
+        }
+    }
+}
+
 enum WindowDropFocusModifier: String, CaseIterable, Identifiable, Equatable {
     case command
     case function = "fn"

@@ -26,6 +26,8 @@ struct SettingsBehavior: View {
     @Binding var hudAnimationStyle: HUDAnimationStyle
     @Binding var hudAnimationSpeed: HUDAnimationSpeed
     @Binding var hudSearchMode: HUDSearchMode
+    @Binding var hudSwipeLaunch: HUDSwipeLaunch
+    @Binding var hudSwipeModifier: WindowDropFocusModifier
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var spacePins: [String: Int]
     @Binding var spaceTemplates: [String: SpaceTemplate]
@@ -82,6 +84,7 @@ struct SettingsBehavior: View {
                 feedbackSection
                 spacePinsSection
                 spaceTemplatesSection
+                gestureSection
             }
             if scope == .general {
                 menuBarSection

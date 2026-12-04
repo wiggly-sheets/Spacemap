@@ -180,6 +180,11 @@ struct SpacemapConfig: Equatable {
     var hudAnimationSpeed: HUDAnimationSpeed = .regular
     /// What typed letters match: space names, window titles, or both.
     var hudSearchMode: HUDSearchMode = .smart
+    /// Trackpad launch. Off unless the user opts in, because a bare swipe can
+    /// collide with system gestures.
+    var hudSwipeLaunch: HUDSwipeLaunch = .off
+    /// Modifier held while swiping to open or close the HUD.
+    var hudSwipeModifier: WindowDropFocusModifier = .option
     /// App name -> space index. Applied as runtime yabai rules, so a pinned app
     /// opens on that space. Spacemap never edits `.yabairc`.
     var spacePins: [String: Int] = [:]
@@ -250,6 +255,8 @@ struct SpacemapConfig: Equatable {
         hudAnimationStyle: .natural,
         hudAnimationSpeed: .regular,
         hudSearchMode: .smart,
+        hudSwipeLaunch: .off,
+        hudSwipeModifier: .option,
         spacePins: [:],
         spaceTemplates: [:],
         hudEntranceStyle: .fade,

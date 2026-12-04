@@ -191,6 +191,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "hudAnimationStyle = \"natural\"\n",
             "hudAnimationSpeed = \"regular\"\n",
             "hudSearchMode = \"smart\"\n",
+            "hudSwipeLaunch = \"off\"\n",
+            "hudSwipeModifier = \"option\"\n",
             "hudEntranceStyle = \"fade\"\n"
         ]
         let stripped = silentKeys.reduce(full) { $0.replacingOccurrences(of: $1, with: "") }
@@ -203,6 +205,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.hudAnimationStyle, SpacemapConfig.default.hudAnimationStyle)
         XCTAssertEqual(config.hudAnimationSpeed, SpacemapConfig.default.hudAnimationSpeed)
         XCTAssertEqual(config.hudSearchMode, SpacemapConfig.default.hudSearchMode)
+        XCTAssertEqual(config.hudSwipeLaunch, SpacemapConfig.default.hudSwipeLaunch)
+        XCTAssertEqual(config.hudSwipeModifier, SpacemapConfig.default.hudSwipeModifier)
         XCTAssertEqual(config.hudEntranceStyle, SpacemapConfig.default.hudEntranceStyle)
     }
 
@@ -211,6 +215,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         config.hudAnimationStyle = .springy
         config.hudAnimationSpeed = .verySlow
         config.hudSearchMode = .windows
+        config.hudSwipeLaunch = .modifier
+        config.hudSwipeModifier = .control
         config.hudEntranceStyle = .contract
         config.hudAnimationsEnabled = false
         config.presence = .both
@@ -228,6 +234,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(reread.hudAnimationStyle, .springy)
         XCTAssertEqual(reread.hudAnimationSpeed, .verySlow)
         XCTAssertEqual(reread.hudSearchMode, .windows)
+        XCTAssertEqual(reread.hudSwipeLaunch, .modifier)
+        XCTAssertEqual(reread.hudSwipeModifier, .control)
         XCTAssertEqual(reread.hudEntranceStyle, .contract)
         XCTAssertFalse(reread.hudAnimationsEnabled)
         XCTAssertEqual(reread.presence, .both)

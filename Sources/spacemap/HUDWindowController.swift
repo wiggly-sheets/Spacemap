@@ -17,10 +17,10 @@ class HUDWindowController {
     private var _config: SpacemapConfig? = nil
     private var lastConfigMtime: Date?
     private var didCheckConfigMtime = false
-    private var config: SpacemapConfig { get { _config ?? services.configStore.load() } set { _config = newValue } }
+    var config: SpacemapConfig { get { _config ?? services.configStore.load() } set { _config = newValue } }
     var onShowSettings: (() -> Void)?
     private let hudInput: HUDInput
-    private let hudDisplay: HUDDisplay
+    let hudDisplay: HUDDisplay
     private let coordinator: GridStateCoordinator
     private let presenter: HUDPresenter
     /// Settle polls stop once the presentation that started a command ends.
@@ -39,6 +39,8 @@ class HUDWindowController {
     /// delivered to the strip view even outside its panel, so no HUD-side
     /// mouse tracking can see them; one timer covers strip and HUD drags.
     private var externalDragPoll: Timer?
+    /// Session-wide swipe listener; started once and kept for the HUD's life.
+    let gestureMonitor = HUDGestureMonitor()
 
     init(services: SpacemapServices, coordinator: GridStateCoordinator? = nil) {
         self.services = services
@@ -57,6 +59,7 @@ class HUDWindowController {
             yabaiService: services.yabaiService
         )
         setupDelegates()
+        setupGestureLaunch()
         accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
             object: nil,
@@ -68,6 +71,7 @@ class HUDWindowController {
     }
 
     deinit {
+        gestureMonitor.stop()
         externalDragPoll?.invalidate()
         if let accessibilityObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver)
@@ -337,6 +341,7 @@ class HUDWindowController {
             spaceTemplates: config.spaceTemplates
         )
         hudDisplay.updateConfig(config)
+        updateGestureConfig()
         services.yabaiService.syncSpacePins(config.spacePins)
         coordinator.reloadConfig()
         reconcilePanelDragMonitor()
