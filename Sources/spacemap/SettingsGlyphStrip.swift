@@ -164,7 +164,11 @@ struct SettingsGlyphStrip: View {
                         ])
                         SettingsFootnote(text: "Clear is the native light material, Regular the frosted one, and Tinted adds the theme accent.")
 
-                        GlassFinishPicker(label: "Glass Finish", selection: stripVariantBinding)
+                        GlassFinishPicker(
+                            label: "Glass Finish",
+                            style: glyphStrip.glassStyle,
+                            selection: stripVariantBinding
+                        )
                         if glyphStrip.glassStyle == .tinted {
                             GlassSegmentedPicker("Tinted Material", selection: $glyphStrip.glassTintedMaterial, options: [
                                 (title: "Clear", value: .clear),

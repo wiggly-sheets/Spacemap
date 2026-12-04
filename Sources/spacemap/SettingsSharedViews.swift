@@ -48,15 +48,16 @@ struct DiagnosticStatusRow: View {
 /// visible so an old config never loses its look silently.
 struct GlassFinishPicker: View {
     let label: String
+    let style: HUDGlassStyle
     @Binding var selection: Int
 
     var body: some View {
         Picker(label, selection: $selection) {
-            ForEach(GlassFinishes.all) { finish in
+            ForEach(GlassFinishes.all(for: style)) { finish in
                 Text(finish.name).tag(finish.index)
             }
-            if !GlassFinishes.isCurated(selection) {
-                Text(GlassFinishes.name(for: selection)).tag(selection)
+            if !GlassFinishes.isCurated(selection, style: style) {
+                Text(GlassFinishes.name(for: selection, style: style)).tag(selection)
             }
         }
     }

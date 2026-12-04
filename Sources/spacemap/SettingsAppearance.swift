@@ -84,7 +84,7 @@ struct SettingsAppearanceView: View {
                     (title: "Tinted", value: .tinted),
                 ])
                 SettingsFootnote(text: "Clear is the native light material, Regular the frosted one, and Tinted adds the theme accent.")
-                variantPicker("Glass Finish", selection: glassVariantBinding)
+                variantPicker("Glass Finish", selection: glassVariantBinding, style: glassStyle)
                 if glassStyle == .tinted {
                     GlassSegmentedPicker("Tinted Material", selection: $glassTintedMaterial, options: [
                         (title: "Clear", value: .clear),
@@ -199,7 +199,7 @@ struct SettingsAppearanceView: View {
                         (title: "Regular", value: .regular),
                         (title: "Tinted", value: .tinted),
                     ])
-                    variantPicker("Cell Finish", selection: spacesVariantBinding)
+                    variantPicker("Cell Finish", selection: spacesVariantBinding, style: spacesGlassStyle)
                     if spacesGlassStyle == .tinted {
                         GlassSegmentedPicker("Cell Tinted Material", selection: $spacesGlassTintedMaterial, options: [
                             (title: "Clear", value: .clear),
@@ -224,8 +224,12 @@ struct SettingsAppearanceView: View {
         SettingsThemeEditor(theme: $theme, themeStore: themeStore)
     }
 
-    private func variantPicker(_ label: String, selection: Binding<Int>) -> some View {
-        GlassFinishPicker(label: label, selection: selection)
+    private func variantPicker(
+        _ label: String,
+        selection: Binding<Int>,
+        style: HUDGlassStyle
+    ) -> some View {
+        GlassFinishPicker(label: label, style: style, selection: selection)
     }
 
     private var glassVariantBinding: Binding<Int> {
