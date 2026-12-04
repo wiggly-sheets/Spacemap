@@ -48,8 +48,9 @@ Only one instance runs per user. Launching the binary or CLI symlink again exits
 | `spacemap --update` | Forward an update check to the running app |
 | `spacemap --update-font` | Forward a glyph-font update to the running app |
 | `spacemap --config-preset NAME` | Apply a preset from `~/.config/spacemap/presets/` (switch saves edits into the outgoing preset first) |
+| `spacemap --space-template NAME` | Apply a `[spaceTemplates]` entry to the focused space |
 
-Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`, `menu`, `config`, `themes`, `update`, `update-font`, `space/<selector>`, and `config-preset/<name>`. Both forms parse one `DeepLinkAction` vocabulary; a flag that gains a link stays in step with it.
+Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`, `menu`, `config`, `themes`, `update`, `update-font`, `space/<selector>`, `config-preset/<name>`, and `space-template/<name>`. Both forms parse one `DeepLinkAction` vocabulary; a flag that gains a link stays in step with it.
 
 ## Key File Locations
 
@@ -109,6 +110,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[behavior]` | `autoHideTimeout` | 5 | Seconds before HUD hides (0 = never/pinned) |
 | `[behavior]` | `useArrowKeys` / `useVimKeys` / `useExtendedKeys` | — | **Removed** — replaced by per-action `[hudKeys]` bindings |
 | `[spacePins]` | `<app name> = <space 1–16>`, e.g. `"Safari" = 3` | none | App name to space. Applied as runtime `yabai -m rule --add` labels starting `spacemap-pin-`; re-applied after a yabai restart. `.yabairc` is never written |
+| `[spaceTemplates]` | `<name> = { layout = "bsp\|stack\|float", pins = ["<app>", ...] }` | none | Named layout and app pins applied to the focused space by `--space-template` or `spacemap://space-template/<name>` |
 | `[hudKeys]` | `<command> = ["<hotkey>", ...]`, e.g. `newSpace = ["a"]` | vim keys + arrows for movement, `n`/`p` for next/previous space, action keys for first/last/recent/close/new/delete/layouts; move-space and cycle-layout unbound | One command map for every HUD key action. Each command is a TOML string array, and each string is a hotkey in the same form the Hotkey parser accepts elsewhere (`"a"`, `"escape"`, `"ctrl+left"`, `"cmd+shift+a"`). An empty list (`newSpace = []`) leaves the command unbound. Commands: `left`/`right`/`up`/`down`, `first`, `last`, `recent`, `close`, `newSpace`, `newSpaceAndFocus`, `deleteSpace`, `layoutBSP`, `layoutStack`, `layoutFloat`, `cycleLayout`, `moveSpaceBack`, `moveSpaceForward`, `previousSpace`, `nextSpace` |
 | `[behavior]` | `jumpToSpaceEnabled` | false | Number-key space jumps (multi-digit supported) |
 | `[behavior]` | `fuzzySpaceJumpEnabled` | true | Type a space name to jump while the HUD is open. Ignored when `showSpaceNames` is off |

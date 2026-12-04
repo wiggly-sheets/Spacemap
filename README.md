@@ -193,6 +193,7 @@ Use these from shortcuts, scripts, Raycast, or other automation:
 | `spacemap://update-font` | Check for app font updates |
 | `spacemap://space/4` | Focus a space and show the HUD (same selectors as `--space`) |
 | `spacemap://config-preset/Work` | Apply a config preset |
+| `spacemap://space-template/Deep%20Work` | Apply a space template to the focused space |
 
 ### Command line
 
@@ -212,6 +213,7 @@ spacemap --print-config  # print the resolved config as TOML
 spacemap --update        # check for app updates
 spacemap --update-font   # check for app font updates
 spacemap --config-preset NAME  # apply a config preset
+spacemap --space-template NAME  # apply a space template to the focused space
 ```
 
 `--space` accepts `1`–`16`, `prev`, `next`, `first`, `last`, `recent`, `mouse`, or a [yabai](https://github.com/koekeishiya/yabai) space label.
