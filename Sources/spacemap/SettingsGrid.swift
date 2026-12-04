@@ -44,7 +44,7 @@ struct SettingsGrid: View {
             }
         }
         .foregroundStyle(.secondary)
-        .frame(width: 44, height: 24, alignment: .leading)
+        .frame(width: 44, height: CGFloat(rows) * 4 + CGFloat(rows - 1), alignment: .leading)
     }
 
     private var gridLayouts: [(cols: Int, rows: Int, label: String)] {
@@ -74,7 +74,6 @@ struct SettingsGrid: View {
                         HStack(spacing: 8) {
                             shapePreview(columns: layout.cols)
                             Text(layout.label)
-                            Spacer(minLength: 0)
                             Image(systemName: "checkmark")
                                 .opacity(index == gridLayoutIndex ? 1 : 0)
                         }
