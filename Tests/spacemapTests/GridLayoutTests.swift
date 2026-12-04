@@ -235,9 +235,9 @@ final class GridLayoutTests: XCTestCase {
     }
 
 
-    func testVisibleSpaceIndicesMaxSpacesClampedTo16() {
-        let indices = GridLayout.visibleSpaceIndices(maxSpaces: 32, showMode: .all, activeIndices: [])
-        XCTAssertEqual(indices.count, 16, "maxSpaces should be clamped to 16")
+    func testVisibleSpaceIndicesMaxSpacesClampedTo32() {
+        let indices = GridLayout.visibleSpaceIndices(maxSpaces: 64, showMode: .all, activeIndices: [])
+        XCTAssertEqual(indices.count, 32, "maxSpaces should be clamped to 32")
     }
 
     func testVisibleSpaceIndicesEmptyActiveSet() {

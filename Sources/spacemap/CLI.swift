@@ -156,7 +156,7 @@ final class CLI {
             case .focusSpace:
                 guard index + 1 < arguments.endIndex,
                       let target = SpaceFocusTarget(argument: arguments[index + 1]) else {
-                    return .error("\(row.flag) requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 16")
+                    return .error("\(row.flag) requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 32")
                 }
                 return .focusSpace(target)
             case .configPreset:

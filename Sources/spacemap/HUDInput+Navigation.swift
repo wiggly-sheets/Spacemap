@@ -79,7 +79,7 @@ extension HUDInput {
 
     /// Creates any spaces between the last one and `target`, then focuses it.
     func createMissingSpaces(upTo target: Int) {
-        guard target >= 1, target <= 16 else { return }
+        guard SpaceLimits.maximum.contains(target) else { return }
         let last = currentState?.spaces.map(\.index).max() ?? 0
         if target > last { yabaiService?.createSpaces(target - last) }
         focus(space: target)

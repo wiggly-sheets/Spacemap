@@ -170,7 +170,7 @@ extension HUDDisplay {
         GridView(state: state, hoveredCell: hoveredCell, hoverState: hoverState, numberState: numberState, noticeState: noticeState, onSelect: { [weak self] index in
             guard let self else { return }
             let exists = state.spaces.contains { $0.index == index }
-            if !exists, self.currentConfig.hudCreatesMissingSpaces, (1...16).contains(index) {
+            if !exists, self.currentConfig.hudCreatesMissingSpaces, SpaceLimits.maximum.contains(index) {
                 let last = state.spaces.map(\.index).max() ?? 0
                 if index > last { self.yabaiService.createSpaces(index - last) }
             }

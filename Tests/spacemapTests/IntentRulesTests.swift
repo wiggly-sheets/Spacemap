@@ -11,11 +11,12 @@ final class IntentRulesTests: XCTestCase {
         XCTAssertNil(IntentRules.spaceSelector(String(repeating: "a", count: 65)))
     }
 
-    func testSpaceIndexIsOneThroughSixteen() {
+    func testSpaceIndexIsOneThroughThirtyTwo() {
         XCTAssertEqual(IntentRules.spaceIndex("1"), 1)
         XCTAssertEqual(IntentRules.spaceIndex("16"), 16)
+        XCTAssertEqual(IntentRules.spaceIndex("32"), 32)
         XCTAssertNil(IntentRules.spaceIndex("0"))
-        XCTAssertNil(IntentRules.spaceIndex("17"))
+        XCTAssertNil(IntentRules.spaceIndex("33"))
         XCTAssertNil(IntentRules.spaceIndex("four"))
     }
 

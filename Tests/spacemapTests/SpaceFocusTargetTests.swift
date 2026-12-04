@@ -3,14 +3,14 @@ import XCTest
 
 final class SpaceFocusTargetTests: XCTestCase {
     func testAcceptsEverySupportedIndex() {
-        for index in 1...16 {
+        for index in 1...32 {
             XCTAssertEqual(SpaceFocusTarget(argument: "\(index)")?.value, "\(index)")
         }
     }
 
     func testRejectsIndicesOutsideSupportedRange() {
         XCTAssertNil(SpaceFocusTarget(argument: "0"))
-        XCTAssertNil(SpaceFocusTarget(argument: "17"))
+        XCTAssertNil(SpaceFocusTarget(argument: "33"))
         XCTAssertNil(SpaceFocusTarget(argument: "-1"))
     }
 

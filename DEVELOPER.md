@@ -70,7 +70,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `unifiedHUDVisibility` | String | `active` | `all‖active` | In unified mode, show the combined HUD everywhere or only on the focused-space display |
 | `separateHUDVisibility` | String | `all` | `all‖active` | In separate mode, show every HUD or only the focused-space HUD |
 | `displayNavigationWrap` | String | `within` | `within‖between` | Keep keyboard navigation on one display or wrap across displays |
-| `maxSpaces` | Int | 16 | 1–16 (oversize clamps, undersize resets) | Default grid shape; real spaces past it add a row instead of being hidden |
+| `maxSpaces` | Int | 16 | 1–32 (oversize clamps, undersize resets) | Default grid shape; real spaces past it add a row instead of being hidden |
 | `showSpaceNumbers` | Bool | `true` | — | Show space number in top-left of each cell |
 | `showSpaceNames` | Bool | `true` | — | Show custom space names in center of each cell |
 | `showIconStrip` | Bool | `true` | — | Show app icon strip at bottom of each cell |
@@ -88,7 +88,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudPosition` | Table `kind` + fractions | `center` | `center‖top‖bottom‖custom` (plus `x`/`y` 0–1 and optional `screen` display identity) | HUD placement; the screen identity keeps a custom position on its display |
 | `namingMode` | String | `custom` | `custom‖auto` | `auto` derives each space name from its leftmost visible window's app; `custom` uses the typed names |
 | `spaceNames` + `spaceNameProfiles` | Map / profiles | — | — | `[spaceNames.names]` quoted-number keys + named profile sets |
-| `spacePins` | Map | `{}` | app name -> 1...16 | Apps to open on a space, applied as runtime yabai rules; `.yabairc` untouched |
+| `spacePins` | Map | `{}` | app name -> 1...32 | Apps to open on a space, applied as runtime yabai rules; `.yabairc` untouched. Above 16 uses yabai's undocumented macOS-limit bypass |
 | `spaceTemplates` | Map | `{}` | name -> `{ layout, hotkey, pins }` | Named layout and pins applied to the focused space from Settings, a HUD hotkey, the CLI, or a deep link |
 | `socketHealthInterval` | Int | 60 | > 0 | Socket health check interval (seconds) |
 | `showExtraWindows` | Bool | false | — | Display utility/background window records |

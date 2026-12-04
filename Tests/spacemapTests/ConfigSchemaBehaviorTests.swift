@@ -25,7 +25,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         let healed = try decoded("""
         [spacePins]
         "Safari" = 2
-        "Bad" = 17
+        "Bad" = 33
         """).config
         XCTAssertEqual(healed.spacePins, ["Safari": 2])
     }

@@ -8,7 +8,7 @@ enum IntentRules {
     static let selectors: Set<String> = ["prev", "next", "first", "last", "recent", "mouse"]
 
     static func spaceIndex(_ raw: String) -> Int? {
-        guard let index = Int(raw.trimmingCharacters(in: .whitespaces)), (1...16).contains(index) else {
+        guard let index = Int(raw.trimmingCharacters(in: .whitespaces)), SpaceLimits.maximum.contains(index) else {
             return nil
         }
         return index
@@ -180,7 +180,7 @@ struct PinAppIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         guard let app = IntentRules.appName(app) else { throw IntentFailure.invalidName }
-        guard (1...16).contains(space) else { throw IntentFailure.invalidSpace }
+        guard SpaceLimits.maximum.contains(space) else { throw IntentFailure.invalidSpace }
         await IntentLinks.open("spacemap://pin-app/\(space)/\(IntentLinks.component(app))")
         return .result()
     }
@@ -219,7 +219,7 @@ struct MoveFocusedWindowIntent: AppIntent {
     var space: Int
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard (1...16).contains(space), try IntentYabai.spaceExists(space) else {
+        guard SpaceLimits.maximum.contains(space), try IntentYabai.spaceExists(space) else {
             throw IntentFailure.invalidSpace
         }
         try IntentYabai.run(["-m", "window", "--space", String(space)])

@@ -11,13 +11,7 @@ extension SettingsBehavior {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)
-                    Picker("Space", selection: spacePinBinding(app)) {
-                        ForEach(1...16, id: \.self) { space in
-                            Text("\(space)").tag(space)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .fixedSize()
+                    spaceNumberField(spacePinBinding(app))
                     Button {
                         spacePins.removeValue(forKey: app)
                     } label: {
@@ -39,20 +33,19 @@ extension SettingsBehavior {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 .help("Pick an installed app")
-                Picker("Space", selection: $newPinSpace) {
-                    ForEach(1...16, id: \.self) { space in
-                        Text("\(space)").tag(space)
-                    }
-                }
-                .pickerStyle(.menu)
-                .fixedSize()
+                spaceNumberField($newPinSpace)
                 Button("Add") {
                     let name = newPinApp.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
-                    spacePins[name] = newPinSpace
+                    spacePins[name] = min(max(newPinSpace, SpaceLimits.maximum.lowerBound), SpaceLimits.maximum.upperBound)
                     newPinApp = ""
                 }
                 .disabled(newPinApp.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            if spacePins.values.contains(where: SpaceLimits.isBeyondStandard) {
+                Label(SpaceLimits.beyondWarning, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
             }
             if !spacePins.isEmpty {
                 Text(SpacePinRules.rules(for: spacePins)
@@ -63,6 +56,23 @@ extension SettingsBehavior {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// Space number you can type or step. Values above the macOS limit keep a
+    /// red marker because yabai has to work around it.
+    func spaceNumberField(_ binding: Binding<Int>) -> some View {
+        HStack(spacing: 4) {
+            TextField("Space", value: binding, format: .number)
+                .frame(width: 44)
+                .multilineTextAlignment(.trailing)
+                .textFieldStyle(.roundedBorder)
+            Stepper("", value: binding, in: SpaceLimits.maximum)
+                .labelsHidden()
+            if SpaceLimits.isBeyondStandard(binding.wrappedValue) {
+                SettingsHelpBadge(text: SpaceLimits.beyondWarning, tint: .red)
+            }
+        }
+        .fixedSize()
     }
 
     var spaceTemplatesSection: some View {
@@ -110,7 +120,7 @@ extension SettingsBehavior {
     func spacePinBinding(_ app: String) -> Binding<Int> {
         Binding(
             get: { spacePins[app] ?? 1 },
-            set: { spacePins[app] = $0 }
+            set: { spacePins[app] = min(max($0, SpaceLimits.maximum.lowerBound), SpaceLimits.maximum.upperBound) }
         )
     }
 

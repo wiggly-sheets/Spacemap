@@ -39,7 +39,7 @@ Only one instance runs per user. Launching the binary or CLI symlink again exits
 | `spacemap --help` | Print help and exit |
 | `spacemap --config` | Open config file in default editor and exit |
 | `spacemap --trigger` | Toggle HUD visibility and exit |
-| `spacemap --space <selector>` | Focus a yabai space and show the HUD; accepts 1–16, `prev`, `next`, `first`, `last`, `recent`, `mouse`, or a label |
+| `spacemap --space <selector>` | Focus a yabai space and show the HUD; accepts 1–32, `prev`, `next`, `first`, `last`, `recent`, `mouse`, or a label |
 | `spacemap --show-menu` | Show menu bar dropdown (app continues running) |
 | `spacemap --settings` | Open settings window directly (app continues running) |
 | `spacemap --status` | Print app path, config path, running state, and yabai availability; exit |
@@ -68,7 +68,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | Table | Key | Default | Description |
 |-----|-----|---------|-------------|
 | `[grid]` | `cols` / `rows` | 8 / 2 | Grid dimensions 1–32; oversize clamps to 32, undersize resets to the default |
-| `[grid]` | `maxSpaces` | 16 | Sets the default grid shape, clamped 1–16. Spaces yabai reports are always shown, so the grid grows a row instead of hiding them |
+| `[grid]` | `maxSpaces` | 16 | Sets the default grid shape, clamped 1–32. Spaces yabai reports are always shown, so the grid grows a row instead of hiding them |
 | `[grid]` | `cellStyle` | `rects` | `rects`, `hybrid`, `icons`, `thumbnails`, or `simple` |
 | `[grid]` | `showMode` | `all` | `all` or `active` spaces |
 | `[grid]` | `multiMonitorHUDMode` | `unified` | `unified` (one grid) or `separate` (one grid per display) |
@@ -112,7 +112,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[behavior]` | `autoHideTimeout` | 5 | Seconds before HUD hides (0 = never/pinned) |
 | `[behavior]` | `searchAutoHideTimeout` | 0 | Seconds before the HUD hides while window search is active; 0 keeps it open until Return or Escape |
 | `[behavior]` | `useArrowKeys` / `useVimKeys` / `useExtendedKeys` | — | **Removed** — replaced by per-action `[hudKeys]` bindings |
-| `[spacePins]` | `<app name> = <space 1–16>`, e.g. `"Safari" = 3` | none | App name to space. Applied as runtime `yabai -m rule --add` labels starting `spacemap-pin-`; re-applied after a yabai restart. `.yabairc` is never written |
+| `[spacePins]` | `<app name> = <space 1–32>`, e.g. `"Safari" = 3` | none | App name to space. Applied as runtime `yabai -m rule --add` labels starting `spacemap-pin-`; re-applied after a yabai restart. `.yabairc` is never written |
 | `[spaceTemplates]` | `<name> = { layout = "bsp\|stack\|float", hotkey = "<hotkey>", pins = ["<app>", ...] }` | none | Named layout, optional HUD hotkey, and app pins applied to the focused space by `--space-template`, `spacemap://space-template/<name>`, or its HUD hotkey |
 | `[hudKeys]` | `<command> = ["<hotkey>", ...]`, e.g. `newSpace = ["a"]` | vim keys + arrows for movement, `n`/`p` for next/previous space, action keys for first/last/recent/close/new/delete/layouts; move-space and cycle-layout unbound | One command map for every HUD key action. Each command is a TOML string array, and each string is a hotkey in the same form the Hotkey parser accepts elsewhere (`"a"`, `"escape"`, `"ctrl+left"`, `"cmd+shift+a"`). An empty list (`newSpace = []`) leaves the command unbound. Commands: `left`/`right`/`up`/`down`, `first`, `last`, `recent`, `close`, `newSpace`, `newSpaceAndFocus`, `deleteSpace`, `layoutBSP`, `layoutStack`, `layoutFloat`, `cycleLayout`, `moveSpaceBack`, `moveSpaceForward`, `previousSpace`, `nextSpace` |
 | `[behavior]` | `jumpToSpaceEnabled` | false | Number-key space jumps (multi-digit supported) |

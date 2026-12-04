@@ -29,7 +29,7 @@ enum SpacePinRules {
     static func rules(for pins: [String: Int]) -> [SpacePinRule] {
         pins.compactMap { app, space in
             let name = app.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, (1...16).contains(space) else { return nil }
+            guard !name.isEmpty, SpaceLimits.maximum.contains(space) else { return nil }
             return SpacePinRule(app: name, space: space)
         }
         .sorted { ($0.app, $0.space) < ($1.app, $1.space) }

@@ -21,12 +21,13 @@ struct SettingsHelpLabel: View {
 /// Small info marker: hover shows the tooltip, a click pins the text.
 struct SettingsHelpBadge: View {
     let text: String
+    var tint: Color = .secondary
     @State private var isShowingPopover = false
 
     var body: some View {
         Image(systemName: "info.circle")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(tint)
             .contentShape(Rectangle())
             .onTapGesture { isShowingPopover.toggle() }
             .popover(isPresented: $isShowingPopover, arrowEdge: .bottom) {

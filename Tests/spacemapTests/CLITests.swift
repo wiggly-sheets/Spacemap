@@ -4,7 +4,7 @@ import Foundation
 
 final class CLITests: XCTestCase {
     func testParsesEverySupportedSpaceIndex() {
-        for index in 1...16 {
+        for index in 1...32 {
             XCTAssertEqual(
                 CLI.parse(arguments: ["spacemap", "--space", "\(index)"]),
                 .focusSpace(SpaceFocusTarget(argument: "\(index)")!)
@@ -26,16 +26,20 @@ final class CLITests: XCTestCase {
     func testRejectsMissingAndOutOfRangeSpaceSelectors() {
         XCTAssertEqual(
             CLI.parse(arguments: ["spacemap", "--space"]),
-            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 16")
+            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 32")
         )
         XCTAssertEqual(
             CLI.parse(arguments: ["spacemap", "--space", "17"]),
-            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 16")
+            .focusSpace(SpaceFocusTarget(argument: "17")!)
+        )
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--space", "33"]),
+            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 32")
         )
         // A following flag is not a selector.
         XCTAssertEqual(
             CLI.parse(arguments: ["spacemap", "--space", "--version"]),
-            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 16")
+            .error("--space requires next, prev, first, last, recent, mouse, a label, or an index from 1 to 32")
         )
     }
 

@@ -9,9 +9,9 @@ final class SpacePinRulesTests: XCTestCase {
     }
 
     func testRulesSkipInvalidPinsAndSortByName() {
-        let rules = SpacePinRules.rules(for: ["Safari": 2, "  ": 3, "Mail": 1, "Terminal": 17, "Notes": 0])
-        XCTAssertEqual(rules.map(\.app), ["Mail", "Safari"])
-        XCTAssertEqual(rules.map(\.space), [1, 2])
+        let rules = SpacePinRules.rules(for: ["Safari": 2, "  ": 3, "Mail": 1, "Terminal": 17, "Notes": 0, "Bad": 40])
+        XCTAssertEqual(rules.map(\.app), ["Mail", "Safari", "Terminal"])
+        XCTAssertEqual(rules.map(\.space), [1, 2, 17])
     }
 
     func testRuleArgumentsCarryLabelAndSpace() {

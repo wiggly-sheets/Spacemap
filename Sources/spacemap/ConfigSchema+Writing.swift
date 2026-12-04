@@ -63,7 +63,7 @@ extension ConfigSchema {
         var pins: [String: Int] = [:]
         for (app, value) in table {
             let name = app.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, let space = value as? Int, (1...16).contains(space) else { continue }
+            guard !name.isEmpty, let space = value as? Int, SpaceLimits.maximum.contains(space) else { continue }
             pins[name] = space
         }
         return pins

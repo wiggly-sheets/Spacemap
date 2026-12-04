@@ -12,7 +12,7 @@ struct SpaceFocusTarget: Equatable {
         guard !value.isEmpty, !value.hasPrefix("-"), value.count <= 64 else { return nil }
 
         if let index = Int(value) {
-            guard (1...16).contains(index) else { return nil }
+            guard SpaceLimits.maximum.contains(index) else { return nil }
             self.value = String(index)
             return
         }

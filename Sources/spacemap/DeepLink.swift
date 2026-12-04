@@ -45,7 +45,7 @@ enum DeepLinkAction: Equatable {
             guard !name.isEmpty, name.count <= 64 else { return nil }
             self = .spaceTemplate(name)
         case "pin-app":
-            guard components.count == 2, let space = Int(components[0]), (1...16).contains(space) else { return nil }
+            guard components.count == 2, let space = Int(components[0]), SpaceLimits.maximum.contains(space) else { return nil }
             let name = components[1].trimmingCharacters(in: .whitespacesAndNewlines)
             guard !name.isEmpty, name.count <= 64 else { return nil }
             self = .pinApp(app: name, space: space)
