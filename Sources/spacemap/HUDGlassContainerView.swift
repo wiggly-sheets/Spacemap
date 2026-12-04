@@ -21,6 +21,10 @@ final class HUDGlassContainerView: NSView {
         var variant: Int
     }
 
+    /// Size the HUD content keeps when the window is larger, centred inside it.
+    /// A contracting entrance paints the content bigger than its panel first.
+    var contentSize: CGSize?
+
     private var hostingView: NSView?
     /// `NSGlassEffectView` on macOS 26+, stored untyped so pre-6.2 SDKs compile.
     private var glassView: NSView?
@@ -36,6 +40,7 @@ final class HUDGlassContainerView: NSView {
             hostingView = view
         }
         self.glassAppearance = appearance
+        contentSize = size
         frame = NSRect(origin: .zero, size: size)
         hostingView?.frame = bounds
         applyGlass()
@@ -44,8 +49,18 @@ final class HUDGlassContainerView: NSView {
 
     override func layout() {
         super.layout()
-        hostingView?.frame = bounds
-        glassView?.frame = bounds
+        hostingView?.frame = contentRect
+        glassView?.frame = contentRect
+    }
+
+    private var contentRect: NSRect {
+        guard let contentSize else { return bounds }
+        return NSRect(
+            x: bounds.midX - contentSize.width / 2,
+            y: bounds.midY - contentSize.height / 2,
+            width: contentSize.width,
+            height: contentSize.height
+        )
     }
 
     private func applyGlass() {

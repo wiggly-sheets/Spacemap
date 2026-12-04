@@ -24,6 +24,7 @@ struct SettingsBehavior: View {
     @Binding var showHUDInteractionFeedback: Bool
     @Binding var hudAnimationsEnabled: Bool
     @Binding var hudAnimationStyle: HUDAnimationStyle
+    @Binding var hudAnimationSpeed: HUDAnimationSpeed
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var presence: AppPresence
     @Binding var menuBarDisplayMode: MenuBarDisplayMode
@@ -228,7 +229,7 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "How the HUD arrives and leaves. Slide starts it just outside that screen edge; Scale grows it from a slightly smaller frame.")
+                SettingsFootnote(text: "How the HUD arrives and leaves. Slide starts it just outside that screen edge. Scale grows it from 85%, Grow starts it small, and Contract starts it large.")
 
                 Picker("Motion", selection: $hudAnimationStyle) {
                     ForEach(HUDAnimationStyle.allCases) { style in
@@ -236,7 +237,15 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "Natural is a calm ease. Springy overshoots and bounces back. Fast is the quickest.")
+                SettingsFootnote(text: "Natural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.")
+
+                Picker("Speed", selection: $hudAnimationSpeed) {
+                    ForEach(HUDAnimationSpeed.allCases) { speed in
+                        Text(speed.label).tag(speed)
+                    }
+                }
+                .pickerStyle(.menu)
+                SettingsFootnote(text: "Stretches or shortens every HUD animation. Regular is the reference length.")
             }
             SettingsFootnote(text: "Animates the HUD fade, space highlights, and add or delete changes. Off makes every change instant.")
 

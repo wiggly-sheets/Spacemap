@@ -17,7 +17,7 @@ struct GridView: View {
     let numberState: HUDNumberState
     let noticeState: HUDNoticeState
     /// `nil` means animations are off.
-    let hudAnimation: HUDAnimationStyle?
+    let hudAnimation: Animation?
     let resolvedTheme: AppTheme
     /// True when the panel's AppKit content root supplies the Liquid Glass
     /// layer, so the SwiftUI background must stay clear.
@@ -92,8 +92,8 @@ struct GridView: View {
             HUDNoticeOverlay(state: noticeState, theme: resolvedTheme, fontName: state.config.hudFontName, overrideColor: hudTextOverride)
                 .padding(.bottom, effectivePadding)
         }
-        .animation(hudAnimation?.animation, value: state.focusedIndex)
-        .animation(hudAnimation?.animation, value: state.spaces.count)
+        .animation(hudAnimation, value: state.focusedIndex)
+        .animation(hudAnimation, value: state.spaces.count)
     }
     
     private func spaceLabel(for index: Int) -> String? {
@@ -215,7 +215,7 @@ struct GridView: View {
             onWindowDrop: onWindowDrop.map { drop in { ids, source, point in drop(ids, source, point) } }
         )
         .scaleEffect(cellIsDropTarget ? 1.04 : 1)
-        .animation(hudAnimation?.animation, value: cellIsDropTarget)
+        .animation(hudAnimation, value: cellIsDropTarget)
         .transition(
             .asymmetric(
                 insertion: .scale(scale: 0.85).combined(with: .opacity),
@@ -256,7 +256,7 @@ struct GridView: View {
         resolvedTheme: AppTheme,
         spaceIndices: [Int]? = nil,
         usesNativeGlass: Bool = false,
-        hudAnimation: HUDAnimationStyle? = .natural,
+        hudAnimation: Animation? = .easeInOut(duration: 0.32),
         onSpaceDrop: ((Int, NSPoint) -> Void)? = nil,
         onWindowDrop: (([Int], Int, NSPoint) -> Void)? = nil,
         onDragActive: ((Bool) -> Void)? = nil,

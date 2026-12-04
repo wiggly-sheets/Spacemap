@@ -37,7 +37,7 @@ struct CellView: View {
     let showExtraWindows: Bool
     let iconSource: GlyphStripIconSource
     let stripIconSource: GlyphStripIconSource
-    let hudAnimation: HUDAnimationStyle?
+    let hudAnimation: Animation?
     let hudTextColor: String
     let hudFontName: String
     let hudFontSize: Double
@@ -91,7 +91,7 @@ init(spaceIndex: Int,
              showExtraWindows: Bool = false,
              iconSource: GlyphStripIconSource = .nativeIcons,
              stripIconSource: GlyphStripIconSource? = nil,
-             hudAnimation: HUDAnimationStyle? = .natural,
+             hudAnimation: Animation? = .easeInOut(duration: 0.32),
              hudFontName: String = "",
              hudFontSize: Double = 12,
              hudTextColor: String = "",
@@ -209,8 +209,8 @@ var body: some View {
                     onDragActive?(false)
                 }
         )
-        .animation(hudAnimation?.animation, value: filteredWindows.map(\.id))
-        .animation(hudAnimation?.animation, value: showMultiAppIcons)
+        .animation(hudAnimation, value: filteredWindows.map(\.id))
+        .animation(hudAnimation, value: showMultiAppIcons)
         .onReceive(NotificationCenter.default.publisher(for: IconCache.didChange)) { _ in
             iconGeneration += 1
         }

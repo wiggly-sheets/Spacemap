@@ -49,7 +49,7 @@ extension GlyphStripPanelController {
         if !panel.isVisible {
             presenter.present(
                 panel,
-                duration: config.hudAnimationStyle.fadeDuration,
+                duration: config.hudAnimationStyle.duration(speed: config.hudAnimationSpeed),
                 animated: PanelPresenter.canAnimate(config.hudAnimationsEnabled)
             )
         }
@@ -75,7 +75,7 @@ extension GlyphStripPanelController {
         guard let panel else { return }
         presenter.hide(
             panel,
-            duration: config.hudAnimationStyle.fadeDuration,
+            duration: config.hudAnimationStyle.duration(speed: config.hudAnimationSpeed),
             animated: PanelPresenter.canAnimate(config.hudAnimationsEnabled)
         )
     }

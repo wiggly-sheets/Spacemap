@@ -22,12 +22,17 @@ extension HUDDisplay {
             return
         }
         let target = panel.frame
+        let duration = currentConfig.hudAnimationStyle.duration(speed: currentConfig.hudAnimationSpeed)
+        if let scale = currentConfig.hudEntranceStyle.contentScale {
+            presentScaled(panel, target: target, scale: scale, duration: duration)
+            return
+        }
         let start = entranceFrame(currentConfig.hudEntranceStyle, for: panel) ?? target
         panel.alphaValue = 0
         panel.setFrame(start, display: false)
         panel.orderFrontRegardless()
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = currentConfig.hudAnimationStyle.fadeDuration
+            context.duration = duration
             panel.animator().setFrame(target, display: true)
             panel.animator().alphaValue = 1
         }
@@ -39,9 +44,14 @@ extension HUDDisplay {
             return
         }
         let target = panel.frame
+        let duration = currentConfig.hudAnimationStyle.duration(speed: currentConfig.hudAnimationSpeed)
+        if let scale = currentConfig.hudEntranceStyle.contentScale {
+            dismissScaled(panel, target: target, scale: scale, duration: duration)
+            return
+        }
         let end = entranceFrame(currentConfig.hudEntranceStyle, for: panel) ?? target
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = currentConfig.hudAnimationStyle.fadeDuration
+            context.duration = duration
             panel.animator().setFrame(end, display: true)
             panel.animator().alphaValue = 0
         } completionHandler: {
@@ -51,9 +61,76 @@ extension HUDDisplay {
         }
     }
 
+    /// Scales the drawn content instead of resizing the window. A window frame
+    /// animation does not re-lay-out the SwiftUI grid every step, so the grid is
+    /// clipped and appears to slide while the window grows. A style that starts
+    /// above 100% paints its panel larger for the first frame, so the oversized
+    /// content is not clipped either.
+    private func presentScaled(_ panel: NSPanel, target: CGRect, scale: CGFloat, duration: CFTimeInterval) {
+        let windowFrame = spreadFrame(target, scale: scale)
+        panel.alphaValue = 0
+        panel.setFrame(windowFrame, display: false)
+        if let container = panel.contentView as? HUDGlassContainerView {
+            container.contentSize = target.size
+            container.needsLayout = true
+        }
+        panel.setContentScale(scale)
+        panel.orderFrontRegardless()
+        animateContentScale(panel, to: 1, duration: duration)
+        if windowFrame != target {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = duration
+                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                panel.animator().setFrame(target, display: true)
+            }
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = duration
+            panel.animator().alphaValue = 1
+        }
+    }
+
+    private func dismissScaled(_ panel: NSPanel, target: CGRect, scale: CGFloat, duration: CFTimeInterval) {
+        let windowFrame = spreadFrame(target, scale: scale)
+        animateContentScale(panel, to: scale, duration: duration)
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = duration
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            panel.animator().setFrame(windowFrame, display: true)
+            panel.animator().alphaValue = 0
+        }, completionHandler: {
+            panel.orderOut(nil)
+            panel.setFrame(target, display: false)
+            panel.setContentScale(1)
+            panel.alphaValue = 1
+        })
+    }
+
+    /// Window frame that holds a scaled-up content view without clipping it.
+    private func spreadFrame(_ frame: CGRect, scale: CGFloat) -> CGRect {
+        let spread = max(scale, 1)
+        let dx = frame.width * (spread - 1) / 2
+        let dy = frame.height * (spread - 1) / 2
+        return frame.insetBy(dx: -dx, dy: -dy)
+    }
+
+    private func animateContentScale(_ panel: NSPanel, to scale: CGFloat, duration: CFTimeInterval) {
+        guard let layer = panel.contentView?.layer else {
+            panel.setContentScale(scale)
+            return
+        }
+        let from = layer.transform
+        panel.setContentScale(scale)
+        let animation = CABasicAnimation(keyPath: "transform")
+        animation.fromValue = from
+        animation.toValue = layer.transform
+        animation.duration = duration
+        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.add(animation, forKey: "hudEntranceScale")
+    }
+
     /// Frame the panel animates from or to for an entrance style. `nil` means
-    /// a plain fade. Slides leave the screen from a chosen edge; scale grows
-    /// from a slightly smaller frame.
+    /// the style does not move the frame: fade and the scaling entrances.
     func entranceFrame(_ style: HUDEntranceStyle, for panel: NSPanel) -> CGRect? {
         guard let screen = panel.screen ?? NSScreen.main else { return nil }
         let frame = panel.frame
@@ -69,8 +146,8 @@ extension HUDDisplay {
             return frame.offsetBy(dx: 0, dy: area.maxY - frame.minY)
         case .slideFromBottom:
             return frame.offsetBy(dx: 0, dy: area.minY - frame.maxY)
-        case .scale:
-            return frame.insetBy(dx: frame.width * 0.04, dy: frame.height * 0.04)
+        case .scale, .grow, .contract:
+            return nil
         }
     }
 
@@ -96,7 +173,9 @@ extension HUDDisplay {
         }, uiScale: currentConfig.uiScale, theme: currentConfig.theme,
            resolvedTheme: themeStore.named(currentConfig.theme), spaceIndices: spaceIndices,
            usesNativeGlass: Self.nativeGlassAvailable && currentConfig.backgroundStyle == .glass,
-           hudAnimation: currentConfig.hudAnimationsEnabled ? currentConfig.hudAnimationStyle : nil,
+           hudAnimation: currentConfig.hudAnimationsEnabled
+               ? currentConfig.hudAnimationStyle.animation(speed: currentConfig.hudAnimationSpeed)
+               : nil,
            onSpaceDrop: onSpaceDrop,
            onWindowDrop: onWindowDrop,
            onDragActive: onDragActive,
@@ -110,6 +189,22 @@ extension HUDDisplay {
             panelFrame: panel.frame,
             config: currentConfig,
             quartzMaxY: quartzMainScreenFrame.maxY
+        )
+    }
+}
+
+private extension NSPanel {
+    /// Scales the drawn content about its centre. The window frame stays put, so
+    /// the grid is not re-laid-out while the scale animates.
+    func setContentScale(_ scale: CGFloat) {
+        guard let view = contentView else { return }
+        view.wantsLayer = true
+        guard let layer = view.layer else { return }
+        let size = view.bounds.size
+        let dx = size.width * (1 - scale) / 2
+        let dy = size.height * (1 - scale) / 2
+        layer.transform = CATransform3DMakeAffineTransform(
+            CGAffineTransform(scaleX: scale, y: scale).translatedBy(x: dx / scale, y: dy / scale)
         )
     }
 }

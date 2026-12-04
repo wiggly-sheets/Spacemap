@@ -177,6 +177,7 @@ struct SpacemapConfig: Equatable {
     /// Fade panels and animate cell changes. Off keeps every HUD change instant.
     var hudAnimationsEnabled: Bool = true
     var hudAnimationStyle: HUDAnimationStyle = .natural
+    var hudAnimationSpeed: HUDAnimationSpeed = .regular
     var hudEntranceStyle: HUDEntranceStyle = .fade
     var updateMode: UpdateMode
     var appFont: AppFontConfig = .default
@@ -240,6 +241,7 @@ struct SpacemapConfig: Equatable {
         showThumbnailWallpaper: true,
         hudAnimationsEnabled: true,
         hudAnimationStyle: .natural,
+        hudAnimationSpeed: .regular,
         hudEntranceStyle: .fade,
         updateMode: .notify
     )

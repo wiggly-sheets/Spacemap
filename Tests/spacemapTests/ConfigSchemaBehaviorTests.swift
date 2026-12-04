@@ -139,6 +139,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "spaceDragFocus = \"stay\"\n",
             "windowDragFocus = \"destination\"\n",
             "hudAnimationStyle = \"natural\"\n",
+            "hudAnimationSpeed = \"regular\"\n",
             "hudEntranceStyle = \"fade\"\n"
         ]
         let stripped = silentKeys.reduce(full) { $0.replacingOccurrences(of: $1, with: "") }
@@ -149,13 +150,15 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.spaceDragFocus, SpacemapConfig.default.spaceDragFocus)
         XCTAssertEqual(config.windowDragFocus, SpacemapConfig.default.windowDragFocus)
         XCTAssertEqual(config.hudAnimationStyle, SpacemapConfig.default.hudAnimationStyle)
+        XCTAssertEqual(config.hudAnimationSpeed, SpacemapConfig.default.hudAnimationSpeed)
         XCTAssertEqual(config.hudEntranceStyle, SpacemapConfig.default.hudEntranceStyle)
     }
 
     func testBehaviorKeysRoundTripThroughTheWriter() throws {
         var config = SpacemapConfig.default
         config.hudAnimationStyle = .springy
-        config.hudEntranceStyle = .slideFromBottom
+        config.hudAnimationSpeed = .verySlow
+        config.hudEntranceStyle = .contract
         config.hudAnimationsEnabled = false
         config.presence = .both
         config.menuBarDisplayMode = .current
@@ -170,7 +173,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
 
         XCTAssertFalse(needsRepair)
         XCTAssertEqual(reread.hudAnimationStyle, .springy)
-        XCTAssertEqual(reread.hudEntranceStyle, .slideFromBottom)
+        XCTAssertEqual(reread.hudAnimationSpeed, .verySlow)
+        XCTAssertEqual(reread.hudEntranceStyle, .contract)
         XCTAssertFalse(reread.hudAnimationsEnabled)
         XCTAssertEqual(reread.presence, .both)
         XCTAssertEqual(reread.menuBarDisplayMode, .current)
