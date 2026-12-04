@@ -196,6 +196,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "hudSwipeInverted = false\n",
             "hudSwipeSensitivity = \"medium\"\n",
             "hudCreatesMissingSpaces = false\n",
+            "searchAutoHideTimeout = 0\n",
+            "gridGrowsPastMaxSpaces = true\n",
             "hudEntranceStyle = \"fade\"\n"
         ]
         let stripped = silentKeys.reduce(full) { $0.replacingOccurrences(of: $1, with: "") }
@@ -213,6 +215,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.hudSwipeInverted, SpacemapConfig.default.hudSwipeInverted)
         XCTAssertEqual(config.hudSwipeSensitivity, SpacemapConfig.default.hudSwipeSensitivity)
         XCTAssertEqual(config.hudCreatesMissingSpaces, SpacemapConfig.default.hudCreatesMissingSpaces)
+        XCTAssertEqual(config.searchAutoHideTimeout, SpacemapConfig.default.searchAutoHideTimeout)
+        XCTAssertEqual(config.gridGrowsPastMaxSpaces, SpacemapConfig.default.gridGrowsPastMaxSpaces)
         XCTAssertEqual(config.hudEntranceStyle, SpacemapConfig.default.hudEntranceStyle)
     }
 
@@ -226,6 +230,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         config.hudSwipeInverted = true
         config.hudSwipeSensitivity = .high
         config.hudCreatesMissingSpaces = true
+        config.searchAutoHideTimeout = 12
+        config.gridGrowsPastMaxSpaces = false
         config.hudEntranceStyle = .contract
         config.hudAnimationsEnabled = false
         config.presence = .both
@@ -248,6 +254,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertTrue(reread.hudSwipeInverted)
         XCTAssertEqual(reread.hudSwipeSensitivity, .high)
         XCTAssertTrue(reread.hudCreatesMissingSpaces)
+        XCTAssertEqual(reread.searchAutoHideTimeout, 12)
+        XCTAssertFalse(reread.gridGrowsPastMaxSpaces)
         XCTAssertEqual(reread.hudEntranceStyle, .contract)
         XCTAssertFalse(reread.hudAnimationsEnabled)
         XCTAssertEqual(reread.presence, .both)

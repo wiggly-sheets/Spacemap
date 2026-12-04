@@ -10,6 +10,18 @@ extension ConfigSchema {
             repair: .valid { $0 >= 0 }
         ).erased,
         Field(
+            key: "gridGrowsPastMaxSpaces", section: "behavior",
+            keyPath: \.gridGrowsPastMaxSpaces,
+            decode: bool, encode: { "\($0)" },
+            repair: .silentDefault
+        ).erased,
+        Field(
+            key: "searchAutoHideTimeout", section: "behavior",
+            keyPath: \.searchAutoHideTimeout,
+            decode: nonNegativeInt, encode: { "\($0)" },
+            repair: .silentDefault
+        ).erased,
+        Field(
             key: "displayNavigationWrap", section: "behavior",
             keyPath: \.displayNavigationWrap,
             decode: { ($0 as? String).flatMap(displayNavigationWrap(from:)) },

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsGrid: View {
     @Binding var maxSpaces: Int
+    @Binding var gridGrowsPastMaxSpaces: Bool
     @Binding var gridLayoutIndex: Int
     @Binding var cols: Int
     @Binding var rows: Int
@@ -63,6 +64,11 @@ struct SettingsGrid: View {
                 rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
                 gridLayoutIndex = findBestGridLayoutIndex()
             }
+            settingsToggle(
+                "Grow Past Max Spaces",
+                isOn: $gridGrowsPastMaxSpaces,
+                help: "On, spaces above Max Spaces add rows. Off, only the first Max Spaces are drawn."
+            )
 
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(gridLayouts.enumerated()), id: \.offset) { index, layout in

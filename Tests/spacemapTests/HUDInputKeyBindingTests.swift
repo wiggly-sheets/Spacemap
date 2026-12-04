@@ -281,7 +281,8 @@ final class HUDInputKeyBindingTests: HUDInputTestCase {
         input.delegate = recorder
 
         // Every command takes its own key, outside the ⌘, and digit ranges.
-        let commands = HUDCommand.allCases
+        // Search opens a text mode instead of reaching the controller.
+        let commands = HUDCommand.allCases.filter { $0 != .searchWindows }
         let keyCodes = (0..<commands.count).map { CGKeyCode($0) }
         var bindings = HUDKeyBindings()
         for (command, keyCode) in zip(commands, keyCodes) {

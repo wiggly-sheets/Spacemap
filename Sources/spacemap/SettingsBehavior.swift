@@ -14,6 +14,8 @@ struct SettingsBehavior: View {
     @Binding var hudKeys: HUDKeyBindings
     @Binding var hudPositionKind: HUDPositionKind
     @Binding var autoHideTimeout: Int
+    @Binding var searchAutoHideTimeout: Int
+    @Binding var gridGrowsPastMaxSpaces: Bool
     @Binding var jumpToSpaceEnabled: Bool
     @Binding var fuzzySpaceJumpEnabled: Bool
     @Binding var showSpaceNames: Bool
@@ -184,6 +186,7 @@ struct SettingsBehavior: View {
             }
 
             stepper("Auto-hide Timeout (s) (0 = disabled):", value: $autoHideTimeout, range: 0...60)
+            stepper("Search Auto-hide (s) (0 = until done):", value: $searchAutoHideTimeout, range: 0...60)
 
         }
     }

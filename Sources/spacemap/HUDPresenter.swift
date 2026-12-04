@@ -24,6 +24,7 @@ final class HUDPresenter {
 
     /// Auto-hide delay for the current presentation. Set on show from config.
     var autoHideTimeout: TimeInterval = 0
+    var searchAutoHideTimeout: TimeInterval = 0
     var isAutoHideScheduled: Bool { autoHideTimer != nil }
     private var autoHideTimer: Timer?
     /// Polls the window server while a presentation is up. Mission Control
@@ -116,6 +117,7 @@ final class HUDPresenter {
             input.lastFocusedSpaceIndex = placeholder.focusedIndex
         }
         autoHideTimeout = TimeInterval(config.autoHideTimeout)
+        searchAutoHideTimeout = TimeInterval(config.searchAutoHideTimeout)
         resetAutoHideTimer()
         input.startPollTimer()
         input.start()
@@ -255,12 +257,7 @@ final class HUDPresenter {
     func setSearchActive(_ active: Bool) {
         guard searchActive != active else { return }
         searchActive = active
-        if active {
-            autoHideTimer?.invalidate()
-            autoHideTimer = nil
-        } else {
-            resetAutoHideTimer()
-        }
+        resetAutoHideTimer()
     }
 
     func setAutoHideSuppressed(_ suppressed: Bool) {
@@ -275,11 +272,12 @@ final class HUDPresenter {
     }
 
     func resetAutoHideTimer() {
-        guard !panelDragActive, !autoHideSuppressed, !searchActive else { return }
+        guard !panelDragActive, !autoHideSuppressed else { return }
         autoHideTimer?.invalidate()
         autoHideTimer = nil
-        guard !isPinned, autoHideTimeout > 0 else { return }
-        autoHideTimer = Timer.scheduledTimer(withTimeInterval: autoHideTimeout, repeats: false) { [weak self] _ in
+        let timeout = searchActive ? searchAutoHideTimeout : autoHideTimeout
+        guard !isPinned, timeout > 0 else { return }
+        autoHideTimer = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
             self?.hide()
         }
     }

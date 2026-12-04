@@ -45,6 +45,7 @@ enum MediaKey: String, Codable, CaseIterable, Equatable {
 enum HUDCommand: String, CaseIterable, Equatable {
     case left, right, up, down
     case first, last, recent, close
+    case searchWindows
     case newSpace, newSpaceAndFocus, deleteSpace
     case layoutBSP, layoutStack, layoutFloat
     case cycleLayout, moveSpaceBack, moveSpaceForward
@@ -61,6 +62,7 @@ enum HUDCommand: String, CaseIterable, Equatable {
         case .last: return "Last Space"
         case .recent: return "Recent Space"
         case .close: return "Close HUD"
+        case .searchWindows: return "Search Windows"
         case .newSpace: return "New Space"
         case .newSpaceAndFocus: return "New Space and Focus"
         case .deleteSpace: return "Delete Space"
@@ -164,6 +166,7 @@ struct HUDKeyBindings: Equatable {
         .last: [key("e")],
         .recent: [key("r")],
         .close: [key("escape"), key("c")],
+        .searchWindows: [key("/")],
         .newSpace: [key("a")],
         .newSpaceAndFocus: [key("t")],
         .deleteSpace: [key("w")],

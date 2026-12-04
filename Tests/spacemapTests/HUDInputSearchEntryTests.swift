@@ -38,6 +38,31 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         input.stop()
     }
 
+    func testSearchKeyFollowsTheBindingAndAcceptsShiftSlash() {
+        let input = makeTypingInput(names: [1: "One"])
+        input.updateConfig(
+            hudKeys: HUDKeyBindings.default,
+            jumpToSpaceEnabled: true,
+            fuzzySpaceJumpEnabled: true,
+            searchMode: .spaces
+        )
+
+        press(input, 44, flags: .maskShift) // "/" arrives shifted on most layouts
+        waitUntil("shift slash opens search") { input.searchEntryActive }
+        press(input, 44, flags: .maskShift)
+        waitUntil("shift slash closes search") { !input.searchEntryActive }
+
+        input.updateConfig(
+            hudKeys: HUDKeyBindings([.searchWindows: [Hotkey.parseHotkey("cmd+f")!]]),
+            jumpToSpaceEnabled: true,
+            fuzzySpaceJumpEnabled: true,
+            searchMode: .spaces
+        )
+        press(input, 3, flags: .maskCommand)
+        waitUntil("the custom binding opens search") { input.searchEntryActive }
+        input.stop()
+    }
+
     func testArrowCreatesAPlaceholderCellWhenAllowed() {
         let input = makeTypingInput(names: [1: "One"], createsMissingSpaces: true)
         let yabai = MockYabaiService()

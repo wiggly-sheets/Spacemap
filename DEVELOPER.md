@@ -64,6 +64,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudShadow` | Bool | true | — | HUD panel shadow |
 | `hudCornerRadius` | Double | 10 | 0...60 (out of range resets to 10) | Outer HUD panel corner radius; cells keep their own |
 | `autoHideTimeout` | Int | 5 | ≥ 0 | Seconds before HUD hides (0=never) |
+| `searchAutoHideTimeout` | Int | 0 | ≥ 0 | Seconds before the HUD hides during window search (0 = until done) |
 | `showMode` | String | `all` | `all‖active` | Show all or active-only spaces |
 | `multiMonitorHUDMode` | String | `unified` | `unified‖separate` | Use one combined HUD or one HUD per display |
 | `unifiedHUDVisibility` | String | `active` | `all‖active` | In unified mode, show the combined HUD everywhere or only on the focused-space display |
@@ -102,6 +103,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
 | `hudSwipeInverted` | Bool | `false` | | Reverse the system scrolling direction for HUD swipes |
 | `hudCreatesMissingSpaces` | Bool | `false` | | Jumps past the last space create the gap first |
+| `gridGrowsPastMaxSpaces` | Bool | `true` | | Spaces above Max Spaces add rows instead of being hidden |
 | `hudSwipeSensitivity` | Enum | `medium` | `low` / `high` | Swipe travel needed before a step: low 90 pt, medium 55 pt, high 28 pt |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
 | `updateMode` | String | `notify` | `auto‖notify‖off` | Sparkle update check behavior. `auto` downloads and installs; `notify` prompts; `off` disables automatic checks and downloads but keeps manual "Check for Updates" working |

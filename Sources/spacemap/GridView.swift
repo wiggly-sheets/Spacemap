@@ -290,7 +290,8 @@ struct GridView: View {
             self._visibleSpaceIndices = GridLayout.visibleSpaceIndices(
                 maxSpaces: state.config.maxSpaces,
                 showMode: state.config.showMode,
-                activeIndices: activeSet
+                activeIndices: activeSet,
+                growsPastMaxSpaces: state.config.gridGrowsPastMaxSpaces
             )
         }
         self.activeSpaceIndices = Set(state.spaces.map(\.index))

@@ -22,7 +22,8 @@ extension HUDDisplay {
             let cells = GridLayout.visibleSpaceIndices(
                 maxSpaces: currentConfig.maxSpaces,
                 showMode: currentConfig.showMode,
-                activeIndices: Set(state.spaces.map(\.index))
+                activeIndices: Set(state.spaces.map(\.index)),
+                growsPastMaxSpaces: currentConfig.gridGrowsPastMaxSpaces
             )
             if let panel {
                 frames.append(contentsOf: cellFrames(for: cells, in: panel))
@@ -86,7 +87,8 @@ extension HUDDisplay {
             visibleSpaceIndices = Set(GridLayout.visibleSpaceIndices(
                 maxSpaces: currentConfig.maxSpaces,
                 showMode: currentConfig.showMode,
-                activeIndices: Set(state.spaces.map(\.index))
+                activeIndices: Set(state.spaces.map(\.index)),
+                growsPastMaxSpaces: currentConfig.gridGrowsPastMaxSpaces
             ))
         case .separate:
             visibleSpaceIndices = Set(state.spaces.map(\.index))

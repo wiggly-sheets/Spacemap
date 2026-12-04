@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Search has its own [hudKeys] bind, defaulting to `/`. Search Auto-hide sets how long the HUD waits while a query is active; 0 keeps it open until Return or Escape.
+- `[behavior] gridGrowsPastMaxSpaces` (default on) chooses whether spaces above Max Spaces add rows or stay capped. Settings > Grid has the toggle.
 - `[spaceTemplates]` stores named layouts with app pins and an optional `hotkey`. Applying a template sets the focused space's layout and pins its apps there, from Settings, a HUD hotkey, `spacemap --space-template NAME`, or `spacemap://space-template/<name>`.
 - `[spacePins]` pins an app to a space, so its windows open there. Spacemap adds the rule to the running yabai and re-adds it after a yabai restart; your `.yabairc` is never touched. Settings > HUD shows the pins with a space stepper and the generated rule text.
 - `spacemap://` links now cover the CLI: `update`, `update-font`, `space/<selector>` (the same selectors as `--space`), and `config-preset/<name>`. Both the flags and the links read one action vocabulary, so they cannot drift apart.

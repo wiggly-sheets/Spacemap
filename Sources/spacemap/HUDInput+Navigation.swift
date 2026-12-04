@@ -44,7 +44,8 @@ extension HUDInput {
                 visibleSpaceIndices: GridLayout.visibleSpaceIndices(
                     maxSpaces: config?.maxSpaces ?? 10,
                     showMode: config?.showMode ?? .all,
-                    activeIndices: Set(ss.map(\.index))
+                    activeIndices: Set(ss.map(\.index)),
+                    growsPastMaxSpaces: config?.gridGrowsPastMaxSpaces ?? true
                 ),
                 columns: config?.cols ?? 8,
                 direction: direction

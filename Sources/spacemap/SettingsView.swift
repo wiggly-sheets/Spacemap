@@ -108,6 +108,7 @@ struct SettingsView: View {
             case .spaces:
                 SettingsGrid(
                     maxSpaces: draft.binding(\.maxSpaces),
+                    gridGrowsPastMaxSpaces: draft.binding(\.gridGrowsPastMaxSpaces),
                     gridLayoutIndex: $draft.gridLayoutIndex,
                     cols: draft.binding(\.cols),
                     rows: draft.binding(\.rows),
@@ -234,6 +235,8 @@ struct SettingsView: View {
             hudKeys: draft.binding(\.hudKeys),
             hudPositionKind: draft.hudPositionKindBinding,
             autoHideTimeout: draft.binding(\.autoHideTimeout),
+            searchAutoHideTimeout: draft.binding(\.searchAutoHideTimeout),
+            gridGrowsPastMaxSpaces: draft.binding(\.gridGrowsPastMaxSpaces),
             jumpToSpaceEnabled: draft.binding(\.jumpToSpaceEnabled),
             fuzzySpaceJumpEnabled: draft.binding(\.fuzzySpaceJumpEnabled),
             showSpaceNames: draft.binding(\.showSpaceNames),

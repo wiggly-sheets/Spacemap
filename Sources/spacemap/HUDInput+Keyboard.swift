@@ -60,7 +60,7 @@ extension HUDInput {
         if searchEntryActive {
             return searchModePress(keyCode: keyCode, flags: flags, event: event)
         }
-        if Self.isSearchShortcut(keyCode: keyCode, flags: flags) {
+        if isSearchShortcut(keyCode: keyCode, flags: flags) {
             return .searchStart
         }
         // While window matches are live, Enter focuses the selected window and
@@ -190,11 +190,20 @@ extension HUDInput {
         keyCode == 43 && flags.contains(.maskCommand)
     }
 
-    /// `/` or ⌘F opens the dedicated window search, where no bare-letter
-    /// command can fire while the user types.
-    static func isSearchShortcut(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
-        if keyCode == 44 { return isUnmodified(flags) }
-        return keyCode == 3 && flags.contains(.maskCommand)
+    /// The configured search key. Default `/`, where Shift usually arrives
+    /// with the event, so an unmodified binding accepts a Shift-only press.
+    func isSearchShortcut(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
+        hudKeys[.searchWindows].contains { hotkey in
+            if hotkey.matches(keyCode: keyCode, flags: flags) { return true }
+            guard case .keyCode(let target) = hotkey.key,
+                  target == keyCode,
+                  hotkey.modifiers.isEmpty else { return false }
+            return Hotkey.modifierMatches(
+                keyCode: keyCode,
+                eventFlags: flags.subtracting(.maskShift),
+                bindingModifiers: []
+            )
+        }
     }
 
     /// Search mode owns the keyboard: letters and digits type, Return focuses
@@ -204,7 +213,7 @@ extension HUDInput {
         flags: CGEventFlags,
         event: CGEvent
     ) -> HUDKeyPress {
-        if Self.isSearchShortcut(keyCode: keyCode, flags: flags) { return .searchEnd }
+        if isSearchShortcut(keyCode: keyCode, flags: flags) { return .searchEnd }
         guard Self.isUnmodified(flags) else { return .none }
         switch keyCode {
         case 36, 76: return .windowConfirm

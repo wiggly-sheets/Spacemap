@@ -384,6 +384,7 @@ extension HUDWindowController: HUDInputDelegate {
         case .last: hudInput.navigateToLast()
         case .recent: focusRecent()
         case .close: hide()
+        case .searchWindows: hudInput.startSearchEntry()
         case .newSpace: createSpace()
         case .newSpaceAndFocus: createAndFocusNewestSpace()
         case .deleteSpace: destroyCurrentSpace()

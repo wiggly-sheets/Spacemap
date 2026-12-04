@@ -73,6 +73,11 @@ struct SpacemapConfig: Equatable {
     var socketHealthInterval: Int
     var uiScale: Double
     var autoHideTimeout: Int
+    /// Auto-hide while typed window search is active. 0 keeps the HUD open
+    /// until the query is confirmed or Escape is pressed.
+    var searchAutoHideTimeout: Int
+    /// Show spaces above Max Spaces by adding rows instead of hiding them.
+    var gridGrowsPastMaxSpaces: Bool
     var theme: String
     var showMode: ShowMode
     var multiMonitorHUDMode: MultiMonitorHUDMode
@@ -236,7 +241,8 @@ struct SpacemapConfig: Equatable {
     static let `default` = SpacemapConfig(
         cols: 8, rows: 2, cellStyle: .rects, hotkey: .default,
         pinnedHotkey: HotkeyConfig(key: .none, modifiers: []),
-        socketHealthInterval: 60, uiScale: 0.5, autoHideTimeout: 5,
+        socketHealthInterval: 60, uiScale: 0.5, autoHideTimeout: 5, searchAutoHideTimeout: 0,
+        gridGrowsPastMaxSpaces: true,
         theme: "default", showMode: .all, multiMonitorHUDMode: .unified,
         unifiedHUDVisibility: .active, separateHUDVisibility: .all,
         displayNavigationWrap: .within, maxSpaces: 16, backgroundAlpha: 0.3,

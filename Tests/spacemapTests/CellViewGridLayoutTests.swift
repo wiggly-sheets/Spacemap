@@ -40,6 +40,16 @@ final class CellViewGridLayoutTests: CellViewGridViewTestCase {
         XCTAssertEqual(indices.last, 10)
     }
 
+    func testVisibleIndicesCapAtMaxSpacesWhenGrowthIsOff() {
+        let indices = GridLayout.visibleSpaceIndices(
+            maxSpaces: 4,
+            showMode: .all,
+            activeIndices: [1, 2, 3, 6],
+            growsPastMaxSpaces: false
+        )
+        XCTAssertEqual(indices, [1, 2, 3, 4])
+    }
+
     func testVisibleIndicesMaxSpacesClampedTo16() {
         let indices = GridLayout.visibleSpaceIndices(
             maxSpaces: 20, showMode: .all, activeIndices: Set()
