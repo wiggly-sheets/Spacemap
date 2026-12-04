@@ -36,7 +36,7 @@ A living list of planned features, known bugs, and future improvements for the p
 - **Simple Cell Style**: Plain empty cells with no window rendering
 - **Multi-Monitor HUD Modes**: Unified or separate HUDs, each configurable for all displays or only the focused-space display, with a startup check for macOS separate Spaces
 - **HUD Font**: Native font panel picks family and size (`hudFontName`/`hudFontSize`); reset returns to the system font
-- **HUD Entrance Styles**: `fade`, slide from each screen edge, or `scale`, timed by `hudAnimationStyle` (`natural`/`springy`/`fast`)
+- **HUD Entrance Styles**: `fade`, slide from each screen edge, `scale`, `grow`, or `contract`, timed by `hudAnimationStyle` (`natural`/`springy`/`fast`) and `hudAnimationSpeed` (`regular`/`fast`/`veryFast`/`slow`/`verySlow`)
 
 ### Space Display Options
 

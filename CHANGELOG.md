@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `[behavior] hudEntranceStyle` gains `grow` and `contract`. Grow starts the HUD small and expands it into place; Contract starts it large and settles it down. Both keep the panel frame fixed, so the grid is not re-laid-out mid-animation.
+- `[behavior] hudAnimationSpeed` now sets how long every HUD animation runs: `regular`, `fast`, `veryFast`, `slow`, or `verySlow`. It scales the chosen motion curve, so timings no longer need their own preset. Settings > HUD Feedback shows a Speed picker below Motion.
+
+### Fixed
+- The HUD `scale` entrance now scales the drawn content instead of animating the window frame. Animating the frame raced the SwiftUI layout pass, so the grid could be clipped and appear to slide in during the first part of the entrance.
+
 ## [2.2.3] - 2026-12-02
 
 ### Added
