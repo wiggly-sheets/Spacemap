@@ -82,6 +82,25 @@ struct DiagnosticStatusRow: View {
 
 /// Named glass finishes, with saved values outside the curated list kept
 /// visible so an old config never loses its look silently.
+struct SpaceNumberField: View {
+    @Binding var value: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            TextField("Space", value: $value, format: .number)
+                .frame(width: 44)
+                .multilineTextAlignment(.trailing)
+                .textFieldStyle(.roundedBorder)
+            Stepper("", value: $value, in: SpaceLimits.maximum)
+                .labelsHidden()
+            if SpaceLimits.isBeyondStandard(value) {
+                SettingsHelpBadge(text: SpaceLimits.beyondWarning, tint: .red)
+            }
+        }
+        .fixedSize()
+    }
+}
+
 struct GlassFinishPicker: View {
     let label: String
     let style: HUDGlassStyle

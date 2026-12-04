@@ -23,10 +23,6 @@ struct SettingsGrid: View {
     @Binding var hudIconStripSource: GlyphStripIconSource
     @Binding var showThumbnailWallpaper: Bool
 
-    private var maxSpacesOptions: [Int] {
-        Array(1...16)
-    }
-
     /// Bottom-left cell bar preview: one dot per space in its real rows.
     private func shapePreview(columns: Int) -> some View {
         let columns = max(1, columns)
@@ -54,12 +50,11 @@ struct SettingsGrid: View {
 
     var body: some View {
         Section(header: SettingsSectionHeader(title: "Grid", help: "Max Spaces sets the starting shape. Real spaces always show: each extra one adds a row.").settingsAnchor("grid")) {
-            Picker("Max Spaces", selection: $maxSpaces) {
-                ForEach(maxSpacesOptions, id: \.self) { n in
-                    Text("\(n)").tag(n)
-                }
+            LabeledContent("Max Spaces") {
+                SpaceNumberField(value: $maxSpaces)
             }
             .onChange(of: maxSpaces) { _ in
+                maxSpaces = min(max(maxSpaces, SpaceLimits.maximum.lowerBound), SpaceLimits.maximum.upperBound)
                 cols = Self.bestColumns(for: maxSpaces)
                 rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
                 gridLayoutIndex = findBestGridLayoutIndex()

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Spaces can go past macOS's 16-space limit up to 32. Space Pins and every space-number field take a typed value with arrows, and anything above 16 shows a red warning that yabai is using an undocumented API Apple can break.
+- Spaces can go past macOS's 16-space limit up to 32. Space Pins, Max Spaces and every space-number field take a typed value with arrows, and anything above 16 shows a red warning that yabai is using an undocumented API Apple can break.
 - Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space. Set Space Layout, Move Window to Space, Create Space, Destroy Space (with Confirm), and Get Space Status (returns the focused space and count) join them. The app's intent metadata is generated during `make app` from the Swift constants the compiler already emits, so no Xcode project is needed.
 - Search has one master switch. Off, the key does nothing instead of opening an empty box, and its sub-switches hide; on, Space Names and Windows and Apps can each be chosen.
 - Space number jumps create the spaces they skip, up to yabai's limit of 16, the same as jumping with the arrow keys.

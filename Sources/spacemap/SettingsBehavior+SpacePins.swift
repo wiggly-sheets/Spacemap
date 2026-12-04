@@ -61,18 +61,7 @@ extension SettingsBehavior {
     /// Space number you can type or step. Values above the macOS limit keep a
     /// red marker because yabai has to work around it.
     func spaceNumberField(_ binding: Binding<Int>) -> some View {
-        HStack(spacing: 4) {
-            TextField("Space", value: binding, format: .number)
-                .frame(width: 44)
-                .multilineTextAlignment(.trailing)
-                .textFieldStyle(.roundedBorder)
-            Stepper("", value: binding, in: SpaceLimits.maximum)
-                .labelsHidden()
-            if SpaceLimits.isBeyondStandard(binding.wrappedValue) {
-                SettingsHelpBadge(text: SpaceLimits.beyondWarning, tint: .red)
-            }
-        }
-        .fixedSize()
+        SpaceNumberField(value: binding)
     }
 
     var spaceTemplatesSection: some View {
