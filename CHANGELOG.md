@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Wash (9), Vivid (2), Deep (6), Muted (4) — names describe the tint, not a colour, and only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Vivid for tinted; a saved number outside the list still applies and shows as Custom. The Tinted Material selector is gone: clear and regular materials render identically under a tint on macOS 27, so the saved `glassTintedMaterial` value is accepted but has no visible effect.
 
 ### Fixed
+- Clicking a drawn placeholder cell creates the missing spaces first when Create Missing Spaces on Jumps is on, then focuses the one clicked.
 - Window search keeps the HUD open until you confirm a match or press Escape; it no longer disappears on the auto-hide timeout while you are still typing.
 - Arrows that land on a drawn placeholder cell create that space when Create Missing Spaces is on, instead of silently doing nothing.
 - Arrow keys follow the rows you see in a ragged grid: with 8 spaces at 5 columns a short second row sits centred, so Down from space 2 lands on 6 and a wrap from the last row picks the cell drawn above or below the current column. Arrows also count the empty placeholder cells the HUD draws, refuse to land on one, and can reach spaces above Max Spaces.
@@ -250,4 +251,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `iconSpacing` now also sets the gap between stacked icon lines, and `indexPadding` separates the number from the first stacked icon, so vertical and horizontal layouts each read their spacing keys.
 - Align HUD drag-and-drop hit rectangles with the grid instead of shifting every target down one row.
 - Keep `recent` focus, space creation, and other yabai actions off the main thread.
-- Wire the HUD panel into the drag monitor so custom-position HUDs can be dragged and their position persisted.
