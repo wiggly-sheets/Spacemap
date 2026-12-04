@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-04
+
 ### Added
 
 - Spaces can go past macOS's 16-space limit up to 32. Space Pins, Max Spaces and every space-number field take a typed value with arrows, and anything above 16 shows a red warning that yabai is using an undocumented API Apple can break.
