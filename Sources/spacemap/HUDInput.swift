@@ -10,6 +10,9 @@ enum HUDKeyPress: Equatable {
     case letterRepeat
     case letterBackspace
     case letterCancel
+    /// Move the window-finder selection; consumed while matches are live.
+    case windowStep(Int)
+    case windowConfirm
     case showSettings
     case none
 }
@@ -40,6 +43,7 @@ final class HUDInput {
     var hudKeys = HUDKeyBindings.default
     var jumpToSpaceEnabled = false
     var fuzzySpaceJumpEnabled = true
+    var searchMode: HUDSearchMode = .smart
     var dragHandlerCellFrames: [(spaceIndex: Int, frame: CGRect)] = []
 
 
@@ -71,6 +75,11 @@ final class HUDInput {
     var numberEntryGeneration = 0
     /// Letters typed for a fuzzy space-name jump. Cleared by `stop()`, so a
     /// hide never leaves a prefix behind.
+    /// Window ids matching the typed query, and the selected one.
+    var pendingWindowMatches: [Int] = []
+    var pendingWindowCursor = 0
+    var pendingWindowLabels: [Int: String] = [:]
+    var pendingWindowSpaces: Set<Int> = []
     var pendingLetters = ""
     var letterEntryTimer: Timer?
     var letterEntryGeneration = 0
@@ -120,11 +129,13 @@ final class HUDInput {
     func updateConfig(
         hudKeys: HUDKeyBindings = .default,
         jumpToSpaceEnabled: Bool = false,
-        fuzzySpaceJumpEnabled: Bool = true
+        fuzzySpaceJumpEnabled: Bool = true,
+        searchMode: HUDSearchMode = .smart
     ) {
         self.hudKeys = hudKeys
         self.jumpToSpaceEnabled = jumpToSpaceEnabled
         self.fuzzySpaceJumpEnabled = fuzzySpaceJumpEnabled
+        self.searchMode = searchMode
     }
 
     func updateCellFrames(_ frames: [(spaceIndex: Int, frame: CGRect)]) {

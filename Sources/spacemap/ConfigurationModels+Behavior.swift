@@ -3,6 +3,24 @@ import CoreGraphics
 
 
 enum ShowMode: String, CaseIterable, Identifiable, Equatable { case all, active; var id: String { rawValue } }
+
+/// What a typed prefix matches in the HUD. Smart prefers a unique space name
+/// and otherwise searches windows by title and app.
+enum HUDSearchMode: String, CaseIterable, Identifiable, Equatable {
+    case spaces
+    case windows
+    case smart
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .spaces: return "Spaces"
+        case .windows: return "Windows"
+        case .smart: return "Smart"
+        }
+    }
+}
 enum MultiMonitorHUDMode: String, CaseIterable, Identifiable, Equatable {
     case unified
     case separate

@@ -36,7 +36,8 @@ extension HUDInputTestCase {
         windows: [YabaiWindow] = [],
         namingMode: SpaceNamingMode = .custom,
         jumpToSpaceEnabled: Bool = true,
-        fuzzySpaceJumpEnabled: Bool = true
+        fuzzySpaceJumpEnabled: Bool = true,
+        searchMode: HUDSearchMode = .spaces
     ) -> HUDInput {
         let input = HUDInput(
             panel: nil,
@@ -49,7 +50,8 @@ extension HUDInputTestCase {
         input.updateConfig(
             hudKeys: HUDKeyBindings(),
             jumpToSpaceEnabled: jumpToSpaceEnabled,
-            fuzzySpaceJumpEnabled: fuzzySpaceJumpEnabled
+            fuzzySpaceJumpEnabled: fuzzySpaceJumpEnabled,
+            searchMode: searchMode
         )
         var config = SpacemapConfig.default
         config.spaceNames = names

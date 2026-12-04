@@ -100,7 +100,8 @@ class HUDWindowController {
         hudInput.updateConfig(
             hudKeys: config.hudKeyBindings,
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
-            fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled
+            fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
+            searchMode: config.hudSearchMode
         )
         hudInput.yabaiService = services.yabaiService
         hudInput.config = config
@@ -325,7 +326,8 @@ class HUDWindowController {
         hudInput.updateConfig(
             hudKeys: config.hudKeyBindings,
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
-            fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled
+            fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
+            searchMode: config.hudSearchMode
         )
         hudDisplay.updateConfig(config)
         coordinator.reloadConfig()

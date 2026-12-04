@@ -33,7 +33,8 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.updateConfig(
             hudKeys: .default,
             jumpToSpaceEnabled: true,
-            fuzzySpaceJumpEnabled: false
+            fuzzySpaceJumpEnabled: false,
+            searchMode: .spaces
         )
 
         XCTAssertEqual(input.handleHUDKeyDown(event(2)), HUDKeyPress.none,
@@ -48,7 +49,8 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         let input = makeTypingInput(
             names: [1: "Web"],
             jumpToSpaceEnabled: true,
-            fuzzySpaceJumpEnabled: false
+            fuzzySpaceJumpEnabled: false,
+            searchMode: .spaces
         )
         let event = try XCTUnwrap(CGEvent(keyboardEventSource: nil, virtualKey: 2, keyDown: true))
         event.flags = []

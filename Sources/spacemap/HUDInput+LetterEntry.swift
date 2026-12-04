@@ -26,10 +26,25 @@ extension HUDInput {
         letterEntryTimer = nil
         letterEntryGeneration += 1
         guard !pendingLetters.isEmpty else {
+            clearWindowMatches()
             onTypedText?(nil)
             return
         }
+        let mode = searchMode
         let matches = Self.nameMatchOutcome(prefix: pendingLetters, names: spaceNames)
+        let uniqueSpace = matches.matches.count == 1 && !matches.mustWait
+        // Smart gives a unique space name the keystroke; otherwise windows
+        // compete, and the window set owns the readout and the dim.
+        if mode != .spaces, !(mode == .smart && uniqueSpace), updateWindowMatches(pendingLetters) {
+            return
+        }
+        clearWindowMatches()
+        guard mode != .windows else {
+            onMatchingSpacesChanged?(nil)
+            onTypedText?(HUDTypedFeedback(text: pendingLetters, matches: false))
+            holdReadout(seconds: 0.6)
+            return
+        }
         onMatchingSpacesChanged?(matches.matches.isEmpty ? nil : Set(matches.matches))
         onTypedText?(Self.letterFeedback(
             prefix: pendingLetters,
@@ -38,11 +53,7 @@ extension HUDInput {
             names: spaceNames
         ))
         guard !matches.matches.isEmpty else {
-            let generation = letterEntryGeneration
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-                guard let self, self.letterEntryGeneration == generation else { return }
-                self.onTypedText?(nil)
-            }
+            holdReadout(seconds: 0.6)
             return
         }
         guard matches.mustWait else {
@@ -82,9 +93,19 @@ extension HUDInput {
         focus(space: target)
     }
 
+    /// Clears the typed readout after a hold unless a newer entry replaced it.
+    private func holdReadout(seconds: TimeInterval) {
+        let generation = letterEntryGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.letterEntryGeneration == generation else { return }
+            self.onTypedText?(nil)
+        }
+    }
+
     func clearLetterEntry() {
         letterEntryTimer?.invalidate()
         letterEntryTimer = nil
+        clearWindowMatches()
         pendingLetters = ""
         letterEntryCount = 0
         letterEntryGeneration += 1

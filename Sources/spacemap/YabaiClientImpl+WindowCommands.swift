@@ -2,6 +2,14 @@ import Foundation
 import AppKit
 
 extension YabaiClientImpl {
+    func focusWindow(_ windowID: Int) {
+        guard windowID > 0 else { return }
+        focusQueue.async { [weak self] in
+            guard let self, self.yabaiIsExecutable else { return }
+            self.runIgnoringFailure(["-m", "window", "\(windowID)", "--focus"], "focusWindow(\(windowID))")
+        }
+    }
+
     func moveFocusedWindow(toSpace index: Int) {
         moveWindows([], toSpace: index)
     }

@@ -29,6 +29,8 @@ final class MockYabaiService: YabaiService {
     private(set) var focusSpaceIndexCallCount = 0
     private(set) var focusSpaceTargetCallCount = 0
     private(set) var focusSpaceAsyncCallCount = 0
+    private(set) var focusWindowCallCount = 0
+    private(set) var lastFocusedWindowID: Int?
     private(set) var createSpaceCallCount = 0
     private(set) var destroySpaceCallCount = 0
     private(set) var lastDestroySpaceIndex: Int?
@@ -178,6 +180,11 @@ final class MockYabaiService: YabaiService {
 
     func focusSpaceAsync(_ index: Int) {
         focusSpaceAsyncCallCount += 1
+    }
+
+    func focusWindow(_ id: Int) {
+        focusWindowCallCount += 1
+        lastFocusedWindowID = id
     }
 
     func createSpace() {

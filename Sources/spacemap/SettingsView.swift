@@ -245,6 +245,7 @@ struct SettingsView: View {
             hudAnimationsEnabled: draft.binding(\.hudAnimationsEnabled),
             hudAnimationStyle: draft.binding(\.hudAnimationStyle),
             hudAnimationSpeed: draft.binding(\.hudAnimationSpeed),
+            hudSearchMode: draft.binding(\.hudSearchMode),
             hudEntranceStyle: draft.binding(\.hudEntranceStyle),
             presence: draft.binding(\.presence),
             menuBarDisplayMode: draft.binding(\.menuBarDisplayMode),

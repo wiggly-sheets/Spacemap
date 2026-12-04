@@ -25,6 +25,7 @@ struct SettingsBehavior: View {
     @Binding var hudAnimationsEnabled: Bool
     @Binding var hudAnimationStyle: HUDAnimationStyle
     @Binding var hudAnimationSpeed: HUDAnimationSpeed
+    @Binding var hudSearchMode: HUDSearchMode
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var presence: AppPresence
     @Binding var menuBarDisplayMode: MenuBarDisplayMode
@@ -222,6 +223,7 @@ struct SettingsBehavior: View {
             SettingsFootnote(text: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
 
             Toggle("HUD Animations", isOn: $hudAnimationsEnabled)
+            SettingsFootnote(text: "Animates the HUD fade, space highlights, and add or delete changes. Off makes every change instant.")
             if hudAnimationsEnabled {
                 Picker("Entrance", selection: $hudEntranceStyle) {
                     ForEach(HUDEntranceStyle.allCases) { style in
@@ -247,7 +249,14 @@ struct SettingsBehavior: View {
                 .pickerStyle(.menu)
                 SettingsFootnote(text: "Stretches or shortens every HUD animation. Regular is the reference length.")
             }
-            SettingsFootnote(text: "Animates the HUD fade, space highlights, and add or delete changes. Off makes every change instant.")
+
+            Picker("Search", selection: $hudSearchMode) {
+                ForEach(HUDSearchMode.allCases) { mode in
+                    Text(mode.label).tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            SettingsFootnote(text: "What typed letters match. Spaces jumps by space name, Windows searches window titles and app names, and Smart prefers a space name when the prefix is unique.")
 
             Toggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback)
             SettingsFootnote(text: "Draws typed space numbers and action messages over the HUD. Turning this off hides the messages; every action still runs.")

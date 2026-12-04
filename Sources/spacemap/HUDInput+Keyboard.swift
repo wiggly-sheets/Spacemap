@@ -57,6 +57,16 @@ extension HUDInput {
         if Self.isSettingsShortcut(keyCode: keyCode, flags: flags) {
             return .showSettings
         }
+        // While window matches are live, Enter focuses the selected window and
+        // the arrows move the selection instead of the grid.
+        if !pendingWindowMatches.isEmpty, Self.isUnmodified(flags) {
+            switch keyCode {
+            case 36, 76: return .windowConfirm
+            case 123, 126: return .windowStep(-1)
+            case 124, 125: return .windowStep(1)
+            default: break
+            }
+        }
         // Legacy scalar keys were checked first, then number jumps, then the
         // `[hudKeys]` table. That order is the observable pre-merge behavior.
         if let command = hudKeys.legacyCommand(for: keyCode, flags: flags) {
@@ -68,8 +78,10 @@ extension HUDInput {
         if let command = hudKeys.tableCommand(for: keyCode, flags: flags) {
             return .command(command)
         }
-        // Only unbound, unmodified keys reach typed letter entry.
-        guard fuzzySpaceJumpEnabled else { return .none }
+        // Only unbound, unmodified keys reach typed letter entry. Window
+        // search needs letters even when space-name jumps are off.
+
+        guard fuzzySpaceJumpEnabled || searchMode != .spaces else { return .none }
         let letter = Self.letterFromKeyCode(keyCode: keyCode, flags: flags)
         // Shift alone types a letter, not a binding modifier: a binding on the
         // bare key still wins, so Shift+W runs a `w` command.
@@ -130,6 +142,14 @@ extension HUDInput {
         case .letterCancel:
             DispatchQueue.main.async { [weak self] in
                 self?.clearLetterEntry()
+            }
+        case .windowStep(let delta):
+            DispatchQueue.main.async { [weak self] in
+                self?.stepWindowMatch(delta)
+            }
+        case .windowConfirm:
+            DispatchQueue.main.async { [weak self] in
+                self?.confirmWindowMatch()
             }
         case .showSettings:
             DispatchQueue.main.async { [weak self] in

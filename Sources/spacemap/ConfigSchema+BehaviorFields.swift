@@ -100,6 +100,12 @@ extension ConfigSchema {
             encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
         ).erased,
         Field(
+            key: "hudSearchMode", section: "behavior",
+            keyPath: \.hudSearchMode,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudEntranceStyle", section: "behavior",
             keyPath: \.hudEntranceStyle,
             decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },

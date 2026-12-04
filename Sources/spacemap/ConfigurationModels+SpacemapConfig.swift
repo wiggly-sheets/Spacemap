@@ -178,6 +178,8 @@ struct SpacemapConfig: Equatable {
     var hudAnimationsEnabled: Bool = true
     var hudAnimationStyle: HUDAnimationStyle = .natural
     var hudAnimationSpeed: HUDAnimationSpeed = .regular
+    /// What typed letters match: space names, window titles, or both.
+    var hudSearchMode: HUDSearchMode = .smart
     var hudEntranceStyle: HUDEntranceStyle = .fade
     var updateMode: UpdateMode
     var appFont: AppFontConfig = .default
@@ -242,6 +244,7 @@ struct SpacemapConfig: Equatable {
         hudAnimationsEnabled: true,
         hudAnimationStyle: .natural,
         hudAnimationSpeed: .regular,
+        hudSearchMode: .smart,
         hudEntranceStyle: .fade,
         updateMode: .notify
     )
