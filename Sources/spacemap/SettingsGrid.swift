@@ -63,9 +63,7 @@ struct SettingsGrid: View {
             GlassSegmentedPicker("Multi-Monitor HUD", selection: $multiMonitorHUDMode, options: [
                 (title: "Unified Grid", value: .unified),
                 (title: "Separate HUDs", value: .separate),
-            ])
-
-            SettingsFootnote(text: multiMonitorHUDMode == .separate
+            ], help: multiMonitorHUDMode == .separate
                 ? "Shows one grid on each display and keeps keyboard navigation on the focused display."
                 : "Shows every space in one grid; keyboard navigation can cross displays.")
 
@@ -73,8 +71,7 @@ struct SettingsGrid: View {
                 GlassSegmentedPicker("Unified Grid", selection: $unifiedHUDVisibility, options: [
                     (title: "Active Display Only", value: .active),
                     (title: "All Displays", value: .all),
-                ])
-                SettingsFootnote(text: unifiedHUDVisibility == .active
+                ], help: unifiedHUDVisibility == .active
                     ? "Shows the unified grid on the display containing yabai's focused space."
                     : "Shows the same unified grid on every display at once.")
             }
@@ -83,8 +80,7 @@ struct SettingsGrid: View {
                 GlassSegmentedPicker("Separate HUDs", selection: $separateHUDVisibility, options: [
                     (title: "All Displays", value: .all),
                     (title: "Active Display Only", value: .active),
-                ])
-                SettingsFootnote(text: separateHUDVisibility == .active
+                ], help: separateHUDVisibility == .active
                     ? "Shows the HUD only on the display containing yabai's focused space."
                     : "Shows a HUD on every display at once.")
             }

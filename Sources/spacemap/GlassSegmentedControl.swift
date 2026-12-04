@@ -11,17 +11,24 @@ struct GlassSegmentedPicker<Value: Hashable>: View {
     }
 
     private let title: String
+    private let help: String?
     @Binding private var selection: Value
     private let options: [Option]
 
-    init(_ title: String, selection: Binding<Value>, options: [(title: String, value: Value)]) {
+    init(
+        _ title: String,
+        selection: Binding<Value>,
+        options: [(title: String, value: Value)],
+        help: String? = nil
+    ) {
         self.title = title
+        self.help = help
         self._selection = selection
         self.options = options.map { Option(title: $0.title, value: $0.value) }
     }
 
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
             Picker("", selection: $selection) {
                 ForEach(options) { option in
                     Text(option.title).tag(option.value)
@@ -29,6 +36,12 @@ struct GlassSegmentedPicker<Value: Hashable>: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+        } label: {
+            if let help {
+                SettingsHelpLabel(title, help: help)
+            } else {
+                Text(LocalizedStringKey(stringLiteral: title))
+            }
         }
     }
 }

@@ -93,23 +93,24 @@ struct SettingsAppearanceView: View {
                 }
             }
 
-            Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)
-                .padding(.top, 4)
-                SettingsFootnote(
-                    text: matchBackgroundOpacity
-                        ? "Clear, opaque, tinted, and solid all share one opacity."
-                        : "Each background style keeps its own opacity."
-                )
+            settingsToggle(
+                "Use Same Opacity for All Styles",
+                isOn: matchOpacityBinding,
+                help: matchBackgroundOpacity
+                    ? "Clear, opaque, tinted, and solid all share one opacity."
+                    : "Each background style keeps its own opacity."
+            )
+            .padding(.top, 4)
                 VStack(alignment: .leading) {
-                    Text("Background Opacity")
-                        .font(.subheadline)
+                    HStack(spacing: 6) {
+                        Text("Background Opacity")
+                            .font(.subheadline)
+                        SettingsHelpBadge(text: backgroundStyle == .solid
+                            ? "Solid stays unblurred; lower opacity simply lets the desktop show through, and zero hides the fill."
+                            : "Controls how much backing sits behind the glass blur. Glass keeps a minimum so it never turns into a hole.")
+                    }
                     CustomStepper(steps: backgroundOpacitySteps, value: activeStyleOpacity)
                 }
-                SettingsFootnote(
-                    text: backgroundStyle == .solid
-                        ? "Solid stays unblurred; lower opacity simply lets the desktop show through, and zero hides the fill."
-                        : "Controls how much backing sits behind the glass blur. Glass keeps a minimum so it never turns into a hole."
-                )
 
             Toggle("Draw HUD Shadow", isOn: $hudShadow)
 

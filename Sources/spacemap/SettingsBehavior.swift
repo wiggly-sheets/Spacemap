@@ -193,8 +193,7 @@ struct SettingsBehavior: View {
             GlassSegmentedPicker("Display Navigation", selection: $displayNavigationWrap, options: [
                 (title: "Wrap Within Display", value: .within),
                 (title: "Wrap Between Displays", value: .between),
-            ])
-            SettingsFootnote(text: displayNavigationWrap == .within
+            ], help: displayNavigationWrap == .within
                 ? "Keeps navigation within the display containing the focused space."
                 : "Allows navigation to wrap from one display's spaces into another's.")
             settingsToggle("Create Missing Spaces on Jumps", isOn: $hudCreatesMissingSpaces, help: "Jumps past the last space create the gap first, then focus the target.")
@@ -203,10 +202,14 @@ struct SettingsBehavior: View {
 
     private var windowDropSection: some View {
         Section(header: SettingsSectionHeader(title: "Window Drop").settingsAnchor("behavior.windowDrop")) {
-            Picker("Focus Space After Window Drop", selection: $focusSpaceOnWindowDrop) {
+            Picker(selection: $focusSpaceOnWindowDrop) {
                 Text("Never").tag(WindowDropFocusMode.never)
                 Text("Always").tag(WindowDropFocusMode.always)
                 Text("While Holding Modifier").tag(WindowDropFocusMode.modifier)
+            } label: {
+                SettingsHelpLabel("Focus Space After Window Drop", help: focusSpaceOnWindowDrop == .modifier
+                    ? "Switches to the destination only when the selected modifier is held while dropping."
+                    : "Controls whether the destination space is focused after a dragged window is moved.")
             }
             .pickerStyle(.menu)
 
@@ -220,10 +223,6 @@ struct SettingsBehavior: View {
                 }
                 .pickerStyle(.menu)
             }
-            SettingsFootnote(text: focusSpaceOnWindowDrop == .modifier
-                ? "Switches to the destination only when the selected modifier is held while dropping."
-                : "Controls whether the destination space is focused after a dragged window is moved.")
-
         }
     }
 
@@ -269,13 +268,14 @@ struct SettingsBehavior: View {
 
     private var menuBarSection: some View {
         Section(header: SettingsSectionHeader(title: "Menu Bar", help: "Shows the configured workspace grid as dots, highlighting the focused space.\nDraws each space's window layout in the menu bar, one horizontal row.").settingsAnchor("behavior.menuBar")) {
-            Picker("Show Spacemap In", selection: $presence) {
+            Picker(selection: $presence) {
                 Text("Menu Bar").tag(AppPresence.menuBar)
                 Text("Dock").tag(AppPresence.dock)
                 Text("Dock and Menu Bar").tag(AppPresence.both)
                 Text("Neither").tag(AppPresence.none)
+            } label: {
+                SettingsHelpLabel("Show Spacemap In", help: presenceSummary)
             }
-            SettingsFootnote(text: presenceSummary)
 
             if presence.showsMenuBar {
                 Picker("Menu Bar Display", selection: $menuBarDisplayMode) {
@@ -290,9 +290,6 @@ struct SettingsBehavior: View {
                     stepper("Nearby Space Count", value: $menuBarNearbyCount, range: 1...16)
                 }
 
-                if menuBarDisplayMode == .dots {
-                } else if menuBarDisplayMode != .icon {
-                }
             }
 
         }
@@ -338,9 +335,9 @@ struct SettingsBehavior: View {
                 }
                 .disabled(isCheckingFont)
                 .liquidGlassButtonStyle()
-            }
-            if let fontStatus {
-                SettingsFootnote(text: fontStatus)
+                if let fontStatus {
+                    SettingsHelpBadge(text: fontStatus)
+                }
             }
         }
         .onAppear {

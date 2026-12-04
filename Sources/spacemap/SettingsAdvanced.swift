@@ -144,10 +144,9 @@ struct SettingsAdvanced: View {
                 HStack(spacing: 8) {
                     Button("Export Config…") { exportConfig() }
                     Button("Import Config…") { importConfig() }
-                }
-
-                if let presetMessage {
-                    SettingsFootnote(text: presetMessage)
+                    if let presetMessage {
+                        SettingsHelpBadge(text: presetMessage)
+                    }
                 }
             }
             .padding(.vertical, 4)

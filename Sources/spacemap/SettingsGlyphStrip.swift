@@ -102,9 +102,10 @@ struct SettingsGlyphStrip: View {
             }
 
             Section(header: SettingsSectionHeader(title: "Appearance", help: "Glyphs, fills and the glass edge use this theme. Follow main HUD uses the Appearance pane's theme.\nClear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named glass look. Opacity still applies on top.").settingsAnchor("glyphStrip.appearance")) {
-                Toggle("Match HUD Appearance", isOn: matchHUDBinding)
-                SettingsFootnote(
-                    text: glyphStrip.matchHUDAppearance
+                settingsToggle(
+                    "Match HUD Appearance",
+                    isOn: matchHUDBinding,
+                    help: glyphStrip.matchHUDAppearance
                         ? "The strip copies the HUD's material, glass style, opacity, and theme. Position, size, shape, and contents stay its own."
                         : "The strip keeps its own complete appearance."
                 )
@@ -160,14 +161,18 @@ struct SettingsGlyphStrip: View {
                 settingsToggle("Outline", isOn: $glyphStrip.borderEnabled, help: "Outline around the strip, independent of the material. None follows the strip bounds.")
 
                 if !glyphStrip.matchHUDAppearance, glyphStrip.backgroundMaterial != .none {
-                    Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)
-                    SettingsFootnote(
-                        text: glyphStrip.matchBackgroundOpacity
+                    settingsToggle(
+                        "Use Same Opacity for All Styles",
+                        isOn: matchOpacityBinding,
+                        help: glyphStrip.matchBackgroundOpacity
                             ? "Clear, opaque, tinted, and solid all share one opacity."
                             : "Each background style keeps its own opacity."
                     )
                     HStack {
                         Text("Background Opacity")
+                        SettingsHelpBadge(text: glyphStrip.backgroundMaterial == .solid
+                            ? "Solid stays unblurred; lower opacity simply lets the menu bar and desktop show through."
+                            : "Controls how much backing sits behind the glass blur.")
                         Spacer()
                         Text("\(Int((activeBackgroundOpacity.wrappedValue * 100).rounded()))%")
                             .foregroundStyle(.secondary)
@@ -180,11 +185,6 @@ struct SettingsGlyphStrip: View {
                         ),
                         in: 1...100,
                         step: 1
-                    )
-                    SettingsFootnote(
-                        text: glyphStrip.backgroundMaterial == .solid
-                            ? "Solid stays unblurred; lower opacity simply lets the menu bar and desktop show through."
-                            : "Controls how much backing sits behind the glass blur."
                     )
                 }
             }
