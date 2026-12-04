@@ -22,8 +22,8 @@ extension SettingsBehavior {
                     Text(level.label).tag(level)
                 }
             }
-            Toggle("Ignore System Scroll Direction", isOn: $hudSwipeInverted)
-            SettingsFootnote(text: "Off, swipes follow your system scrolling direction. Turn it on to keep Spacemap's swipes opposite to the system setting. Swipe Sensitivity sets how far a swipe must travel. Over the open HUD, sideways swipes step spaces and up or down swipes step rows.")
+            Toggle("Invert Swipe Direction", isOn: $hudSwipeInverted)
+            SettingsFootnote(text: "Off, swipes follow your system scrolling direction. Turn it on to reverse that. Swipe Sensitivity sets how far a swipe must travel. Over the open HUD, sideways swipes step spaces and up or down swipes step rows.")
         }
     }
 }
