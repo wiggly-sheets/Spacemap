@@ -18,6 +18,28 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(healed.spacePins, ["Safari": 2])
     }
 
+    func testSpaceTemplatesRoundTripAndDropInvalidLayouts() throws {
+        var config = SpacemapConfig.default
+        XCTAssertTrue(config.spaceTemplates.isEmpty)
+        config.spaceTemplates = [
+            "Work": SpaceTemplate(layout: .stack, pins: ["Slack", "Xcode"]),
+            "Play": SpaceTemplate(layout: .float, pins: []),
+        ]
+        let text = written(config)
+        XCTAssertTrue(text.contains("[spaceTemplates]"))
+        XCTAssertEqual(try decoded(text).config.spaceTemplates, config.spaceTemplates)
+
+        let healed = try decoded("""
+        [spaceTemplates]
+        "Work" = { layout = "stack", pins = [" Slack ", ""] }
+        "Broken" = { layout = "mosaic", pins = ["Safari"] }
+        "Plain" = { pins = ["Mail"] }
+        """).config
+        XCTAssertEqual(healed.spaceTemplates, [
+            "Work": SpaceTemplate(layout: .stack, pins: ["Slack"]),
+        ])
+    }
+
     func testSpaceLayerDefaultsAndRoundTrip() throws {
         let defaults = SpacemapConfig.default
         XCTAssertTrue(defaults.spacesMatchBackground)

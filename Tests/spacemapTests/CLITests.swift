@@ -87,13 +87,32 @@ final class CLITests: XCTestCase {
         )
     }
 
+    func testParsesSpaceTemplateAndRejectsMissingOrUnsafeNames() {
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--space-template", "Deep Work"]),
+            .spaceTemplate("Deep Work")
+        )
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--space-template"]),
+            .error("--space-template requires a template name from [spaceTemplates]")
+        )
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--space-template", ""]),
+            .error("--space-template requires a template name from [spaceTemplates]")
+        )
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--space-template", "--status"]),
+            .error("--space-template requires a template name from [spaceTemplates]")
+        )
+    }
+
     func testEveryTableFlagIsRecognised() {
         for row in CLIFlagTable.rows {
             let arguments: [String]
             switch row.target {
             case .focusSpace:
                 arguments = ["spacemap", row.flag, "1"]
-            case .configPreset:
+            case .configPreset, .spaceTemplate:
                 arguments = ["spacemap", row.flag, "Work"]
             case .exit, .deliver, .marker, .modifier:
                 arguments = ["spacemap", row.flag]
@@ -117,7 +136,7 @@ final class CLITests: XCTestCase {
             switch row.target {
             case .deliver, .marker, .modifier:
                 XCTAssertEqual(CLI.parse(arguments: ["spacemap", row.flag]), .none)
-            case .exit, .focusSpace, .configPreset:
+            case .exit, .focusSpace, .configPreset, .spaceTemplate:
                 continue
             }
         }

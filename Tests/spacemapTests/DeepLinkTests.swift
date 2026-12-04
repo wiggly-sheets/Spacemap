@@ -15,6 +15,7 @@ final class DeepLinkTests: XCTestCase {
             ("spacemap://space/next", .space(SpaceFocusTarget(argument: "next")!)),
             ("spacemap://space/4", .space(SpaceFocusTarget(argument: "4")!)),
             ("spacemap://config-preset/My%20Work", .configPreset("My Work")),
+            ("spacemap://space-template/Deep%20Work", .spaceTemplate("Deep Work")),
         ]
 
         for (urlString, action) in expected {
@@ -46,6 +47,9 @@ final class DeepLinkTests: XCTestCase {
             "spacemap://space/next/extra",
             "spacemap://space/17",
             "spacemap://config-preset/../escape",
+            "spacemap://space-template",
+            "spacemap://space-template/work/extra",
+            "spacemap://space-template/\(String(repeating: "a", count: 65))",
             "spacemap://settings?open=1",
             "spacemap://settings#top",
         ]

@@ -22,6 +22,11 @@ extension ConfigSchema {
             decode: spacePins, encode: spacePinsBody, repair: .silentDefault
         ).erased,
         Field(
+            key: "spaceTemplates", section: "spaceTemplates",
+            keyPath: \.spaceTemplates,
+            decode: spaceTemplates, encode: spaceTemplatesBody, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudPosition", section: "behavior",
             keyPath: \.hudPosition,
             decode: hudPosition, encode: hudPositionBody, repair: .orDefault

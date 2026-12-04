@@ -69,6 +69,33 @@ extension ConfigSchema {
         return pins
     }
 
+    /// `[spaceTemplates]` body: one inline table per template, so a name
+    /// with dots stays quoted instead of becoming a nested table.
+    static func spaceTemplatesBody(_ templates: [String: SpaceTemplate]) -> String {
+        templates.keys.sorted().compactMap { name in
+            guard let template = templates[name] else { return nil }
+            let pins = template.pins.map(ConfigLoader.tomlString).joined(separator: ", ")
+            return "\(ConfigLoader.tomlString(name)) = { layout = \(ConfigLoader.tomlString(template.layout.rawValue)), pins = [\(pins)] }"
+        }.joined(separator: "\n")
+    }
+
+    /// Reads `[spaceTemplates]`, dropping entries without a known layout.
+    static func spaceTemplates(_ raw: Any) -> [String: SpaceTemplate]? {
+        guard let table = raw as? [String: Any] else { return nil }
+        var templates: [String: SpaceTemplate] = [:]
+        for (name, value) in table {
+            let key = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !key.isEmpty, let row = value as? [String: Any],
+                  let rawLayout = row["layout"] as? String,
+                  let layout = SpaceLayout(rawValue: rawLayout) else { continue }
+            let pins = (row["pins"] as? [String] ?? [])
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            templates[key] = SpaceTemplate(layout: layout, pins: pins)
+        }
+        return templates
+    }
+
     static func hudPositionBody(_ position: HUDPosition) -> String {
         var lines = ["kind = \(ConfigLoader.tomlString(HUDPositionKind(from: position).rawValue))"]
         if case .custom(let x, let y, let screen) = position {

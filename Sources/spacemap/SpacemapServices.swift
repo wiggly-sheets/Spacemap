@@ -63,6 +63,9 @@ final class SpacemapServices {
                 self.hud.reloadConfig()
                 return true
             },
+            applySpaceTemplate: { [weak self] name in
+                self?.applySpaceTemplate(name) ?? false
+            },
             checkForUpdates: { [weak self] in self?.checkForUpdates() },
             checkForFontUpdate: { [weak self] in self?.checkForFontUpdate() }
         )
@@ -167,6 +170,24 @@ final class SpacemapServices {
     func showAboutWindow() { settingsService.showAboutWindow() }
     func installCommandLineTools() { cliToolsService.installCommandLineTools() }
     func checkForUpdates() { cliToolsService.checkForUpdates() }
+    /// Applies a named template to the focused space: its layout, and pins
+    /// that open each listed app on that space.
+    @discardableResult
+    func applySpaceTemplate(_ name: String) -> Bool {
+        let config = currentConfig
+        guard let template = config.spaceTemplates[name],
+              let focused = yabaiService.queryFocusedSpaceIndex() else { return false }
+        yabaiService.setSpaceLayout(template.layout)
+        if !template.pins.isEmpty {
+            _ = ConfigStore.updateConfig { config in
+                for app in template.pins { config.spacePins[app] = focused }
+            }
+            hud.reloadConfig()
+        }
+        hud.show()
+        return true
+    }
+
     func checkForFontUpdate() {
         let installedTag = ConfigStore.load().appFont.installedVersion
         let hadFace = AppGlyphFont.load() != nil

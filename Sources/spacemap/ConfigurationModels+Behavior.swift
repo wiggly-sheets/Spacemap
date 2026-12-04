@@ -4,6 +4,13 @@ import CoreGraphics
 
 enum ShowMode: String, CaseIterable, Identifiable, Equatable { case all, active; var id: String { rawValue } }
 
+/// A reusable space setup: layout plus apps that open on the space it is
+/// applied to. The template's name is its key in `[spaceTemplates]`.
+struct SpaceTemplate: Equatable {
+    var layout: SpaceLayout = .bsp
+    var pins: [String] = []
+}
+
 /// What a typed prefix matches in the HUD. Smart prefers a unique space name
 /// and otherwise searches windows by title and app.
 enum HUDSearchMode: String, CaseIterable, Identifiable, Equatable {

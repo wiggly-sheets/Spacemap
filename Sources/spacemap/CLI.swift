@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 
 /// One table for every flag argv can carry. Parse, the post-launch actions,
 /// and single-instance forwarding all read it, so a new flag lands in every
@@ -16,6 +17,8 @@ enum CLIFlagTable {
         case focusSpace
         /// Validate the next argument as a preset name, then exit.
         case configPreset
+        /// Validate the next argument as a space template name, then exit.
+        case spaceTemplate
         /// The instance that keeps running handles it: a socket command when
         /// one is live, a deep link as fallback, and a post-AppKit action on a
         /// fresh launch.
@@ -37,6 +40,7 @@ enum CLIFlagTable {
         Row(flag: "--trigger", target: .exit(.toggle)),
         Row(flag: "--space", target: .focusSpace),
         Row(flag: "--config-preset", target: .configPreset),
+        Row(flag: "--space-template", target: .spaceTemplate),
         Row(flag: "--settings", target: .deliver(.settings, deepLink: "spacemap://settings")),
         Row(flag: "--show-menu", target: .deliver(.showMenu, deepLink: "spacemap://menu")),
         Row(flag: "--restarting", target: .marker(.restarting)),
@@ -63,7 +67,7 @@ enum CLIFlagTable {
             switch target {
             case .exit(let found), .deliver(let found, _), .marker(let found):
                 return found == command
-            case .focusSpace, .configPreset, .modifier:
+            case .focusSpace, .configPreset, .spaceTemplate, .modifier:
                 return false
             }
         }
@@ -79,6 +83,7 @@ enum CLIInvocation: Equatable {
     case status(json: Bool)
     case focusSpace(SpaceFocusTarget)
     case configPreset(String)
+    case spaceTemplate(String)
     /// Not a CLI request: continue the normal launch.
     case none
     case error(String)
@@ -121,6 +126,8 @@ final class CLI {
       --config-preset NAME
                          Apply a config preset from ~/.config/spacemap/presets
                          and exit (the running app reloads immediately)
+      --space-template NAME
+                         Apply a [spaceTemplates] entry to the focused space
       --help             Print this help and exit
 
     Without any options, Spacemap launches and waits for its configured hotkey.
@@ -159,6 +166,14 @@ final class CLI {
                     return .error("\(row.flag) requires a preset name (letters, digits, spaces, - or _)")
                 }
                 return .configPreset(arguments[index + 1])
+            case .spaceTemplate:
+                guard index + 1 < arguments.endIndex,
+                      !arguments[index + 1].hasPrefix("-"),
+                      !arguments[index + 1].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      arguments[index + 1].count <= 64 else {
+                    return .error("\(row.flag) requires a template name from [spaceTemplates]")
+                }
+                return .spaceTemplate(arguments[index + 1])
             case .deliver, .marker, .modifier:
                 // Handled after AppKit starts (or by the forwarding guard);
                 // they must fall through to a normal app launch.
@@ -314,6 +329,11 @@ final class CLI {
         case .focusSpace(let target):
             guard yabaiService.focusSpace(target) else { return 1 }
             return send(.show)
+        case .spaceTemplate(let name):
+            let encoded = name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? name
+            guard let url = URL(string: "spacemap://space-template/\(encoded)") else { return 1 }
+            NSWorkspace.shared.open(url)
+            return 0
         case .configPreset(let name):
             guard presetStore.apply(name) else {
                 fputs("spacemap: no preset named \"\(name)\" in \(presetStore.directory)\n", stderr)

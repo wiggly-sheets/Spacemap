@@ -14,6 +14,7 @@ enum DeepLinkAction: Equatable {
     case updateFont
     case space(SpaceFocusTarget)
     case configPreset(String)
+    case spaceTemplate(String)
 
     init?(url: URL) {
         guard url.scheme?.lowercased() == "spacemap" else { return nil }
@@ -37,6 +38,11 @@ enum DeepLinkAction: Equatable {
             guard components.count == 1,
                   let target = SpaceFocusTarget(argument: components[0]) else { return nil }
             self = .space(target)
+        case "space-template":
+            guard components.count == 1 else { return nil }
+            let name = components[0].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, name.count <= 64 else { return nil }
+            self = .spaceTemplate(name)
         case "config-preset", "preset":
             guard components.count == 1,
                   ConfigPresetStore.sanitizedName(components[0]) != nil else { return nil }

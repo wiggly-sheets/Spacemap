@@ -7,6 +7,7 @@ final class DeepLinkService {
     private let showMenu: () -> Void
     private let focusSpace: (SpaceFocusTarget) -> Void
     private let applyConfigPreset: (String) -> Bool
+    private let applySpaceTemplate: (String) -> Bool
     private let checkForUpdates: () -> Void
     private let checkForFontUpdate: () -> Void
     private var isReady = false
@@ -19,6 +20,7 @@ final class DeepLinkService {
         showMenu: @escaping () -> Void,
         focusSpace: @escaping (SpaceFocusTarget) -> Void = { _ in },
         applyConfigPreset: @escaping (String) -> Bool = { _ in false },
+        applySpaceTemplate: @escaping (String) -> Bool = { _ in false },
         checkForUpdates: @escaping () -> Void = {},
         checkForFontUpdate: @escaping () -> Void = {}
     ) {
@@ -28,6 +30,7 @@ final class DeepLinkService {
         self.showMenu = showMenu
         self.focusSpace = focusSpace
         self.applyConfigPreset = applyConfigPreset
+        self.applySpaceTemplate = applySpaceTemplate
         self.checkForUpdates = checkForUpdates
         self.checkForFontUpdate = checkForFontUpdate
     }
@@ -64,6 +67,10 @@ final class DeepLinkService {
         case .configPreset(let name):
             if !applyConfigPreset(name) {
                 NSLog("Spacemap: no preset named %@", name)
+            }
+        case .spaceTemplate(let name):
+            if !applySpaceTemplate(name) {
+                NSLog("Spacemap: no space template named %@", name)
             }
         }
     }

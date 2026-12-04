@@ -183,6 +183,8 @@ struct SpacemapConfig: Equatable {
     /// App name -> space index. Applied as runtime yabai rules, so a pinned app
     /// opens on that space. Spacemap never edits `.yabairc`.
     var spacePins: [String: Int] = [:]
+    /// Named space setups applied from the CLI or a deep link.
+    var spaceTemplates: [String: SpaceTemplate] = [:]
     var hudEntranceStyle: HUDEntranceStyle = .fade
     var updateMode: UpdateMode
     var appFont: AppFontConfig = .default
@@ -249,6 +251,7 @@ struct SpacemapConfig: Equatable {
         hudAnimationSpeed: .regular,
         hudSearchMode: .smart,
         spacePins: [:],
+        spaceTemplates: [:],
         hudEntranceStyle: .fade,
         updateMode: .notify
     )
