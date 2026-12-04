@@ -56,7 +56,8 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `spacesBackgroundStyle` | String | `glass` | `none‖solid‖glass` | Per-cell fill when not matching |
 | `spacesGlassStyle` | String | `clear` | `clear‖regular‖tinted` | Cell glass sub-type |
 | `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | Int | 11 / 5 / 2 | 0...21 | Cell glass finish per style |
-| `spacesGlassTintedMaterial` | String | `clear` | `clear‖regular` | Cell tinted material |
+| `spacesGlassTintedMaterial` | String | `clear` | `clear‖regular` | Cell tinted material; no visible difference |
+| `spacesGlassTintStrength` | String | `full` | `light‖medium‖full` | Accent alpha multiplier for tinted cells |
 | `spacesOpacity` / `spacesCornerRadius` | Double | 0.5 / 4 | 0...1 / 0...60 | Cell fill opacity and radius |
 | `glassClearOpacity` / `glassRegularOpacity` / `glassTintedOpacity` / `solidOpacity` | Double | 0.05 / 0.3 / 0.3 / 1.0 | clamped 0.01–1, glass floors clear 0.35 / regular 0.40 / tinted 0.45 | Per-style HUD opacity; solid may reach zero |
 | `matchBackgroundOpacity` | Bool | false | — | Link every HUD style to `backgroundAlpha` instead of per-style values |

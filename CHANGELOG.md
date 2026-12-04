@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trackpad gestures: `[behavior] hudSwipeLaunch` (default `off`) opens or closes the HUD when you hold `hudSwipeModifier` and swipe two fingers sideways. Two-finger scroll over the open HUD steps spaces sideways and rows up or down. Spacemap listens to scroll events without blocking them. Settings > HUD Trackpad sets both.
 - Typing a space number or name now dims every space that does not match the prefix, so the target cell stands out before the jump.
 - `[appearance] glassTintStrength` sets how strongly tinted glass shows the theme accent: `light`, `medium`, or `full` (default). Settings > Appearance shows it whenever the glass style is Tinted.
+- `[appearance] spacesGlassTintStrength` does the same for tinted space cells, with its own value and a Cell Tint Strength picker; the cell Tinted Material picker is gone for the same reason as the HUD one.
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed

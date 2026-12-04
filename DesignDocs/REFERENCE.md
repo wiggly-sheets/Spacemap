@@ -99,7 +99,8 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[appearance]` | `spacesBackgroundStyle` | `glass` | Cell layer: `none`, `solid`, or `glass` (only read when not matching) |
 | `[appearance]` | `spacesGlassStyle` | `clear` | Cell glass sub-type: `clear`, `regular`, or `tinted` |
 | `[appearance]` | `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | 0 / 0 / 0 | Cell glass finish per style, 0–21, same named finishes as the HUD |
-| `[appearance]` | `spacesGlassTintedMaterial` | `clear` | Material under a tinted cell fill |
+| `[appearance]` | `spacesGlassTintedMaterial` | `clear` | Material under a tinted cell fill; kept for compatibility, clear and regular look the same |
+| `[appearance]` | `spacesGlassTintStrength` | `full` | Accent strength on tinted cell fills: `light` (45%), `medium` (70%), `full` (100%). Independent of the HUD background strength |
 | `[appearance]` | `spacesOpacity` | 0.5 | Cell fill or glass opacity 0–1 |
 | `[appearance]` | `spacesCornerRadius` | 4 | Cell corner radius 0–60 for the custom cell layer |
 | `[appearance]` | `uiScale` / `iconScale` | 0.5 / 0.5 | HUD scale / icon size, 0–1 |
