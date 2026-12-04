@@ -27,7 +27,7 @@ backgroundStyle = "glass"   # glass, solid
 glassStyle = "regular"      # clear | regular | tinted (glass only)
 glassClearVariant = 0       # named finish; Clear/Regular: 0 Frosted, 2 Milky, 4 Smoked,
 glassRegularVariant = 0     # 6 Opal, 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
-glassTintedVariant = 2      # Tinted: 0 Accent, 2 Shaded Accent, 4 Ink, 6 Midnight, 11 Prism
+glassTintedVariant = 2      # Tinted: 9 Apricot, 2 Tangerine, 6 Ember, 4 Umber
 glassTintedMaterial = "clear"   # clear | regular (under the tint)
 glassClearOpacity = 0.15    # per-style opacity; used unless matching
 glassRegularOpacity = 0.3
@@ -98,7 +98,7 @@ backgroundMaterial = "none"       # none (Transparent) | solid | liquidGlass
 glassStyle = "regular"            # liquidGlass only: clear | regular | tinted
 glassClearVariant = 0             # named finish; Clear/Regular: 0 Frosted, 2 Milky, 4 Smoked,
 glassRegularVariant = 0           # 6 Opal, 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
-glassTintedVariant = 2            # Tinted: 0 Accent, 2 Shaded Accent, 4 Ink, 6 Midnight, 11 Prism
+glassTintedVariant = 2            # Tinted: 9 Apricot, 2 Tangerine, 6 Ember, 4 Umber
 glassTintedMaterial = "clear"
 matchHUDAppearance = false        # true = copy HUD material, glass type, finish, opacity, theme
 backgroundOpacity = 0.35          # shared opacity when matchBackgroundOpacity is on

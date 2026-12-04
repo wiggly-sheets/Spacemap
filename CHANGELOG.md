@@ -14,14 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `spacemap --status --json` prints the version, paths, running and yabai state plus every space's index, display, label, focus, visibility, and window count. `--json` alone is ignored so it never starts a second copy.
 - `[behavior] hudEntranceStyle` gains `grow` and `contract`. Grow starts the HUD small and expands it into place; Contract starts it large and settles it down. Both keep the panel frame fixed, so the grid is not re-laid-out mid-animation.
 - `[behavior] hudAnimationSpeed` now sets how long every HUD animation runs: `regular`, `fast`, `veryFast`, `slow`, or `verySlow`. It scales the chosen motion curve, so timings no longer need their own preset. Settings > HUD Feedback shows a Speed picker below Motion.
-- Trackpad gestures: `[behavior] hudSwipeLaunch` (default `off`) opens or closes the HUD when you hold `hudSwipeModifier` and swipe two fingers sideways. Two-finger horizontal scroll over the open HUD steps through spaces. Spacemap listens to scroll events without blocking them. Settings > HUD Trackpad sets both.
+- Trackpad gestures: `[behavior] hudSwipeLaunch` (default `off`) opens or closes the HUD when you hold `hudSwipeModifier` and swipe two fingers sideways. Two-finger scroll over the open HUD steps spaces sideways and rows up or down. Spacemap listens to scroll events without blocking them. Settings > HUD Trackpad sets both.
 - Typing a space number or name now dims every space that does not match the prefix, so the target cell stands out before the jump.
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed
-- Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Accent (0), Shaded Accent (2), Ink (4), Midnight (6), Prism (11), Crystal (14), Hairline (15). New configs default to Frosted or Accent; a saved number outside the list still applies and shows as Custom.
+- Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Apricot (9), Tangerine (2), Ember (6), Umber (4) — only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Tangerine for tinted; a saved number outside the list still applies and shows as Custom.
 
 ### Fixed
+- Tinted glass now always shows its tint. Only variants 2, 4, 5, 6, and 9 paint the accent, so the tinted finish list offers those four looks (Apricot, Tangerine, Ember, Umber) and any other saved variant falls back to Tangerine instead of rendering untinted.
+- Two-finger scroll gestures over the open HUD now step rows up and down as well as spaces sideways.
 - The HUD `scale` entrance now scales the drawn content instead of animating the window frame. Animating the frame raced the SwiftUI layout pass, so the grid could be clipped and appear to slide in during the first part of the entrance.
 
 ## [2.2.3] - 2026-12-02

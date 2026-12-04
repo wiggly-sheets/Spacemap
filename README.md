@@ -66,7 +66,7 @@
 - Press Return to focus the selected space; Escape closes the HUD
 - Optional number-key jumps support multi-digit space numbers
 - Type a window or app name to dim every other space, then press Return to focus the matching window
-- Optional trackpad gestures: hold your chosen modifier and swipe sideways to open or close the HUD, or scroll sideways over the open HUD to step through spaces
+- Optional trackpad gestures: hold your chosen modifier and swipe sideways to open or close the HUD, or scroll sideways over the open HUD to step spaces and up or down to step rows
 - Pin a HUD so it stays open while you work
 
 ### Move windows visually
