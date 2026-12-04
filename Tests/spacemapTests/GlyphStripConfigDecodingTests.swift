@@ -22,6 +22,27 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
         XCTAssertEqual(config?.middleClickAction, .floatWindow)
     }
 
+    func testScrollActionsDecodeIndependently() {
+        let config = decodeGlyphStrip("""
+        [glyphStrip]
+        scrollUpAction = "previewSpace"
+        scrollDownAction = "focusSpace"
+        """)
+
+        XCTAssertEqual(config?.scrollUpAction, .previewSpace)
+        XCTAssertEqual(config?.scrollDownAction, .focusSpace)
+    }
+
+    func testUnsetScrollActionsDefaultToNone() {
+        let config = decodeGlyphStrip("""
+        [glyphStrip]
+        enabled = true
+        """)
+
+        XCTAssertEqual(config?.scrollUpAction, GlyphStripAction.none)
+        XCTAssertEqual(config?.scrollDownAction, GlyphStripAction.none)
+    }
+
     func testUnsetClickActionsKeepTheirDefaults() {
         let config = decodeGlyphStrip("""
         [glyphStrip]

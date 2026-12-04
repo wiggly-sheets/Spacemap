@@ -256,6 +256,12 @@ enum TOMLConfigDecoder {
         if let name = table["middleClickAction"] as? String {
             config.middleClickAction = parsedEnum(from: name) ?? GlyphStripConfig.default.middleClickAction
         }
+        if let name = table["scrollUpAction"] as? String {
+            config.scrollUpAction = parsedEnum(from: name) ?? GlyphStripConfig.default.scrollUpAction
+        }
+        if let name = table["scrollDownAction"] as? String {
+            config.scrollDownAction = parsedEnum(from: name) ?? GlyphStripConfig.default.scrollDownAction
+        }
         if let value = table["lockPosition"] as? Bool { config.lockPosition = value }
         if let name = table["position"] as? String {
             config.position = parsedEnum(from: name) ?? GlyphStripConfig.default.position

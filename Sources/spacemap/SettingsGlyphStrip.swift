@@ -198,6 +198,8 @@ struct SettingsGlyphStrip: View {
                 actionPicker("Left Click", selection: $glyphStrip.leftClickAction)
                 actionPicker("Right Click", selection: $glyphStrip.rightClickAction)
                 actionPicker("Middle Click", selection: $glyphStrip.middleClickAction)
+                actionPicker("Scroll Up", selection: $glyphStrip.scrollUpAction)
+                actionPicker("Scroll Down", selection: $glyphStrip.scrollDownAction)
             }
         }
         .onAppear { themeStore.reload() }
@@ -291,6 +293,7 @@ struct SettingsGlyphStrip: View {
         case .floatWindow: return "Float Window"
         case .balanceWindows: return "Balance Windows"
         case .mergeWindows: return "Merge Windows"
+        case .previewSpace: return "Preview Space"
         }
     }
 }

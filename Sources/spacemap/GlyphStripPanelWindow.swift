@@ -3,7 +3,7 @@ import ApplicationServices
 import CoreText
 
 enum GlyphStripClick {
-    case left, right, middle
+    case left, right, middle, scrollUp, scrollDown
 }
 
 /// NSPanel subclass so clicks land here without activating Spacemap.

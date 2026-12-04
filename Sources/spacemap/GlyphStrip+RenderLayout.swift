@@ -353,6 +353,9 @@ extension GlyphStrip {
             return .floatWindow
         case .balanceWindows:
             return .balanceWindows
+        case .previewSpace:
+            guard let spaceIndex else { return nil }
+            return .previewSpace(spaceIndex)
         }
     }
 

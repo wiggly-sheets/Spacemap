@@ -6,6 +6,7 @@ extension GlyphStripPanelController {
     // MARK: - Input
 
     func handle(_ command: GlyphStrip.Command) {
+        hideSpacePreview()
         switch command {
         case .focusSpace(let index):
             yabaiService.focusSpaceAsync(index)
@@ -26,6 +27,8 @@ extension GlyphStripPanelController {
             yabaiService.toggleWindowFloat()
         case .balanceWindows:
             yabaiService.balanceWindows()
+        case .previewSpace(let index):
+            showSpacePreview(index)
         }
     }
 
@@ -128,6 +131,8 @@ extension GlyphStripPanelController {
         case .left: return config.glyphStrip.leftClickAction
         case .right: return config.glyphStrip.rightClickAction
         case .middle: return config.glyphStrip.middleClickAction
+        case .scrollUp: return config.glyphStrip.scrollUpAction
+        case .scrollDown: return config.glyphStrip.scrollDownAction
         }
     }
 

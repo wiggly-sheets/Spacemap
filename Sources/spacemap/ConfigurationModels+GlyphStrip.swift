@@ -25,6 +25,7 @@ enum GlyphStripAction: String, CaseIterable, Identifiable, Equatable {
     case floatWindow
     case balanceWindows
     case mergeWindows
+    case previewSpace
 
     var id: String { rawValue }
 
@@ -32,7 +33,7 @@ enum GlyphStripAction: String, CaseIterable, Identifiable, Equatable {
     var needsWindow: Bool {
         switch self {
         case .toggleFullscreen, .floatWindow, .balanceWindows: return true
-        case .none, .focusSpace, .destroySpace, .moveWindowHere, .mergeWindows: return false
+        case .none, .focusSpace, .destroySpace, .moveWindowHere, .mergeWindows, .previewSpace: return false
         }
     }
 }
@@ -159,6 +160,9 @@ struct GlyphStripConfig: Equatable {
     var leftClickAction: GlyphStripAction = .focusSpace
     var rightClickAction: GlyphStripAction = .destroySpace
     var middleClickAction: GlyphStripAction = .none
+    /// Scroll wheel over the strip.
+    var scrollUpAction: GlyphStripAction = .none
+    var scrollDownAction: GlyphStripAction = .none
     /// Placement on a display with a notch. Plain displays use
     /// `plainPosition` instead, so a notch anchor never parks the strip
     /// against a screen edge on a display that has no housing to anchor to.

@@ -26,6 +26,14 @@ final class GlyphStripClickActionTests: GlyphStripTestCase {
         }
     }
 
+    func testPreviewCarriesTheSegmentIndex() {
+        XCTAssertEqual(
+            GlyphStrip.command(for: .previewSpace, spaceIndex: 4, focusedSpaceIndex: 1),
+            .previewSpace(4)
+        )
+        XCTAssertNil(GlyphStrip.command(for: .previewSpace, spaceIndex: nil, focusedSpaceIndex: 1))
+    }
+
     func testNoneNeverProducesACommand() {
         XCTAssertNil(GlyphStrip.command(for: .none, spaceIndex: 2, focusedSpaceIndex: 1))
     }

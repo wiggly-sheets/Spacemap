@@ -246,6 +246,14 @@ final class GlyphStripView: NSView {
         dispatch(.middle, at: convert(event.locationInWindow, from: nil))
     }
 
+    override func scrollWheel(with event: NSEvent) {
+        guard abs(event.scrollingDeltaY) > 0.5 else { return }
+        dispatch(
+            event.scrollingDeltaY > 0 ? .scrollUp : .scrollDown,
+            at: convert(event.locationInWindow, from: nil)
+        )
+    }
+
     private func dispatch(_ click: GlyphStripClick, at point: NSPoint) {
         guard let controller,
               let index = controller.segment(at: point),

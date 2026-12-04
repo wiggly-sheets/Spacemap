@@ -80,6 +80,8 @@ maxIconsPerSpace = 8         # 0 = unlimited
 leftClickAction = "focusSpace"
 rightClickAction = "destroySpace"
 middleClickAction = "none"
+scrollUpAction = "none"
+scrollDownAction = "none"
 position = "leftOfNotch"
 ```
 
@@ -124,9 +126,11 @@ showDisplaySeparators = true      # "|" between spaces on different displays
 showAddSpaceButton = true         # trailing "+"
 showPlaceholders = true           # placeholder glyph for empty spaces
 leftClickAction = "focusSpace"    # none | focusSpace | destroySpace | moveWindowHere |
-                                 # toggleFullscreen | floatWindow | balanceWindows | mergeWindows
+                                 # toggleFullscreen | floatWindow | balanceWindows | mergeWindows | previewSpace
 rightClickAction = "destroySpace"
-middleClickAction = "none"
+middleClickAction = "none"        # previewSpace shows that space's screenshot beside the strip
+scrollUpAction = "none"           # same action list, applied to the segment under the pointer
+scrollDownAction = "none"
 position = "leftOfNotch"          # notched displays: leftOfNotch | rightOfNotch | center | custom
 plainPosition = "center"          # displays without a notch: leftOfNotch = left edge,
                                   # center, rightOfNotch = right edge, custom
@@ -169,7 +173,7 @@ theme = ""                        # follow main HUD theme; or a theme name
 | `[behavior]` | `autoHideTimeout`, `jumpToSpaceEnabled`, `fuzzySpaceJumpEnabled`, `focusSpaceOnWindowDrop`, `focusSpaceOnWindowDropModifier`, `showHUDOnSpaceChange`, `showHUDInteractionFeedback`, `spaceDropMode`, `spaceDragFocus`, `windowDragFocus`, `hudAnimationsEnabled`, `hudAnimationStyle`, `hudAnimationSpeed`, `hudSearchMode`, `hudSwipeLaunch`, `hudSwipeModifier`, `hudSwipeInverted`, `hudSwipeSensitivity`, `hudCreatesMissingSpaces`, `gridGrowsPastMaxSpaces`, `searchAutoHideTimeout`, `hudEntranceStyle`, `showBSPLayoutBadge`, `showStackLayoutBadge`, `showFloatLayoutBadge`, `showThumbnailWallpaper`, `presence`, `updateMode`, `glyphStripHotkey` (session-only strip toggle, default unbound) |
 | `[behavior.hudPosition]` | `kind` (`center`, `top`, `bottom`, `custom`); custom adds `x`/`y` (0...1 spare-width/height fractions) and an optional `screen` display identity, written by dragging the HUD |
 | `[hudKeys]` | one key per HUD action (`left`, `right`, `up`, `down`, `first`, `last`, `recent`, `close`, `newSpace`, `newSpaceAndFocus`, `deleteSpace`, `layoutBSP`, `layoutStack`, `layoutFloat`, `cycleLayout`, `moveSpaceBack`, `moveSpaceForward`, `previousSpace`, `nextSpace`), each a list of hotkeys; an empty list leaves the action unbound |
-| `[glyphStrip]` | `enabled`, `theme`, `showSpaceNumbers`, `spaceLabelStyle`, `showLayoutSuffix`, `showAppIcons`, `dedupeAppsPerSpace`, `maxIconsPerSpace`, `iconSize`, `indexSize`, `iconSpacing`, `indexPadding`, `highlightCurrentSpace`, `backgroundMaterial`, `glassStyle`, `matchHUDAppearance`, `backgroundOpacity`, `matchBackgroundOpacity`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `cornerRadius`, `margin`, `plainMargin`, `padding`, `lockPadding`, `horizontalPadding`, `displayMode`, `hoverPadding`, `hoverCornerRadius`, `showDisplaySeparators`, `showAddSpaceButton`, `showPlaceholders`, `leftClickAction`, `rightClickAction`, `middleClickAction`, `position`, `plainPosition`, `orientation`, `verticalLayout`, `customX`, `customY`, `customScreen`, `plainCustomX`, `plainCustomY`, `plainCustomScreen`, `lockPosition`, `borderEnabled` |
+| `[glyphStrip]` | `enabled`, `theme`, `showSpaceNumbers`, `spaceLabelStyle`, `showLayoutSuffix`, `showAppIcons`, `dedupeAppsPerSpace`, `maxIconsPerSpace`, `iconSize`, `indexSize`, `iconSpacing`, `indexPadding`, `highlightCurrentSpace`, `backgroundMaterial`, `glassStyle`, `matchHUDAppearance`, `backgroundOpacity`, `matchBackgroundOpacity`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `cornerRadius`, `margin`, `plainMargin`, `padding`, `lockPadding`, `horizontalPadding`, `displayMode`, `hoverPadding`, `hoverCornerRadius`, `showDisplaySeparators`, `showAddSpaceButton`, `showPlaceholders`, `leftClickAction`, `rightClickAction`, `middleClickAction`, `scrollUpAction`, `scrollDownAction`, `position`, `plainPosition`, `orientation`, `verticalLayout`, `customX`, `customY`, `customScreen`, `plainCustomX`, `plainCustomY`, `plainCustomScreen`, `lockPosition`, `borderEnabled` |
 | `[advanced]` | `socketHealthInterval`, `showExtraWindows` |
 
 Space names example:

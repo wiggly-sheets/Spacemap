@@ -16,6 +16,7 @@ enum GlyphStrip {
         case toggleFullscreen
         case floatWindow
         case balanceWindows
+        case previewSpace(Int)
         case createSpace
     }
 
