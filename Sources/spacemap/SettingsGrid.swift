@@ -26,6 +26,27 @@ struct SettingsGrid: View {
         Array(1...16)
     }
 
+    /// Bottom-left cell bar preview: one dot per space in its real rows.
+    private func shapePreview(columns: Int) -> some View {
+        let columns = max(1, columns)
+        let cells = max(1, maxSpaces)
+        let rows = max(1, (cells + columns - 1) / columns)
+        return VStack(alignment: .leading, spacing: 1) {
+            ForEach(0..<rows, id: \.self) { row in
+                HStack(spacing: 1) {
+                    ForEach(0..<columns, id: \.self) { column in
+                        let index = row * columns + column
+                        RoundedRectangle(cornerRadius: 0.75)
+                            .frame(width: 4, height: 4)
+                            .opacity(index < cells ? 1 : 0)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(.secondary)
+        .frame(width: 44, height: 24, alignment: .leading)
+    }
+
     private var gridLayouts: [(cols: Int, rows: Int, label: String)] {
         Self.layoutOptions(maxSpaces: maxSpaces, currentCols: cols, currentRows: rows)
     }
@@ -43,16 +64,24 @@ struct SettingsGrid: View {
                 gridLayoutIndex = findBestGridLayoutIndex()
             }
 
-            Picker("Grid Layout", selection: $gridLayoutIndex) {
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(gridLayouts.enumerated()), id: \.offset) { index, layout in
-                    Text(layout.label).tag(index)
+                    Button {
+                        gridLayoutIndex = index
+                        cols = layout.cols
+                        rows = layout.rows
+                    } label: {
+                        HStack(spacing: 8) {
+                            shapePreview(columns: layout.cols)
+                            Text(layout.label)
+                            Spacer(minLength: 0)
+                            Image(systemName: "checkmark")
+                                .opacity(index == gridLayoutIndex ? 1 : 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-            }
-            .onChange(of: gridLayoutIndex) { _ in
-                guard gridLayouts.indices.contains(gridLayoutIndex) else { return }
-                let layout = gridLayouts[gridLayoutIndex]
-                cols = layout.cols
-                rows = layout.rows
             }
 
             GlassSegmentedPicker("Show Mode", selection: $showMode, options: [

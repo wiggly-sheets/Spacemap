@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Typing a space number or name now dims every space that does not match the prefix, so the target cell stands out before the jump.
 - `[appearance] glassTintStrength` sets how strongly tinted glass shows the theme accent: `light`, `medium`, or `full` (default). Settings > Appearance shows it whenever the glass style is Tinted.
 - `[appearance] spacesGlassTintStrength` does the same for tinted space cells, with its own value and a Cell Tint Strength picker; the cell Tinted Material picker is gone for the same reason as the HUD one.
+- Settings has a search field in the sidebar. Typing a word or two lists the matching panes and sections with the pane name, so options no longer need hunting through panes.
+- Settings > Grid draws a small cell grid beside each Grid Layout option, so 4×2 and 2×4 read at a glance instead of as numbers.
+- Window search ranks matches instead of listing them in window order: app name, then title, then prefixes, then fuzzy subsequences, so the most likely window is selected first.
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed

@@ -106,4 +106,29 @@ final class HUDWindowSearchTests: HUDInputTestCase {
         XCTAssertTrue(input.pendingWindowMatches.isEmpty)
         XCTAssertNil(dimmed)
     }
+
+    func testScoreRanksPrefixAboveSubstring() {
+        let exact = HUDWindowSearch.score(query: "safari", app: "Safari", title: nil)
+        let prefix = HUDWindowSearch.score(query: "saf", app: "Safari", title: nil)
+        let substring = HUDWindowSearch.score(query: "fari", app: "Safari", title: nil)
+        XCTAssertNotNil(exact)
+        XCTAssertNotNil(prefix)
+        XCTAssertNotNil(substring)
+        XCTAssertGreaterThan(exact ?? 0, prefix ?? 0)
+        XCTAssertGreaterThan(prefix ?? 0, substring ?? 0)
+    }
+
+    func testScoreMatchesEveryWordAndRejectsMissingOnes() {
+        XCTAssertNotNil(HUDWindowSearch.score(query: "release docs", app: "Safari", title: "Release Docs"))
+        XCTAssertNil(HUDWindowSearch.score(query: "release mail", app: "Safari", title: "Release Docs"))
+        XCTAssertNil(HUDWindowSearch.score(query: "", app: "Safari", title: nil))
+    }
+
+    func testScoreFallsBackToSubsequence() {
+        let contiguous = HUDWindowSearch.score(query: "docs", app: "Safari", title: "Release Docs")
+        let spaced = HUDWindowSearch.score(query: "rlsdcs", app: "Safari", title: "Release Docs")
+        XCTAssertNotNil(contiguous)
+        XCTAssertNotNil(spaced)
+        XCTAssertGreaterThan(contiguous ?? 0, spaced ?? 0)
+    }
 }

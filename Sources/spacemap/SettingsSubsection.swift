@@ -1,10 +1,29 @@
 import SwiftUI
 
 /// One jump target inside a settings pane. `id` is the anchor applied to the
-/// matching `Section`; `title` is the sidebar label.
+/// matching `Section`; `title` is the sidebar label; `keywords` are the
+/// control names a search should find it by.
 struct SettingsSubsection: Identifiable, Hashable {
     let id: String
     let title: String
+    var keywords: [String] = []
+
+    /// Everything a query is matched against, lowercased.
+    var searchText: String {
+        ([title] + keywords).joined(separator: " ").lowercased()
+    }
+}
+
+/// Matches a settings search query against labelled keywords.
+enum SettingsSearch {
+    /// True when every whitespace-separated token appears in `text`.
+    static func matches(query: String, text: String) -> Bool {
+        let tokens = query.lowercased()
+            .split(whereSeparator: { $0.isWhitespace })
+            .map(String.init)
+        guard !tokens.isEmpty else { return true }
+        return tokens.allSatisfy { text.contains($0) }
+    }
 }
 
 extension SettingsView.SidebarSection {
@@ -12,45 +31,141 @@ extension SettingsView.SidebarSection {
         switch self {
         case .general:
             return [
-                SettingsSubsection(id: "behavior.menuBar", title: "Menu Bar"),
-                SettingsSubsection(id: "behavior.menuBarStrip", title: "Glyph Strip Menu Bar"),
-                SettingsSubsection(id: "behavior.updates", title: "Updates"),
-                SettingsSubsection(id: "behavior.appFont", title: "App Font"),
+                SettingsSubsection(
+                    id: "behavior.menuBar",
+                    title: "Menu Bar",
+                    keywords: ["menu bar", "icon", "display mode", "nearby count", "show spacemap", "status item"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.menuBarStrip",
+                    title: "Glyph Strip Menu Bar",
+                    keywords: ["glyph strip", "menu bar item", "strip", "compact"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.updates",
+                    title: "Updates",
+                    keywords: ["update", "sparkle", "automatic", "font update"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.appFont",
+                    title: "App Font",
+                    keywords: ["font", "app font", "glyph", "sketchybar"]
+                ),
             ]
         case .spaces:
             return [
-                SettingsSubsection(id: "grid", title: "Grid"),
-                SettingsSubsection(id: "spaceNames.names", title: "Space Names"),
-                SettingsSubsection(id: "spaceNames.profiles", title: "Profiles"),
+                SettingsSubsection(
+                    id: "grid",
+                    title: "Grid",
+                    keywords: ["grid", "spaces", "columns", "rows", "max spaces", "show mode", "multi-monitor", "cell style", "thumbnails", "scale", "spacing"]
+                ),
+                SettingsSubsection(
+                    id: "spaceNames.names",
+                    title: "Space Names",
+                    keywords: ["space names", "names", "label", "rename"]
+                ),
+                SettingsSubsection(
+                    id: "spaceNames.profiles",
+                    title: "Profiles",
+                    keywords: ["profiles", "presets", "space name profiles"]
+                ),
             ]
         case .hud:
             return [
-                SettingsSubsection(id: "appearance.hud", title: "Appearance"),
-                SettingsSubsection(id: "appearance.spaces", title: "HUD Spaces"),
-                SettingsSubsection(id: "appearance.themeEditor", title: "Theme Editor"),
-                SettingsSubsection(id: "behavior.hud", title: "Position"),
-                SettingsSubsection(id: "behavior.navigation", title: "Navigation"),
-                SettingsSubsection(id: "behavior.windowDrop", title: "Window Drop"),
-                SettingsSubsection(id: "behavior.feedback", title: "Feedback and Motion"),
+                SettingsSubsection(
+                    id: "appearance.hud",
+                    title: "Appearance",
+                    keywords: ["glass", "style", "clear", "regular", "tinted", "opacity", "tint strength", "finish", "corner radius", "theme", "background"]
+                ),
+                SettingsSubsection(
+                    id: "appearance.spaces",
+                    title: "HUD Spaces",
+                    keywords: ["cells", "space cells", "glass", "tint", "opacity", "corner radius", "cell appearance"]
+                ),
+                SettingsSubsection(
+                    id: "appearance.themeEditor",
+                    title: "Theme Editor",
+                    keywords: ["theme", "colour", "color", "hex", "editor"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.hud",
+                    title: "Position",
+                    keywords: ["position", "placement", "hide delay", "auto hide", "screen"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.navigation",
+                    title: "Navigation",
+                    keywords: ["navigation", "arrows", "numbers", "wrap", "missing spaces", "create spaces", "jump", "dim"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.windowDrop",
+                    title: "Window Drop",
+                    keywords: ["window", "drop", "drag", "modifier", "focus", "merge"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.feedback",
+                    title: "Feedback and Motion",
+                    keywords: ["animation", "entrance", "scale", "grow", "contract", "slide", "speed", "search mode", "windows", "titles", "dimming"]
+                ),
             ]
         case .glyphStrip:
             return [
-                SettingsSubsection(id: "glyphStrip.general", title: "General"),
-                SettingsSubsection(id: "glyphStrip.contents", title: "Contents"),
-                SettingsSubsection(id: "glyphStrip.appearance", title: "Appearance"),
-                SettingsSubsection(id: "glyphStrip.hover", title: "Hover Highlight"),
-                SettingsSubsection(id: "glyphStrip.clicks", title: "Clicks"),
+                SettingsSubsection(
+                    id: "glyphStrip.general",
+                    title: "General",
+                    keywords: ["glyph strip", "position", "menu bar", "edge", "size", "scale", "display"]
+                ),
+                SettingsSubsection(
+                    id: "glyphStrip.contents",
+                    title: "Contents",
+                    keywords: ["icons", "numbers", "names", "layout badge", "app font", "dedupe", "max icons", "separators", "add button"]
+                ),
+                SettingsSubsection(
+                    id: "glyphStrip.appearance",
+                    title: "Appearance",
+                    keywords: ["glass", "theme", "clear", "regular", "tinted", "finish", "opacity", "border", "corner"]
+                ),
+                SettingsSubsection(
+                    id: "glyphStrip.hover",
+                    title: "Hover Highlight",
+                    keywords: ["hover", "padding", "corner radius", "highlight"]
+                ),
+                SettingsSubsection(
+                    id: "glyphStrip.clicks",
+                    title: "Clicks",
+                    keywords: ["click", "action", "destroy space", "window actions", "merge", "left click", "right click"]
+                ),
             ]
         case .hotkeys:
             return [
-                SettingsSubsection(id: "behavior.hotkeys", title: "Global and App"),
-                SettingsSubsection(id: "behavior.hudKeys", title: "HUD"),
+                SettingsSubsection(
+                    id: "behavior.hotkeys",
+                    title: "Global and App",
+                    keywords: ["hotkey", "shortcut", "pinned", "glyph strip hotkey", "new space", "delete space", "cycle layout", "move space"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.hudKeys",
+                    title: "HUD",
+                    keywords: ["hud keys", "keyboard", "vim", "arrow", "bindings"]
+                ),
             ]
         case .advanced:
             return [
-                SettingsSubsection(id: "advanced.permissions", title: "Permissions"),
-                SettingsSubsection(id: "advanced.diagnostics", title: "Diagnostics"),
-                SettingsSubsection(id: "advanced.presets", title: "Config Presets"),
+                SettingsSubsection(
+                    id: "advanced.permissions",
+                    title: "Permissions",
+                    keywords: ["accessibility", "permission", "screen recording", "trust"]
+                ),
+                SettingsSubsection(
+                    id: "advanced.diagnostics",
+                    title: "Diagnostics",
+                    keywords: ["diagnostics", "health", "socket", "yabai status", "log", "extra windows", "untrusted"]
+                ),
+                SettingsSubsection(
+                    id: "advanced.presets",
+                    title: "Config Presets",
+                    keywords: ["preset", "config preset", "export", "import", "save"]
+                ),
             ]
         }
     }

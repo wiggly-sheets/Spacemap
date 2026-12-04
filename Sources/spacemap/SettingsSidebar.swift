@@ -9,19 +9,46 @@ struct SettingsSidebar: View {
     let onSelectSection: (SettingsView.SidebarSection) -> Void
     let onSelectSubsection: (SettingsSubsection) -> Void
     @State private var expanded: Set<SettingsView.SidebarSection> = [.spaces]
+    @State private var query = ""
+
+    private var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Every subsection whose title or keywords match, across all panes.
+    private var searchResults: [(section: SettingsView.SidebarSection, subsection: SettingsSubsection)] {
+        SettingsView.SidebarSection.allCases.flatMap { section in
+            section.subsections
+                .filter { SettingsSearch.matches(query: query, text: $0.searchText) }
+                .map { (section, $0) }
+        }
+    }
 
     var body: some View {
         List {
-            ForEach(SettingsView.SidebarSection.allCases) { section in
-                sectionRow(section)
-                if expanded.contains(section) {
-                    ForEach(section.subsections) { subsection in
-                        subsectionRow(subsection, in: section)
+            if isSearching {
+                if searchResults.isEmpty {
+                    Text("No settings found")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(searchResults, id: \.subsection.id) { result in
+                        searchRow(result.subsection, in: result.section)
+                    }
+                }
+            } else {
+                ForEach(SettingsView.SidebarSection.allCases) { section in
+                    sectionRow(section)
+                    if expanded.contains(section) {
+                        ForEach(section.subsections) { subsection in
+                            subsectionRow(subsection, in: section)
+                        }
                     }
                 }
             }
         }
         .listStyle(.sidebar)
+        .searchable(text: $query, placement: .sidebar, prompt: "Search Settings")
         .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         .background(Color.clear)
         .onChange(of: selectedSection) { section in
@@ -34,6 +61,29 @@ struct SettingsSidebar: View {
                   }) else { return }
             expanded = [section]
         }
+    }
+
+    private func searchRow(
+        _ subsection: SettingsSubsection,
+        in section: SettingsView.SidebarSection
+    ) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(subsection.title)
+                    .font(.system(size: 13))
+                Text(section.rawValue)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedSection = section
+            onSelectSubsection(subsection)
+        }
+        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
+        .accessibilityLabel("\(section.rawValue), \(subsection.title)")
     }
 
     private func sectionRow(_ section: SettingsView.SidebarSection) -> some View {

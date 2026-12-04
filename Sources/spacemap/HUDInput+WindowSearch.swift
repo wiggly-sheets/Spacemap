@@ -11,10 +11,19 @@ extension HUDInput {
         guard let state = currentState else { return false }
         let showExtra = config?.showExtraWindows ?? false
         let titles = WindowTitleIndex.titles()
-        let matches = state.windows.filter { window in
-            window.shouldDisplay(showExtraWindows: showExtra)
-                && HUDWindowSearch.matches(query: query, app: window.app, title: titles[window.id])
+        let scored = state.windows.compactMap { window -> (window: YabaiWindow, score: Int)? in
+            guard window.shouldDisplay(showExtraWindows: showExtra),
+                  let score = HUDWindowSearch.score(query: query, app: window.app, title: titles[window.id])
+            else { return nil }
+            return (window, score)
         }
+        let matches = scored
+            .sorted { left, right in
+                if left.score != right.score { return left.score > right.score }
+                if left.window.app != right.window.app { return left.window.app < right.window.app }
+                return left.window.id < right.window.id
+            }
+            .map(\.window)
         guard !matches.isEmpty else {
             clearWindowMatches()
             return false
