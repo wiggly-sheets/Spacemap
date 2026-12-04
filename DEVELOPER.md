@@ -50,7 +50,8 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `backgroundStyle` | String | `glass` | `glass‖solid` | HUD background style |
 | `glassStyle` | String | `regular` | `clear‖regular‖tinted` | Glass sub-type; only read when `backgroundStyle` is `glass` |
 | `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | Int | 0 / 0 / 0 | 0...21 | Private glass finish per style; Settings lists the named finishes from `GlassFinishes.all(for:)` (tinted has its own list) |
-| `glassTintedMaterial` | String | `clear` | `clear‖regular` | Material under the tint |
+| `glassTintStrength` | String | `full` | `light‖medium‖full` | Accent alpha multiplier for tinted glass |
+| `glassTintedMaterial` | String | `clear` | `clear‖regular` | Material under the tint; no visible difference on macOS 27 |
 | `spacesMatchBackground` | Bool | true | — | Clear cells over the panel material |
 | `spacesBackgroundStyle` | String | `glass` | `none‖solid‖glass` | Per-cell fill when not matching |
 | `spacesGlassStyle` | String | `clear` | `clear‖regular‖tinted` | Cell glass sub-type |
