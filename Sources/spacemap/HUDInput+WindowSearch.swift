@@ -70,7 +70,10 @@ extension HUDInput {
         let id = pendingWindowMatches[pendingWindowCursor]
         let position = "\(pendingWindowCursor + 1)/\(pendingWindowMatches.count)"
         let label = pendingWindowLabels[id] ?? ""
-        onTypedText?(HUDTypedFeedback(text: "\(position) \(label)", matches: true))
+        let lines = pendingWindowMatches.prefix(8).enumerated().map { offset, matchID in
+            (offset == pendingWindowCursor ? "› " : "  ") + (pendingWindowLabels[matchID] ?? "")
+        }
+        onTypedText?(HUDTypedFeedback(text: "\(position) \(label)", matches: true, lines: lines))
         onMatchingSpacesChanged?(pendingWindowSpaces)
     }
 }

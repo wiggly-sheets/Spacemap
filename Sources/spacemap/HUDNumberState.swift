@@ -15,6 +15,8 @@ struct HUDNumberFeedback: Equatable {
 struct HUDTypedFeedback: Equatable {
     let text: String
     let matches: Bool
+    /// Ranked rows for window search, best first. Empty for a plain prefix.
+    var lines: [String] = []
 }
 
 /// Small observable so a key press repaints only the number overlay. The grid
@@ -72,7 +74,20 @@ struct HUDNumberOverlay: View {
     var overrideColor: Color? = nil
 
     var body: some View {
-        if let typed = state.typedText {
+        if let typed = state.typedText, !typed.lines.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(typed.lines.enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(.system(size: 13, design: .monospaced))
+                        .lineLimit(1)
+                }
+            }
+            .foregroundStyle(overrideColor ?? Color(hex: theme.text))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .allowsHitTesting(false)
+        } else if let typed = state.typedText {
             Text(typed.text)
                 .font(HUDFont.font(name: fontName, size: 44, weight: .semibold))
                 .foregroundStyle(

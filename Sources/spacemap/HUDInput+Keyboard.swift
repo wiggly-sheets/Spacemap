@@ -89,40 +89,8 @@ extension HUDInput {
         if let command = hudKeys.tableCommand(for: keyCode, flags: flags) {
             return .command(command)
         }
-        // Only unbound, unmodified keys reach typed letter entry. Window
-        // search needs letters even when space-name jumps are off.
-
-        guard fuzzySpaceJumpEnabled || searchMode != .spaces else { return .none }
-        let letter = Self.letterFromKeyCode(keyCode: keyCode, flags: flags)
-        // Shift alone types a letter, not a binding modifier: a binding on the
-        // bare key still wins, so Shift+W runs a `w` command.
-        if letter != nil, Self.isShiftOnly(flags) {
-            let bare = flags.subtracting(.maskShift)
-            if let command = hudKeys.legacyCommand(for: keyCode, flags: bare) {
-                return .command(command)
-            }
-            if let command = hudKeys.tableCommand(for: keyCode, flags: bare) {
-                return .command(command)
-            }
-        }
-        if let letter {
-            // A held key repeats keyDown. A repeat must not grow the prefix or
-            // re-fire a jump, so it is consumed as a no-op.
-            if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
-                return .letterRepeat
-            }
-            letterEntryCount += 1
-            return .letter(letter)
-        }
-        guard letterEntryCount > 0, Self.isUnmodified(flags) else { return .none }
-        if keyCode == Self.backspaceKeyCode {
-            letterEntryCount = max(0, letterEntryCount - 1)
-            return .letterBackspace
-        }
-        if keyCode == Self.escapeKeyCode {
-            letterEntryCount = 0
-            return .letterCancel
-        }
+        // Names and titles are typed only in search mode: a bare `w` must
+        // stay Delete Space. Number jumps above remain one key.
         return .none
     }
 

@@ -42,37 +42,17 @@ final class HUDInputNumberJumpTests: HUDInputTestCase {
         XCTAssertNil(HUDInput.numberOutcome(pending: "x", indices: Array(1...12)))
     }
 
-    func testDigitEndsAnActiveLetterPrefix() {
-        let input = makeTypingInput(names: [1: "Wrench", 2: "Web"])
-        var typed: [String?] = []
+    func testDigitsInsideSearchAreQueryTextNotJumps() {
+        let input = makeTypingInput(names: [1: "Web", 2: "Wrench"])
+        input.startSearchEntry()
         var numbers: [Int] = []
-        input.onTypedText = { typed.append($0?.text) }
         input.onNumberEntry = { if let feedback = $0 { numbers.append(feedback.number) } }
 
-        press(input, 13) // w: two names still match
-        waitUntil("prefix shown") { typed == ["w"] }
-        press(input, 18) // 1
-
-        waitUntil("digit entry replaces the typed readout") { numbers.last == 1 }
-        XCTAssertEqual(typed.last, .some(nil), "the letter prefix must not survive a digit")
-        input.stop()
-    }
-
-    /// The reverse channel: a letter ends a number that is still waiting for a
-    /// longer space number.
-    func testLetterTypedWhileANumberIsPendingEndsTheNumber() {
-        let input = makeTypingInput(names: [1: "Web", 10: "Wrench"])
-        var typed: [String?] = []
-        var numbers: [HUDNumberFeedback?] = []
-        input.onTypedText = { typed.append($0?.text) }
-        input.onNumberEntry = { numbers.append($0) }
-
-        press(input, 18) // 1: could still become 10
-        waitUntil("number shown") { numbers.last == HUDNumberFeedback(number: 1, exists: true) }
         press(input, 13) // w
+        press(input, 18) // 1: inside search this is text, not a space jump
 
-        waitUntil("the letter replaces the number readout") { typed.last == "w" }
-        XCTAssertEqual(numbers.last, .some(nil), "the pending number must not survive a letter")
+        waitUntil("both characters are in the query") { input.pendingLetters == "w1" }
+        XCTAssertEqual(numbers, [], "search digits never become a space number")
         input.stop()
     }
 

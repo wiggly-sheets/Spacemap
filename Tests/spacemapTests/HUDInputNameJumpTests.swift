@@ -3,7 +3,8 @@ import CoreGraphics
 @testable import spacemap
 
 final class HUDInputNameJumpTests: HUDInputTestCase {
-    func testTypedLettersJumpOnlyWhenNoBindingConsumedTheKey() {
+    /// Outside search a letter is never text: `w` stays Delete Space.
+    func testBareLettersNeverStartANameJump() {
         let input = HUDInput(panel: nil)
         func event(_ key: CGKeyCode) -> CGEvent {
             CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true)!
@@ -12,17 +13,10 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
         XCTAssertEqual(input.handleHUDKeyDown(event(4)), .command(.left),
                        "a bound letter still runs its HUD command")
-        XCTAssertEqual(input.handleHUDKeyDown(event(2)), .letter("d"),
-                       "an unbound letter starts a typed jump")
+        XCTAssertEqual(input.handleHUDKeyDown(event(2)), HUDKeyPress.none,
+                       "an unbound letter passes through")
         XCTAssertEqual(input.handleHUDKeyDown(event(18)), .number(1),
                        "a digit still classifies as a number")
-
-        input.updateConfig(hudKeys: .default, jumpToSpaceEnabled: false)
-
-        XCTAssertEqual(input.handleHUDKeyDown(event(2)), .letter("d"),
-                       "name jumps do not need the number jump")
-        XCTAssertEqual(input.handleHUDKeyDown(event(18)), HUDKeyPress.none,
-                       "with the number jump off a digit reaches the focused app")
     }
 
     func testTypedLettersPassThroughWhenNameJumpIsOff() {
@@ -37,50 +31,11 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
             searchMode: .spaces
         )
 
-        XCTAssertEqual(input.handleHUDKeyDown(event(2)), HUDKeyPress.none,
-                       "an unbound letter reaches the focused app when name jumps are off")
-        XCTAssertEqual(input.handleHUDKeyDown(event(18)), .number(1),
-                       "number jumps still work on their own toggle")
-    }
-
-    /// The tap-level guard is what keeps a letter from being swallowed when the
-    /// jump is off; classification alone is not enough.
-    func testTapPassesLettersThroughWhenTheJumpIsDisabled() throws {
-        let input = makeTypingInput(
-            names: [1: "Web"],
-            jumpToSpaceEnabled: true,
-            fuzzySpaceJumpEnabled: false,
-            searchMode: .spaces
-        )
-        let event = try XCTUnwrap(CGEvent(keyboardEventSource: nil, virtualKey: 2, keyDown: true))
-        event.flags = []
-
-        let returned = try XCTUnwrap(input.handleTapEvent(type: .keyDown, event: event))
-
-        XCTAssertTrue(returned.takeUnretainedValue() === event,
-                      "a disabled jump must not consume the letter")
-        input.stop()
-    }
-
-    /// Shift is a typing modifier for the letter path, so a binding on the bare
-    /// key still owns a shift chord.
-    func testShiftLettersRunTheBareBindingInsteadOfStartingAPrefix() {
-        let input = makeTypingInput(names: [1: "Web"])
-        input.updateConfig(hudKeys: .default, jumpToSpaceEnabled: true)
-        let recorder = RecordingHUDInputDelegate()
-        input.delegate = recorder
-        var typed: [String?] = []
-        input.onTypedText = { typed.append($0?.text) }
-
-        press(input, 13, flags: .maskShift) // Shift+W: default binds w to deleteSpace
-
-        waitUntil("the default w binding runs") { recorder.commands == [.deleteSpace] }
-        XCTAssertEqual(typed.compactMap { $0 }, [], "a bound shift chord must not start a prefix")
-        input.stop()
+        XCTAssertEqual(input.handleHUDKeyDown(event(2)), HUDKeyPress.none)
+        XCTAssertEqual(input.handleHUDKeyDown(event(18)), .number(1))
     }
 
     func testNameMatchOutcomeRanksExactPrefixBeforeSubsequence() {
-        // 2 is a prefix match, 1 only a subsequence: the prefix wins.
         let ranked = HUDInput.nameMatchOutcome(prefix: "wb", names: [1: "Wobble", 2: "Wb"])
         XCTAssertEqual(ranked.matches, [2, 1])
         XCTAssertFalse(ranked.mustWait, "one exact prefix decides the space")
@@ -96,6 +51,7 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
     func testUniqueNameMatchJumpsImmediately() {
         let input = makeTypingInput(names: [2: "Design", 3: "Web"])
+        input.startSearchEntry()
         var jumped: [Int] = []
         var typed: [String] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
@@ -108,10 +64,9 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    /// A held key repeats keyDown. A repeat must neither extend the prefix nor
-    /// re-run the jump the first press already made.
     func testRepeatedLetterKeyDownAddsNoLetterAndNoSecondJump() {
         let input = makeTypingInput(names: [1: "Design", 2: "Web"])
+        input.startSearchEntry()
         var typed: [String?] = []
         var jumped: [Int] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
@@ -130,6 +85,7 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
     func testAmbiguousPrefixCollectsUntilOneNameMatches() {
         let input = makeTypingInput(names: [1: "Wrench", 2: "Web"])
+        input.startSearchEntry()
         var jumped: [Int] = []
         var typed: [String] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
@@ -143,33 +99,24 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    /// A bound command owns its keystroke, so a prefix that was still waiting
-    /// for the ambiguity timer must not survive it.
-    func testABoundCommandCancelsAPendingLetterPrefix() {
+    func testEscapeClearsAPendingPrefixAndLeavesSearch() {
         let input = makeTypingInput(names: [1: "Xcode", 2: "Xylophone"])
-        input.updateConfig(hudKeys: .default, jumpToSpaceEnabled: true)
-        let recorder = RecordingHUDInputDelegate()
-        input.delegate = recorder
+        input.startSearchEntry()
         var typed: [String?] = []
-        var jumped: [Int] = []
         input.onTypedText = { typed.append($0?.text) }
-        input.onFocusSpaceChanged = { jumped.append($0) }
 
-        press(input, 7) // x: ambiguous, waits 0.3s
+        press(input, 7) // x: ambiguous, waits
         waitUntil("prefix shown") { typed == ["x"] }
-        press(input, 37) // l: default binds it to right
+        press(input, HUDInput.escapeKeyCode)
 
-        waitUntil("the command ran") { recorder.commands == [.right] }
-        XCTAssertEqual(typed, ["x", nil], "the command clears the pending prefix at once")
-        press(input, 12) // q: must start a fresh prefix, not continue "x"
-        waitUntil("the next letter starts a fresh prefix") { typed.last == "q" }
-        XCTAssertEqual(typed, ["x", nil, "q"])
-        XCTAssertEqual(jumped, [], "the pending prefix must not jump after the command")
+        waitUntil("prefix cleared") { typed.last == .some(nil) }
+        XCTAssertFalse(input.searchEntryActive)
         input.stop()
     }
 
     func testSubsequenceMatchJumps() {
         let input = makeTypingInput(names: [1: "Web Browser", 2: "Wrench"])
+        input.startSearchEntry()
         var jumped: [Int] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
 
@@ -182,6 +129,7 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
     func testNoNameMatchKeepsCollectingWithoutJumping() {
         let input = makeTypingInput(names: [1: "Web"])
+        input.startSearchEntry()
         var jumped: [Int] = []
         var typed: [HUDTypedFeedback] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
@@ -196,13 +144,11 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    /// A name outlives its space in config, so the current topology decides
-    /// what may match.
     func testNameForADeletedSpaceNeverMatches() {
         let input = makeTypingInput(names: [2: "Design"])
+        input.startSearchEntry()
         var config = SpacemapConfig.default
         config.spaceNames = [2: "Design"]
-        // Space 2 is gone; only its name is left in config.
         input.currentState = GridState(
             config: config,
             spaces: [],
@@ -223,8 +169,6 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    /// Auto naming feeds the same fuzzy candidates as typed names, using each
-    /// space's leftmost window app.
     func testAutoNamingModeMatchesTheLeftmostWindowApp() {
         var safari = YabaiWindow(
             id: 1, app: "Safari", space: 1,
@@ -239,6 +183,7 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
             windows: [safari],
             namingMode: .auto
         )
+        input.startSearchEntry()
         var jumped: [Int] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
 
@@ -248,11 +193,9 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    /// Entry state is applied one main-queue turn after classification, so a
-    /// fast backspace must be judged against a synchronous count; otherwise it
-    /// classifies as unhandled and leaks into the focused app.
     func testFastBackspaceIsCapturedBeforeThePrefixIsApplied() {
         let input = makeTypingInput(names: [1: "Notes", 2: "Nexus"])
+        input.startSearchEntry()
         var typed: [String?] = []
         input.onTypedText = { typed.append($0?.text) }
 
@@ -267,6 +210,7 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
     func testBackspaceDeletesTheLastTypedLetter() {
         let input = makeTypingInput(names: [1: "Web A", 2: "Web B"])
+        input.startSearchEntry()
         var jumped: [Int] = []
         var typed: [String] = []
         input.onFocusSpaceChanged = { jumped.append($0) }
@@ -282,21 +226,9 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
         input.stop()
     }
 
-    func testUnboundEscapeCancelsTheTypedPrefix() {
-        let input = makeTypingInput(names: [1: "Wrench", 2: "Web"])
-        var typed: [String?] = []
-        input.onTypedText = { typed.append($0?.text) }
-
-        press(input, 13) // w
-        waitUntil("prefix shown") { typed == ["w"] }
-        press(input, HUDInput.escapeKeyCode)
-
-        waitUntil("prefix cleared") { typed.last == .some(nil) }
-        input.stop()
-    }
-
     func testStopClearsTheTypedPrefix() {
         let input = makeTypingInput(names: [1: "Wrench", 2: "Web"])
+        input.startSearchEntry()
         var typed: [String?] = []
         input.onTypedText = { typed.append($0?.text) }
 
@@ -306,5 +238,4 @@ final class HUDInputNameJumpTests: HUDInputTestCase {
 
         XCTAssertEqual(typed.last, .some(nil), "a hide must leave no prefix behind")
     }
-
 }

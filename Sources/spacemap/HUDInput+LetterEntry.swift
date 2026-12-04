@@ -32,7 +32,7 @@ extension HUDInput {
             onTypedText?(nil)
             return
         }
-        let mode: HUDSearchMode = searchEntryActive ? .windows : searchMode
+        let mode = searchMode
         let matches = Self.nameMatchOutcome(prefix: pendingLetters, names: spaceNames)
         let uniqueSpace = matches.matches.count == 1 && !matches.mustWait
         // Smart gives a unique space name the keystroke; otherwise windows
@@ -110,7 +110,7 @@ extension HUDInput {
         searchEntryActive = true
         onAutoHideActivity?()
         onSearchActiveChanged?(true)
-        onTypedText?(HUDTypedFeedback(text: "Search windows", matches: false))
+        onTypedText?(HUDTypedFeedback(text: "Search windows", matches: true))
     }
 
     /// Leaves search entry and clears whatever was typed.
