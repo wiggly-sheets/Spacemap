@@ -152,9 +152,7 @@ struct SettingsBehavior: View {
                     get: { fuzzySpaceJumpEnabled && showSpaceNames && hudSearchMode.searchesSpaceNames },
                     set: { on in
                         fuzzySpaceJumpEnabled = on
-                        if let mode = HUDSearchMode.mode(spaceNames: on, windows: hudSearchMode.searchesWindows) {
-                            hudSearchMode = mode
-                        }
+                        hudSearchMode = .mode(spaceNames: on, windows: hudSearchMode.searchesWindows)
                     }
                 ),
                 help: "Typed inside the search key. A unique name jumps straight there."
@@ -166,9 +164,7 @@ struct SettingsBehavior: View {
                 isOn: Binding(
                     get: { hudSearchMode.searchesWindows },
                     set: { on in
-                        if let mode = HUDSearchMode.mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on) {
-                            hudSearchMode = mode
-                        }
+                        hudSearchMode = .mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on)
                     }
                 ),
                 help: "Lists matching windows while you type. With names on, a unique space name wins first."

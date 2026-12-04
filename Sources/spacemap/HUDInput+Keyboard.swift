@@ -61,7 +61,7 @@ extension HUDInput {
             return searchModePress(keyCode: keyCode, flags: flags, event: event)
         }
         if isSearchShortcut(keyCode: keyCode, flags: flags) {
-            return .searchStart
+            return searchMode == .off ? .none : .searchStart
         }
         // While window matches are live, Enter focuses the selected window and
         // the arrows move the selection instead of the grid.

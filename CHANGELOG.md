@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Search can be turned off entirely: with both Search Space Names and Search Windows and Apps off, the search key does nothing instead of opening an empty box.
+- Space number jumps create the spaces they skip, up to yabai's limit of 16, the same as jumping with the arrow keys.
 - Search has its own [hudKeys] bind, defaulting to `/`. Search Auto-hide sets how long the HUD waits while a query is active; 0 keeps it open until Return or Escape.
 - `[behavior] gridGrowsPastMaxSpaces` (default on) chooses whether spaces above Max Spaces add rows or stay capped. Settings > Grid has the toggle.
 - `[spaceTemplates]` stores named layouts with app pins and an optional `hotkey`. Applying a template sets the focused space's layout and pins its apps there, from Settings, a HUD hotkey, `spacemap --space-template NAME`, or `spacemap://space-template/<name>`.

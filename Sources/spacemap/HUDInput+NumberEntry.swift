@@ -77,7 +77,7 @@ extension HUDInput {
             self.onNumberEntry?(nil)
         }
         if !exists {
-            guard createsMissingSpaces, target <= (config?.maxSpaces ?? 16) else { return }
+            guard createsMissingSpaces, target <= 16 else { return }
             NSLog("spacemap/HUD: create spaces up to \(target)")
             createMissingSpaces(upTo: target)
             return

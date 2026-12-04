@@ -126,8 +126,38 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         XCTAssertEqual(HUDSearchMode.mode(spaceNames: true, windows: true), .smart)
         XCTAssertEqual(HUDSearchMode.mode(spaceNames: true, windows: false), .spaces)
         XCTAssertEqual(HUDSearchMode.mode(spaceNames: false, windows: true), .windows)
-        XCTAssertNil(HUDSearchMode.mode(spaceNames: false, windows: false))
+        XCTAssertEqual(HUDSearchMode.mode(spaceNames: false, windows: false), .off)
         XCTAssertTrue(HUDSearchMode.smart.searchesSpaceNames)
         XCTAssertTrue(HUDSearchMode.smart.searchesWindows)
+        XCTAssertFalse(HUDSearchMode.off.searchesSpaceNames)
+        XCTAssertFalse(HUDSearchMode.off.searchesWindows)
+    }
+
+    func testSearchKeyDoesNothingWhenBothSwitchesAreOff() {
+        let input = makeTypingInput(names: [1: "One"], searchMode: .off)
+        input.updateConfig(
+            hudKeys: HUDKeyBindings.default,
+            jumpToSpaceEnabled: true,
+            fuzzySpaceJumpEnabled: false,
+            searchMode: .off
+        )
+
+        press(input, 44)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+
+        XCTAssertFalse(input.searchEntryActive)
+        input.stop()
+    }
+
+    func testNumberJumpPastMaxSpacesCreatesTheGap() {
+        let input = makeTypingInput(names: [1: "One"], createsMissingSpaces: true)
+        let yabai = MockYabaiService()
+        input.yabaiService = yabai
+
+        press(input, 25) // 9: past the default Max Spaces of 8
+        waitUntil("space 9 exists") { yabai.focusSpaceAsyncCallCount == 1 }
+
+        XCTAssertEqual(yabai.lastCreatedSpaceCount, 8)
+        input.stop()
     }
 }

@@ -106,6 +106,7 @@ extension HUDInput {
 
     /// Opens the dedicated window search: commands stop competing with typing.
     func startSearchEntry() {
+        guard searchMode != .off else { return }
         clearLetterEntry()
         searchEntryActive = true
         onAutoHideActivity?()

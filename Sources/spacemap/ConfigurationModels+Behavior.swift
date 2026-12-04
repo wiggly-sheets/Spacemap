@@ -17,20 +17,20 @@ struct SpaceTemplate: Equatable {
 /// and otherwise searches windows by title and app.
 enum HUDSearchMode: String, CaseIterable, Identifiable, Equatable {
     /// The two searches are switches in Settings; Smart is both on.
-    var searchesSpaceNames: Bool { self != .windows }
-    var searchesWindows: Bool { self != .spaces }
-    /// Nil when both are off, which the UI prevents.
-    static func mode(spaceNames: Bool, windows: Bool) -> HUDSearchMode? {
+    var searchesSpaceNames: Bool { self == .spaces || self == .smart }
+    var searchesWindows: Bool { self == .windows || self == .smart }
+    static func mode(spaceNames: Bool, windows: Bool) -> HUDSearchMode {
         switch (spaceNames, windows) {
         case (true, true): return .smart
         case (true, false): return .spaces
         case (false, true): return .windows
-        case (false, false): return nil
+        case (false, false): return .off
         }
     }
     case spaces
     case windows
     case smart
+    case off
 
     var id: String { rawValue }
 
@@ -39,6 +39,7 @@ enum HUDSearchMode: String, CaseIterable, Identifiable, Equatable {
         case .spaces: return "Spaces"
         case .windows: return "Windows"
         case .smart: return "Smart"
+        case .off: return "Off"
         }
     }
 }
