@@ -6,21 +6,18 @@ extension SettingsBehavior {
     var spacePinsSection: some View {
         Section(header: SettingsSectionHeader(title: "Space Pins", help: "Pinned apps open on their space. Spacemap adds runtime yabai rules and re-adds them after a restart; .yabairc is untouched.").settingsAnchor("behavior.spacePins")) {
             ForEach(spacePins.keys.sorted(), id: \.self) { app in
-                HStack {
+                HStack(spacing: 10) {
                     Text(app)
-                    Spacer()
-                    Stepper(
-                        "\(spacePins[app] ?? 1)",
-                        value: Binding(
-                            get: { spacePins[app] ?? 1 },
-                            set: { spacePins[app] = $0 }
-                        ),
-                        in: 1...16
-                    )
-                    .labelsHidden()
-                    Text("\(spacePins[app] ?? 1)")
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    Picker("Space", selection: spacePinBinding(app)) {
+                        ForEach(1...16, id: \.self) { space in
+                            Text("\(space)").tag(space)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .fixedSize()
                     Button {
                         spacePins.removeValue(forKey: app)
                     } label: {
@@ -30,9 +27,25 @@ extension SettingsBehavior {
                     .help("Remove pin")
                 }
             }
-            HStack {
+            HStack(spacing: 10) {
                 TextField("App name", text: $newPinApp)
-                Stepper("\(newPinSpace)", value: $newPinSpace, in: 1...16)
+                Menu {
+                    ForEach(InstalledApps.names(), id: \.self) { name in
+                        Button(name) { newPinApp = name }
+                    }
+                } label: {
+                    Image(systemName: "square.grid.2x2")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("Pick an installed app")
+                Picker("Space", selection: $newPinSpace) {
+                    ForEach(1...16, id: \.self) { space in
+                        Text("\(space)").tag(space)
+                    }
+                }
+                .pickerStyle(.menu)
+                .fixedSize()
                 Button("Add") {
                     let name = newPinApp.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
@@ -92,6 +105,13 @@ extension SettingsBehavior {
                 .disabled(newTemplateName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+    }
+
+    func spacePinBinding(_ app: String) -> Binding<Int> {
+        Binding(
+            get: { spacePins[app] ?? 1 },
+            set: { spacePins[app] = $0 }
+        )
     }
 
     func layoutBinding(_ name: String) -> Binding<SpaceLayout> {
