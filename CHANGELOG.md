@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Press `/` (or Command-F) in the open HUD to search windows without letters firing their keys: every letter and digit goes into the query, Return focuses the match, arrows step through matches, and Escape leaves search. Window search also ranks its results, so the likeliest app or title comes first. Commands outside search are unchanged.
 - Window search lists its ranked matches best first, the way a fuzzy finder does, and the selected row is marked. The search prompt itself is no longer struck through.
 - Space names are typed inside the search entry: press the Search Windows key, then type. A bare letter is never text, so `w` still means Delete Space.
+- Settings > HUD splits search into `Search Space Names` and `Search Windows and Apps` switches. Both on is Smart: a unique space name wins, otherwise windows are listed. Number jumps keep their own toggle.
+- Window search keeps only the best eight matches, so the list and the arrow keys always agree.
 - Window search reads the title yabai already reports, with the window server only as a fallback. Typing a word from a page title now finds that window even when Screen Recording is off.
 - Typed search text, number feedback and notices sit on a translucent rounded backing, so they stay readable over the glass grid.
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.

@@ -20,13 +20,13 @@ extension HUDInput {
             else { return nil }
             return (window, score)
         }
-        let matches = scored
+        let matches = Array(scored
             .sorted { left, right in
                 if left.score != right.score { return left.score > right.score }
                 if left.window.app != right.window.app { return left.window.app < right.window.app }
                 return left.window.id < right.window.id
             }
-            .map(\.window)
+            .map(\.window)).prefix(8)
         guard !matches.isEmpty else {
             clearWindowMatches()
             return false

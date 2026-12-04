@@ -98,4 +98,36 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         XCTAssertEqual(input.pendingWindowLabels[132743], "Yab — Swift (programming language) - Wikipedia")
         input.stop()
     }
+
+    func testSearchKeepsOnlyTheBestEightMatches() {
+        let windows = (0..<12).map { index in
+            YabaiWindow(
+                id: 100 + index,
+                app: "Safari",
+                title: "Page \(index)",
+                space: 1,
+                frame: .init(x: 0, y: 0, w: 800, h: 600),
+                isHidden: false,
+                isMinimized: false,
+                subLayer: "normal",
+                role: "AXWindow",
+                subrole: "AXStandardWindow",
+                isRootWindow: true
+            )
+        }
+        let input = makeTypingInput(names: [1: "One"], windows: windows, searchMode: .windows)
+
+        XCTAssertTrue(input.updateWindowMatches("page"))
+        XCTAssertEqual(input.pendingWindowMatches.count, 8)
+        input.stop()
+    }
+
+    func testSearchSwitchesMapOntoTheMode() {
+        XCTAssertEqual(HUDSearchMode.mode(spaceNames: true, windows: true), .smart)
+        XCTAssertEqual(HUDSearchMode.mode(spaceNames: true, windows: false), .spaces)
+        XCTAssertEqual(HUDSearchMode.mode(spaceNames: false, windows: true), .windows)
+        XCTAssertNil(HUDSearchMode.mode(spaceNames: false, windows: false))
+        XCTAssertTrue(HUDSearchMode.smart.searchesSpaceNames)
+        XCTAssertTrue(HUDSearchMode.smart.searchesWindows)
+    }
 }

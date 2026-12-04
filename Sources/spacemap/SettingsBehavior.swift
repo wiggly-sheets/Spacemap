@@ -144,16 +144,35 @@ struct SettingsBehavior: View {
 
             Toggle("Jump to Space with Number Keys", isOn: $jumpToSpaceEnabled)
 
-            Toggle(isOn: Binding(
-                // Space names drive the match, so hiding them also shows
-                // this as off without forgetting the saved value.
-                get: { fuzzySpaceJumpEnabled && showSpaceNames },
-                set: { fuzzySpaceJumpEnabled = $0 }
-            )) {
-                Text("Jump to Space by Name")
-                    .foregroundStyle(showSpaceNames ? .primary : .secondary)
-            }
+            settingsToggle(
+                "Search Space Names",
+                isOn: Binding(
+                    // Names need the names drawn, so hiding them shows this
+                    // as off without forgetting the saved value.
+                    get: { fuzzySpaceJumpEnabled && showSpaceNames && hudSearchMode.searchesSpaceNames },
+                    set: { on in
+                        fuzzySpaceJumpEnabled = on
+                        if let mode = HUDSearchMode.mode(spaceNames: on, windows: hudSearchMode.searchesWindows) {
+                            hudSearchMode = mode
+                        }
+                    }
+                ),
+                help: "Typed inside the search key. A unique name jumps straight there."
+            )
             .disabled(!showSpaceNames)
+
+            settingsToggle(
+                "Search Windows and Apps",
+                isOn: Binding(
+                    get: { hudSearchMode.searchesWindows },
+                    set: { on in
+                        if let mode = HUDSearchMode.mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on) {
+                            hudSearchMode = mode
+                        }
+                    }
+                ),
+                help: "Lists matching windows while you type. With names on, a unique space name wins first."
+            )
 
         }
     }
@@ -256,13 +275,6 @@ struct SettingsBehavior: View {
                 }
                 .pickerStyle(.menu)
             }
-
-            Picker("Search", selection: $hudSearchMode) {
-                ForEach(HUDSearchMode.allCases) { mode in
-                    Text(mode.label).tag(mode)
-                }
-            }
-            .pickerStyle(.menu)
 
             settingsToggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback, help: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
 

@@ -16,6 +16,18 @@ struct SpaceTemplate: Equatable {
 /// What a typed prefix matches in the HUD. Smart prefers a unique space name
 /// and otherwise searches windows by title and app.
 enum HUDSearchMode: String, CaseIterable, Identifiable, Equatable {
+    /// The two searches are switches in Settings; Smart is both on.
+    var searchesSpaceNames: Bool { self != .windows }
+    var searchesWindows: Bool { self != .spaces }
+    /// Nil when both are off, which the UI prevents.
+    static func mode(spaceNames: Bool, windows: Bool) -> HUDSearchMode? {
+        switch (spaceNames, windows) {
+        case (true, true): return .smart
+        case (true, false): return .spaces
+        case (false, true): return .windows
+        case (false, false): return nil
+        }
+    }
     case spaces
     case windows
     case smart
