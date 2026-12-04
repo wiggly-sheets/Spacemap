@@ -17,10 +17,9 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         press(input, 44) // /
         waitUntil("search mode arms") { input.searchEntryActive }
         press(input, 13) // w would delete a space outside search mode
-        RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        waitUntil("letter lands") { input.pendingLetters == "w" }
 
         XCTAssertTrue(delegate.commands.isEmpty, "a typed letter must not run its command")
-        XCTAssertEqual(input.pendingLetters, "w")
         press(input, 53) // escape
         waitUntil("escape leaves search") { !input.searchEntryActive }
         input.stop()

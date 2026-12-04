@@ -209,11 +209,7 @@ final class HUDDisplayTests: XCTestCase {
         hudDisplay.updateState(cannedState())
         let panel = try XCTUnwrap(hudDisplay.unifiedPanel)
 
-        let restored = expectation(description: "collection behavior restored")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { restored.fulfill() }
-        wait(for: [restored], timeout: 1)
-
-        XCTAssertEqual(panel.collectionBehavior, HUDDisplay.panelCollectionBehavior)
+        XCTAssertTrue(waitForAllSpaces(panel), "collection behavior must return")
     }
 
     /// The keys keep the HUD up across a space switch, so a switch must bring
@@ -227,11 +223,15 @@ final class HUDDisplayTests: XCTestCase {
             name: NSWorkspace.activeSpaceDidChangeNotification,
             object: nil
         )
-        let restored = expectation(description: "collection behavior restored")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { restored.fulfill() }
-        wait(for: [restored], timeout: 1)
+        XCTAssertTrue(waitForAllSpaces(panel), "collection behavior must return")
+    }
 
-        XCTAssertEqual(panel.collectionBehavior, HUDDisplay.panelCollectionBehavior)
+    private func waitForAllSpaces(_ panel: NSPanel) -> Bool {
+        let deadline = Date().addingTimeInterval(2)
+        while panel.collectionBehavior != HUDDisplay.panelCollectionBehavior, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        return panel.collectionBehavior == HUDDisplay.panelCollectionBehavior
     }
 
     func testUpdateHoveredCellDoesNoRenderOrPreloadWork() {
