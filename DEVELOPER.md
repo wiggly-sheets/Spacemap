@@ -93,6 +93,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `spaceDragFocus` | `DragFocusMode` | `stay` | — | Focus after rearranging spaces |
 | `windowDragFocus` | `DragFocusMode` | `destination` | — | Focus after moving an app icon |
 | `hudAnimationsEnabled` / `hudAnimationStyle` / `hudAnimationSpeed` | Bool / String / String | true / `natural` / `regular` | `natural‖springy‖fast`; `regular‖fast‖veryFast‖slow‖verySlow` | HUD fade and cell-change motion; speed scales the duration; off is instant |
+| `hudSearchMode` | String | `smart` | `spaces‖windows‖smart` | What typed letters match: space names, window titles and app names, or a unique space name first |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
 | `updateMode` | String | `notify` | `auto‖notify‖off` | Sparkle update check behavior. `auto` downloads and installs; `notify` prompts; `off` disables automatic checks and downloads but keeps manual "Check for Updates" working |
 | `focusSpaceOnWindowDrop` | WindowDropFocusMode | `never` | `never‖always‖modifier` | Focus the destination space after a successful window drop |

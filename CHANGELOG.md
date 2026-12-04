@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `spacemap --status --json` prints the version, paths, running and yabai state plus every space's index, display, label, focus, visibility, and window count. `--json` alone is ignored so it never starts a second copy.
 - `[behavior] hudEntranceStyle` gains `grow` and `contract`. Grow starts the HUD small and expands it into place; Contract starts it large and settles it down. Both keep the panel frame fixed, so the grid is not re-laid-out mid-animation.
 - `[behavior] hudAnimationSpeed` now sets how long every HUD animation runs: `regular`, `fast`, `veryFast`, `slow`, or `verySlow`. It scales the chosen motion curve, so timings no longer need their own preset. Settings > HUD Feedback shows a Speed picker below Motion.
+- Typing a space number or name now dims every space that does not match the prefix, so the target cell stands out before the jump.
+- `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Fixed
 - The HUD `scale` entrance now scales the drawn content instead of animating the window frame. Animating the frame raced the SwiftUI layout pass, so the grid could be clipped and appear to slide in during the first part of the entrance.

@@ -65,6 +65,7 @@
 - Use arrow keys or Vim keys (`hjkl`) with grid-aware wrapping
 - Press Return to focus the selected space; Escape closes the HUD
 - Optional number-key jumps support multi-digit space numbers
+- Type a window or app name to dim every other space, then press Return to focus the matching window
 - Pin a HUD so it stays open while you work
 
 ### Move windows visually
