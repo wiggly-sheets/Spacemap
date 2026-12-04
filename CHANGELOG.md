@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Search can be turned off entirely: with both Search Space Names and Search Windows and Apps off, the search key does nothing instead of opening an empty box.
+- Search has one master switch. Off, the key does nothing instead of opening an empty box, and its sub-switches hide; on, Space Names and Windows and Apps can each be chosen.
 - Space number jumps create the spaces they skip, up to yabai's limit of 16, the same as jumping with the arrow keys.
 - Search has its own [hudKeys] bind, defaulting to `/`. Search Auto-hide sets how long the HUD waits while a query is active; 0 keeps it open until Return or Escape.
 - `[behavior] gridGrowsPastMaxSpaces` (default on) chooses whether spaces above Max Spaces add rows or stay capped. Settings > Grid has the toggle.
@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Press `/` (or Command-F) in the open HUD to search windows without letters firing their keys: every letter and digit goes into the query, Return focuses the match, arrows step through matches, and Escape leaves search. Window search also ranks its results, so the likeliest app or title comes first. Commands outside search are unchanged.
 - Window search lists its ranked matches best first, the way a fuzzy finder does, and the selected row is marked. The search prompt itself is no longer struck through.
 - Space names are typed inside the search entry: press the Search Windows key, then type. A bare letter is never text, so `w` still means Delete Space.
-- Settings > HUD splits search into `Search Space Names` and `Search Windows and Apps` switches. Both on is Smart: a unique space name wins, otherwise windows are listed. Number jumps keep their own toggle.
+- Settings > HUD has a Search master switch with `Space Names` and `Windows and Apps` under it, shown only while Search is on. Both on is Smart: a unique space name wins over a window that also matches, otherwise windows are listed. Number jumps keep their own toggle.
 - Window search keeps only the best eight matches, so the list and the arrow keys always agree.
 - Window search reads the title yabai already reports, with the window server only as a fallback. Typing a word from a page title now finds that window even when Screen Recording is off.
 - Typed search text, number feedback and notices sit on a translucent rounded backing, so they stay readable over the glass grid.

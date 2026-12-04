@@ -142,33 +142,50 @@ struct SettingsBehavior: View {
                     }
                 }
 
-            Toggle("Jump to Space with Number Keys", isOn: $jumpToSpaceEnabled)
+            settingsToggle(
+                "Jump to Spaces with Number Keys",
+                isOn: $jumpToSpaceEnabled,
+                help: "A digit focuses that space. With Create Missing Spaces on, skipped numbers are created up to 16."
+            )
 
             settingsToggle(
-                "Search Space Names",
+                "Search",
                 isOn: Binding(
-                    // Names need the names drawn, so hiding them shows this
-                    // as off without forgetting the saved value.
-                    get: { fuzzySpaceJumpEnabled && showSpaceNames && hudSearchMode.searchesSpaceNames },
+                    get: { hudSearchMode != .off },
                     set: { on in
-                        fuzzySpaceJumpEnabled = on
-                        hudSearchMode = .mode(spaceNames: on, windows: hudSearchMode.searchesWindows)
+                        hudSearchMode = on ? (hudSearchMode == .off ? .smart : hudSearchMode) : .off
                     }
                 ),
-                help: "Typed inside the search key. A unique name jumps straight there."
+                help: "The search key opens a query. Off, the key does nothing and the options below hide."
             )
-            .disabled(!showSpaceNames)
 
-            settingsToggle(
-                "Search Windows and Apps",
-                isOn: Binding(
-                    get: { hudSearchMode.searchesWindows },
-                    set: { on in
-                        hudSearchMode = .mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on)
-                    }
-                ),
-                help: "Lists matching windows while you type. With names on, a unique space name wins first."
-            )
+            if hudSearchMode != .off {
+                settingsToggle(
+                    "Space Names",
+                    isOn: Binding(
+                        get: { hudSearchMode.searchesSpaceNames },
+                        set: { on in
+                            fuzzySpaceJumpEnabled = true
+                            hudSearchMode = .mode(spaceNames: on, windows: hudSearchMode.searchesWindows)
+                        }
+                    ),
+                    help: "A unique space name jumps straight there and wins over window matches."
+                )
+                .disabled(!showSpaceNames)
+                .padding(.leading, 12)
+
+                settingsToggle(
+                    "Windows and Apps",
+                    isOn: Binding(
+                        get: { hudSearchMode.searchesWindows },
+                        set: { on in
+                            hudSearchMode = .mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on)
+                        }
+                    ),
+                    help: "Lists matching windows while you type."
+                )
+                .padding(.leading, 12)
+            }
 
         }
     }

@@ -77,6 +77,39 @@ final class HUDInputSearchEntryTests: HUDInputTestCase {
         input.stop()
     }
 
+    func testAUniqueSpaceNameWinsOverAWindowMatch() {
+        let window = YabaiWindow(
+            id: 42,
+            app: "Safari",
+            title: "Web",
+            space: 2,
+            frame: .init(x: 0, y: 0, w: 800, h: 600),
+            isHidden: false,
+            isMinimized: false,
+            subLayer: "normal",
+            role: "AXWindow",
+            subrole: "AXStandardWindow",
+            isRootWindow: true
+        )
+        let input = makeTypingInput(names: [1: "Web"], windows: [window], searchMode: .smart)
+        let yabai = MockYabaiService()
+        input.yabaiService = yabai
+        input.startSearchEntry()
+        XCTAssertEqual(input.searchMode, .smart)
+        XCTAssertTrue(input.searchEntryActive)
+        XCTAssertEqual(input.spaceNames, [1: "Web"])
+
+        XCTAssertEqual(
+            HUDInput.nameMatchOutcome(prefix: "web", names: input.spaceNames).matches,
+            [1]
+        )
+        input.handleLetterEntry("w")
+        waitUntil("the name jump runs") { yabai.focusSpaceAsyncCallCount == 1 }
+
+        XCTAssertTrue(input.pendingWindowMatches.isEmpty, "a unique name takes the query")
+        input.stop()
+    }
+
     func testWindowSearchUsesTheTitleYabaiReports() {
         let window = YabaiWindow(
             id: 132743,
