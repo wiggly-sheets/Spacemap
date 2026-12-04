@@ -8,6 +8,8 @@ enum ShowMode: String, CaseIterable, Identifiable, Equatable { case all, active;
 /// applied to. The template's name is its key in `[spaceTemplates]`.
 struct SpaceTemplate: Equatable {
     var layout: SpaceLayout = .bsp
+    /// HUD hotkey that applies this template, in the same syntax as `[hudKeys]`.
+    var hotkey: String = ""
     var pins: [String] = []
 }
 

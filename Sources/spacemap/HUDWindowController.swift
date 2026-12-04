@@ -101,7 +101,8 @@ class HUDWindowController {
             hudKeys: config.hudKeyBindings,
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
             fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
-            searchMode: config.hudSearchMode
+            searchMode: config.hudSearchMode,
+            spaceTemplates: config.spaceTemplates
         )
         hudInput.yabaiService = services.yabaiService
         hudInput.config = config
@@ -112,6 +113,11 @@ class HUDWindowController {
         hudInput.onNumberEntry = { [weak self] feedback in self?.hudDisplay.updateDisplayNumber(feedback) }
         hudInput.onTypedText = { [weak self] text in self?.hudDisplay.updateDisplayTypedText(text) }
         hudInput.onMatchingSpacesChanged = { [weak self] spaces in self?.hudDisplay.updateMatchingSpaces(spaces) }
+        hudInput.onApplySpaceTemplate = { [weak self] name in
+            guard let self else { return }
+            self.hide()
+            self.services.applySpaceTemplate(name)
+        }
         hudInput.onPanelDragEnded = { [weak self] in self?.hudDisplay.savePanelPosition() }
         hudInput.onAccessibilityRevoked = { [weak self] in self?.hide() }
         // Drag targeting is controller glue: the presenter decides when a
@@ -327,7 +333,8 @@ class HUDWindowController {
             hudKeys: config.hudKeyBindings,
             jumpToSpaceEnabled: config.jumpToSpaceEnabled,
             fuzzySpaceJumpEnabled: config.effectiveFuzzySpaceJumpEnabled,
-            searchMode: config.hudSearchMode
+            searchMode: config.hudSearchMode,
+            spaceTemplates: config.spaceTemplates
         )
         hudDisplay.updateConfig(config)
         services.yabaiService.syncSpacePins(config.spacePins)

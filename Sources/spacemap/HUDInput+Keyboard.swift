@@ -67,6 +67,11 @@ extension HUDInput {
             default: break
             }
         }
+        if let template = templateHotkeys.first(where: {
+            $0.hotkey.matches(keyCode: keyCode, flags: flags)
+        }) {
+            return .template(template.name)
+        }
         // Legacy scalar keys were checked first, then number jumps, then the
         // `[hudKeys]` table. That order is the observable pre-merge behavior.
         if let command = hudKeys.legacyCommand(for: keyCode, flags: flags) {
@@ -150,6 +155,13 @@ extension HUDInput {
         case .windowConfirm:
             DispatchQueue.main.async { [weak self] in
                 self?.confirmWindowMatch()
+            }
+        case .template(let name):
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.clearNumberEntry()
+                self.clearLetterEntry()
+                self.onApplySpaceTemplate?(name)
             }
         case .showSettings:
             DispatchQueue.main.async { [weak self] in

@@ -161,7 +161,7 @@ theme = ""                        # follow main HUD theme; or a theme name
 | `[grid]` | `cols`, `rows`, `maxSpaces`, `cellStyle`, `showMode`, `multiMonitorHUDMode`, `unifiedHUDVisibility`, `separateHUDVisibility`, `displayNavigationWrap`, `showSpaceNumbers`, `showSpaceLayout`, `showIconStrip`, `showMultiAppIcons`, `hudIconSource`, `hudIconStripSeparate`, `hudIconStripSource` |
 | `[spaceNames]` | `showSpaceNames`; `namingMode` (`custom`, `auto`); `autoNameAppCount` (1-3); names live in `[spaceNames.names]` as quoted space-number keys; named sets live in `[spaceNameProfiles]`. In `auto` mode each space lists up to `autoNameAppCount` visible apps in reading order, joined by `·` |
 | `[spacePins]` | one quoted app name per line, mapped to a space number 1-16. Spacemap adds these as runtime yabai rules and re-adds them after a yabai restart; `.yabairc` is never edited |
-| `[spaceTemplates]` | one quoted template name per line, each an inline table with a `layout` (`bsp`, `stack`, `float`) and optional `pins` list of app names. Applying a template sets the focused space's layout and pins those apps there |
+| `[spaceTemplates]` | one quoted template name per line, each an inline table with a `layout` (`bsp`, `stack`, `float`), optional `hotkey` in `[hudKeys]` syntax, and optional `pins` list of app names. Applying a template sets the focused space's layout and pins those apps there |
 | `[appearance]` | `theme`, `mode`, `backgroundAlpha`, `backgroundStyle`, `glassStyle`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `matchBackgroundOpacity`, `hudShadow`, `hudCornerRadius`, `hudFontName`, `hudFontSize`, `hudTextColor`, `spacesMatchBackground`, `spacesBackgroundStyle`, `spacesGlassStyle`, `spacesGlassClearVariant`, `spacesGlassRegularVariant`, `spacesGlassTintedVariant`, `spacesGlassTintedMaterial`, `spacesOpacity`, `spacesCornerRadius`, `uiScale`, `iconScale` |
 | `[behavior]` | `autoHideTimeout`, `jumpToSpaceEnabled`, `fuzzySpaceJumpEnabled`, `focusSpaceOnWindowDrop`, `focusSpaceOnWindowDropModifier`, `showHUDOnSpaceChange`, `showHUDInteractionFeedback`, `spaceDropMode`, `spaceDragFocus`, `windowDragFocus`, `hudAnimationsEnabled`, `hudAnimationStyle`, `hudAnimationSpeed`, `hudSearchMode`, `hudEntranceStyle`, `showBSPLayoutBadge`, `showStackLayoutBadge`, `showFloatLayoutBadge`, `showThumbnailWallpaper`, `presence`, `updateMode`, `glyphStripHotkey` (session-only strip toggle, default unbound) |
 | `[behavior.hudPosition]` | `kind` (`center`, `top`, `bottom`, `custom`); custom adds `x`/`y` (0...1 spare-width/height fractions) and an optional `screen` display identity, written by dragging the HUD |
@@ -195,6 +195,6 @@ Space templates example:
 "Writing" = { layout = "float" }
 ```
 
-Apply one with `spacemap --space-template "Deep Work"` or `spacemap://space-template/Deep%20Work`. It acts on the focused space.
+Apply one with `spacemap --space-template "Deep Work"` or `spacemap://space-template/Deep%20Work`. It acts on the focused space. A template with a `hotkey` also applies from the open HUD. Settings > HUD edits templates, their hotkeys, and pinned apps.
 
 </details>

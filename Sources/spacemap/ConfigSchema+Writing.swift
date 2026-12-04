@@ -74,8 +74,13 @@ extension ConfigSchema {
     static func spaceTemplatesBody(_ templates: [String: SpaceTemplate]) -> String {
         templates.keys.sorted().compactMap { name in
             guard let template = templates[name] else { return nil }
+            var fields = ["layout = \(ConfigLoader.tomlString(template.layout.rawValue))"]
+            if !template.hotkey.isEmpty {
+                fields.append("hotkey = \(ConfigLoader.tomlString(template.hotkey))")
+            }
             let pins = template.pins.map(ConfigLoader.tomlString).joined(separator: ", ")
-            return "\(ConfigLoader.tomlString(name)) = { layout = \(ConfigLoader.tomlString(template.layout.rawValue)), pins = [\(pins)] }"
+            fields.append("pins = [\(pins)]")
+            return "\(ConfigLoader.tomlString(name)) = { \(fields.joined(separator: ", ")) }"
         }.joined(separator: "\n")
     }
 
@@ -91,7 +96,9 @@ extension ConfigSchema {
             let pins = (row["pins"] as? [String] ?? [])
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty }
-            templates[key] = SpaceTemplate(layout: layout, pins: pins)
+            let hotkey = (row["hotkey"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            templates[key] = SpaceTemplate(layout: layout, hotkey: hotkey, pins: pins)
         }
         return templates
     }

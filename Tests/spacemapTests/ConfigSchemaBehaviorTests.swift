@@ -2,6 +2,18 @@ import XCTest
 @testable import spacemap
 
 final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
+    func testSpaceTemplatesRoundTripLayoutHotkeyAndPins() throws {
+        var config = SpacemapConfig.default
+        config.spaceTemplates = [
+            "Work": SpaceTemplate(layout: .stack, hotkey: "ctrl+9", pins: ["Safari", "Slack"])
+        ]
+        let text = written(config)
+        XCTAssertTrue(text.contains("[spaceTemplates]"))
+        let reread = try decoded(text).config
+        XCTAssertEqual(reread.spaceTemplates, config.spaceTemplates)
+        XCTAssertEqual(reread.spaceTemplates["Work"]?.hotkey, "ctrl+9")
+    }
+
     func testSpacePinsRoundTripAndDropInvalidSpaces() throws {
         var config = SpacemapConfig.default
         XCTAssertTrue(config.spacePins.isEmpty)

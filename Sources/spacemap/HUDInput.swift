@@ -13,6 +13,8 @@ enum HUDKeyPress: Equatable {
     /// Move the window-finder selection; consumed while matches are live.
     case windowStep(Int)
     case windowConfirm
+    /// Apply the named `[spaceTemplates]` entry.
+    case template(String)
     case showSettings
     case none
 }
@@ -65,6 +67,10 @@ final class HUDInput {
     var onNumberEntry: ((HUDNumberFeedback?) -> Void)?
     /// Spaces still matching a typed number or letters; nil ends the filter.
     var onMatchingSpacesChanged: ((Set<Int>?) -> Void)?
+    /// Set by the window controller to apply a `[spaceTemplates]` entry.
+    var onApplySpaceTemplate: ((String) -> Void)?
+    /// Template name plus its parsed HUD hotkey, refreshed on config reload.
+    var templateHotkeys: [(name: String, hotkey: HotkeyConfig)] = []
     var onTypedText: ((HUDTypedFeedback?) -> Void)?
     var onFocusSpaceChanged: ((Int) -> Void)?
     var onPanelDragEnded: (() -> Void)?
@@ -130,12 +136,18 @@ final class HUDInput {
         hudKeys: HUDKeyBindings = .default,
         jumpToSpaceEnabled: Bool = false,
         fuzzySpaceJumpEnabled: Bool = true,
-        searchMode: HUDSearchMode = .smart
+        searchMode: HUDSearchMode = .smart,
+        spaceTemplates: [String: SpaceTemplate] = [:]
     ) {
         self.hudKeys = hudKeys
         self.jumpToSpaceEnabled = jumpToSpaceEnabled
         self.fuzzySpaceJumpEnabled = fuzzySpaceJumpEnabled
         self.searchMode = searchMode
+        self.templateHotkeys = spaceTemplates.compactMap { name, template in
+            guard !template.hotkey.isEmpty,
+                  let hotkey = Hotkey.parseHotkey(template.hotkey) else { return nil }
+            return (name, hotkey)
+        }.sorted { $0.0 < $1.0 }
     }
 
     func updateCellFrames(_ frames: [(spaceIndex: Int, frame: CGRect)]) {
