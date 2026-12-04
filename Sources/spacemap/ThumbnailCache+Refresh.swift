@@ -157,7 +157,30 @@ extension ThumbnailCache {
                     )
                 }
                 async let windowImagesTask = Self.captureWindows(targets)
-                let windowImages = await windowImagesTask
+                var windowImages = await windowImagesTask
+                // A stale shareable-content list (or one transient failure) can
+                // drop a window that exists, leaving the space drawn empty.
+                // Retry only the misses once against a fresh list.
+                let missingTargets = requestedWindows.keys.filter { windowImages[$0] == nil }
+                if !missingTargets.isEmpty,
+                   let freshContent = try? await SCShareableContent.excludingDesktopWindows(
+                       true,
+                       onScreenWindowsOnly: false
+                   ) {
+                    var freshWindows: [CGWindowID: SCWindow] = [:]
+                    for window in freshContent.windows {
+                        freshWindows[window.windowID] = window
+                    }
+                    let retryTargets = missingTargets.sorted().compactMap { windowID -> WindowTarget? in
+                        guard let window = freshWindows[windowID],
+                              let outputSize = captureSizes[windowID] else { return nil }
+                        return WindowTarget(windowID: windowID, window: window, outputSize: outputSize)
+                    }
+                    if !retryTargets.isEmpty {
+                        let retried = await Self.captureWindows(retryTargets)
+                        windowImages.merge(retried) { first, _ in first }
+                    }
+                }
                 var desktopImages: [FrameKey: CGImage]
                 if effectiveRequests.contains(where: \.includeWallpaper) {
                     desktopImages = await Self.captureDesktops(
@@ -192,6 +215,15 @@ extension ThumbnailCache {
                         lastCompletedRequests = job.requests
                         lastCompletedAt = ProcessInfo.processInfo.systemUptime
                         ThumbnailStore.shared.replace(with: images)
+                        let empty = effectiveRequests.filter { request in
+                            !captures.keys.contains(request.spaceIndex) && !request.windows.isEmpty
+                        }
+                        if !empty.isEmpty {
+                            NSLog(
+                                "spacemap/ThumbnailCache: spaces with windows but no image: " +
+                                empty.map { "\($0.spaceIndex) (\($0.windows.count) windows)" }.joined(separator: ", ")
+                            )
+                        }
                         return true
                     }
                 }

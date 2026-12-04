@@ -75,6 +75,9 @@ enum SystemPermissions {
     static func requestScreenRecordingOrOpenSettings() -> Bool {
         if CGRequestScreenCaptureAccess() { return true }
         openScreenRecordingSettings()
+        // The settings list only offers the current app after a drag, so show
+        // the same draggable icon helper the Accessibility flow uses.
+        PermissionDragWindowController.shared.show()
         return false
     }
 

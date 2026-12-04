@@ -90,7 +90,10 @@ extension GlyphStripPanelController {
         let requests = ThumbnailRequestBuilder.captureRequests(
             for: state,
             spaceIndices: [index],
-            thumbnailPixelSize: ThumbnailCache.defaultThumbnailPixelSize,
+            thumbnailPixelSize: CGSize(
+                width: ThumbnailCache.defaultThumbnailPixelSize.width * config.glyphStrip.previewScale,
+                height: ThumbnailCache.defaultThumbnailPixelSize.height * config.glyphStrip.previewScale
+            ),
             includeWallpaper: config.showThumbnailWallpaper
         )
         guard !requests.isEmpty else { return }
@@ -111,7 +114,7 @@ extension GlyphStripPanelController {
 
     private func previewSize(for image: NSImage?, maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
         guard let image, image.size.width > 0, image.size.height > 0 else {
-            return CGSize(width: 320, height: 200)
+            return CGSize(width: 320 * config.glyphStrip.previewScale, height: 200 * config.glyphStrip.previewScale)
         }
         let scale = min(maxWidth / image.size.width, maxHeight / image.size.height, 1)
         return CGSize(width: image.size.width * scale, height: image.size.height * scale)

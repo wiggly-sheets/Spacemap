@@ -161,6 +161,8 @@ struct GlyphStripConfig: Equatable {
     var rightClickAction: GlyphStripAction = .destroySpace
     var middleClickAction: GlyphStripAction = .none
     /// Scroll wheel over the strip.
+    /// Preview window size multiplier, 0.5x to 2x.
+    var previewScale: Double = 1
     var scrollUpAction: GlyphStripAction = .none
     var scrollDownAction: GlyphStripAction = .none
     /// Placement on a display with a notch. Plain displays use

@@ -196,10 +196,26 @@ struct SettingsGlyphStrip: View {
 
             Section(header: SettingsSectionHeader(title: "Clicks", help: "Destroy Space applies immediately. Window actions use the focused window; Merge moves every window of the clicked space.").settingsAnchor("glyphStrip.clicks")) {
                 actionPicker("Left Click", selection: $glyphStrip.leftClickAction)
+                    .onChange(of: glyphStrip.leftClickAction) { requestPreviewPermissionIfNeeded($0) }
                 actionPicker("Right Click", selection: $glyphStrip.rightClickAction)
+                    .onChange(of: glyphStrip.rightClickAction) { requestPreviewPermissionIfNeeded($0) }
                 actionPicker("Middle Click", selection: $glyphStrip.middleClickAction)
+                    .onChange(of: glyphStrip.middleClickAction) { requestPreviewPermissionIfNeeded($0) }
                 actionPicker("Scroll Up", selection: $glyphStrip.scrollUpAction)
+                    .onChange(of: glyphStrip.scrollUpAction) { requestPreviewPermissionIfNeeded($0) }
                 actionPicker("Scroll Down", selection: $glyphStrip.scrollDownAction)
+                    .onChange(of: glyphStrip.scrollDownAction) { requestPreviewPermissionIfNeeded($0) }
+                HStack(spacing: 12) {
+                    SettingsHelpLabel("Preview Size", help: "Scales the floating preview from half to double its usual size.")
+                    Spacer(minLength: 12)
+                    Slider(value: $glyphStrip.previewScale, in: 0.5...2, step: 0.1)
+                        .frame(width: 140)
+                    Text("\(Int((glyphStrip.previewScale * 100).rounded()))%")
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: 38, alignment: .trailing)
+                }
             }
         }
         .onAppear { themeStore.reload() }
@@ -210,6 +226,12 @@ struct SettingsGlyphStrip: View {
                 glyphStrip.backgroundMaterial = .solid
             }
         }
+    }
+
+    /// Preview is the only action that captures the screen.
+    private func requestPreviewPermissionIfNeeded(_ action: GlyphStripAction) {
+        guard action == .previewSpace, SystemPermissions.needsScreenRecordingRequest() else { return }
+        SystemPermissions.requestScreenRecordingOrOpenSettings()
     }
 
     /// Slider target: shared when matching, otherwise the active material/style.

@@ -33,6 +33,15 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
         XCTAssertEqual(config?.scrollDownAction, .focusSpace)
     }
 
+    func testPreviewScaleClampsAndKeepsValidValues() {
+        let low = decodeGlyphStrip("[glyphStrip]\npreviewScale = 0.1")
+        XCTAssertEqual(low?.previewScale ?? 0, 0.5, accuracy: 0.001)
+        let high = decodeGlyphStrip("[glyphStrip]\npreviewScale = 5")
+        XCTAssertEqual(high?.previewScale ?? 0, 2, accuracy: 0.001)
+        let mid = decodeGlyphStrip("[glyphStrip]\npreviewScale = 1.5")
+        XCTAssertEqual(mid?.previewScale ?? 0, 1.5, accuracy: 0.001)
+    }
+
     func testUnsetScrollActionsDefaultToNone() {
         let config = decodeGlyphStrip("""
         [glyphStrip]

@@ -97,6 +97,7 @@ extension ConfigLoader {
             "leftClickAction = \(tomlString(glyphStrip.leftClickAction.rawValue))",
             "rightClickAction = \(tomlString(glyphStrip.rightClickAction.rawValue))",
             "middleClickAction = \(tomlString(glyphStrip.middleClickAction.rawValue))",
+            "previewScale = \(glyphStrip.previewScale)",
             "scrollUpAction = \(tomlString(glyphStrip.scrollUpAction.rawValue))",
             "scrollDownAction = \(tomlString(glyphStrip.scrollDownAction.rawValue))",
             "position = \(tomlString(glyphStrip.position.rawValue))",

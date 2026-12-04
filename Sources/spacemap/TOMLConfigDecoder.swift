@@ -256,6 +256,9 @@ enum TOMLConfigDecoder {
         if let name = table["middleClickAction"] as? String {
             config.middleClickAction = parsedEnum(from: name) ?? GlyphStripConfig.default.middleClickAction
         }
+        if let number = table["previewScale"] as? NSNumber {
+            config.previewScale = min(max(number.doubleValue, 0.5), 2)
+        }
         if let name = table["scrollUpAction"] as? String {
             config.scrollUpAction = parsedEnum(from: name) ?? GlyphStripConfig.default.scrollUpAction
         }
