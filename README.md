@@ -197,7 +197,7 @@ Use these from shortcuts, scripts, Raycast, or other automation:
 | `spacemap://space-template/Deep%20Work` | Apply a space template to the focused space |
 | `spacemap://pin-app/4/Safari` | Pin an app to a space |
 
-The app also ships Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space.
+The app also ships Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, Pin App to Space, Set Space Layout, Move Window to Space, Create Space, Destroy Space, and Get Space Status.
 
 ### Command line
 
