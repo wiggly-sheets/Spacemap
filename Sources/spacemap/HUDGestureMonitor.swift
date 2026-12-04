@@ -46,6 +46,10 @@ final class HUDGestureMonitor {
     var isPointInHUD: (CGPoint) -> Bool = { _ in false }
     /// Flip the direction for people who prefer the opposite mapping.
     var isInverted = false
+    /// How far a swipe must travel before it counts.
+    var sensitivity: HUDGestureSensitivity = .medium {
+        didSet { applySensitivity() }
+    }
 
     /// Sign of the fingers' motion. The system's natural-scrolling setting
     /// inverts raw deltas; undo that so a swipe right always steps right.
@@ -62,6 +66,12 @@ final class HUDGestureMonitor {
     private let eventTapHost: EventTapHost
     private var hudSwipe = HUDScrollSwipe()
     private var hudRowSwipe = HUDScrollSwipe()
+
+    private func applySensitivity() {
+        hudSwipe.triggerDistance = sensitivity.triggerDistance
+        hudRowSwipe.triggerDistance = sensitivity.triggerDistance
+        launchSwipe.triggerDistance = sensitivity.triggerDistance
+    }
     private var launchSwipe = HUDScrollSwipe()
     private var launchCooldownUntil: TimeInterval = 0
 

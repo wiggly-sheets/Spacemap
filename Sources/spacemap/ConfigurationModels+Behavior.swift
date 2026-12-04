@@ -156,6 +156,32 @@ enum HUDSwipeLaunch: String, CaseIterable, Identifiable, Equatable {
         }
     }
 }
+/// How far a two-finger swipe must travel before it counts. Higher
+/// sensitivity needs less travel.
+enum HUDGestureSensitivity: String, CaseIterable, Identifiable, Equatable {
+    case low
+    case medium
+    case high
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .low: return "Low"
+        case .medium: return "Medium"
+        case .high: return "High"
+        }
+    }
+
+    /// Scroll-distance threshold in points.
+    var triggerDistance: CGFloat {
+        switch self {
+        case .low: return 90
+        case .medium: return 55
+        case .high: return 28
+        }
+    }
+}
 
 enum WindowDropFocusModifier: String, CaseIterable, Identifiable, Equatable {
     case command

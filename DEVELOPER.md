@@ -100,7 +100,8 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudSearchMode` | String | `smart` | `spaces‖windows‖smart` | What typed letters match: space names, window titles and app names, or a unique space name first |
 | `hudSwipeLaunch` | String | `off` | `off‖modifier` | Trackpad launch: a horizontal swipe with the modifier held opens or closes the HUD |
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
-| `hudSwipeInverted` | Bool | `false` | | Flips swipe direction on top of the system scrolling setting |
+| `hudSwipeInverted` | Bool | `false` | | Ignore the system scrolling direction; on keeps the opposite swipe mapping |
+| `hudSwipeSensitivity` | Enum | `medium` | `low` / `high` | Swipe travel needed before a step: low 90 pt, medium 55 pt, high 28 pt |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
 | `updateMode` | String | `notify` | `auto‖notify‖off` | Sparkle update check behavior. `auto` downloads and installs; `notify` prompts; `off` disables automatic checks and downloads but keeps manual "Check for Updates" working |
 | `focusSpaceOnWindowDrop` | WindowDropFocusMode | `never` | `never‖always‖modifier` | Focus the destination space after a successful window drop |

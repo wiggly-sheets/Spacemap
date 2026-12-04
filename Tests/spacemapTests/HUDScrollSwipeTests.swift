@@ -30,6 +30,16 @@ final class HUDScrollSwipeTests: XCTestCase {
         XCTAssertEqual(swipe.feed(delta: 2, at: 0.01), 1)
     }
 
+    func testSensitivityNeedsLessTravelAsItRises() {
+        XCTAssertGreaterThan(HUDGestureSensitivity.low.triggerDistance, HUDGestureSensitivity.medium.triggerDistance)
+        XCTAssertGreaterThan(HUDGestureSensitivity.medium.triggerDistance, HUDGestureSensitivity.high.triggerDistance)
+        XCTAssertEqual(HUDGestureSensitivity.medium.triggerDistance, 55)
+        var gentle = HUDScrollSwipe(triggerDistance: HUDGestureSensitivity.low.triggerDistance)
+        XCTAssertNil(gentle.feed(delta: 60, at: 0), "low sensitivity ignores a short swipe")
+        var eager = HUDScrollSwipe(triggerDistance: HUDGestureSensitivity.high.triggerDistance)
+        XCTAssertEqual(eager.feed(delta: 60, at: 0), 1, "high sensitivity fires on the same swipe")
+    }
+
     func testFingerDeltaFollowsSystemScrollingThenTheUserInvert() {
         // Natural scrolling reports the opposite sign: undo it so a rightward
         // finger swipe always stays positive.

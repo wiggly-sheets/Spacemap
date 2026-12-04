@@ -123,6 +123,12 @@ extension ConfigSchema {
             decode: bool, encode: { "\($0)" }, repair: .silentDefault
         ).erased,
         Field(
+            key: "hudSwipeSensitivity", section: "behavior",
+            keyPath: \.hudSwipeSensitivity,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudEntranceStyle", section: "behavior",
             keyPath: \.hudEntranceStyle,
             decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },

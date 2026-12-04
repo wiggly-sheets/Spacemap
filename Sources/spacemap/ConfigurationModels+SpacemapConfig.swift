@@ -190,6 +190,7 @@ struct SpacemapConfig: Equatable {
     /// Modifier held while swiping to open or close the HUD.
     var hudSwipeModifier: WindowDropFocusModifier = .option
     var hudSwipeInverted: Bool = false
+    var hudSwipeSensitivity: HUDGestureSensitivity = .medium
     /// App name -> space index. Applied as runtime yabai rules, so a pinned app
     /// opens on that space. Spacemap never edits `.yabairc`.
     var spacePins: [String: Int] = [:]
@@ -263,6 +264,7 @@ struct SpacemapConfig: Equatable {
         hudSwipeLaunch: .off,
         hudSwipeModifier: .option,
         hudSwipeInverted: false,
+        hudSwipeSensitivity: .medium,
         spacePins: [:],
         spaceTemplates: [:],
         hudEntranceStyle: .fade,

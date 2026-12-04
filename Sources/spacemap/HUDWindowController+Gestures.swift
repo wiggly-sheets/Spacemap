@@ -23,5 +23,6 @@ extension HUDWindowController {
         gestureMonitor.isLaunchEnabled = config.hudSwipeLaunch != .off
         gestureMonitor.launchModifier = config.hudSwipeModifier
         gestureMonitor.isInverted = config.hudSwipeInverted
+        gestureMonitor.sensitivity = config.hudSwipeSensitivity
     }
 }
