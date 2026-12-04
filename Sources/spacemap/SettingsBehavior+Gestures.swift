@@ -15,7 +15,7 @@ extension SettingsBehavior {
                     Text("Control (⌃)").tag(WindowDropFocusModifier.control)
                     Text("Shift (⇧)").tag(WindowDropFocusModifier.shift)
                 }
-                SettingsFootnote(text: "Hold the modifier and swipe two fingers sideways to open or close the HUD. Check no other app or system gesture uses this combination first: Spacemap only listens and does not block the swipe.")
+                SettingsFootnote(text: "Hold the modifier and swipe two fingers sideways. Check nothing else uses the combination: Spacemap only listens.")
             }
             Picker("Swipe Sensitivity", selection: $hudSwipeSensitivity) {
                 ForEach(HUDGestureSensitivity.allCases) { level in
@@ -23,7 +23,7 @@ extension SettingsBehavior {
                 }
             }
             Toggle("Invert Swipe Direction", isOn: $hudSwipeInverted)
-            SettingsFootnote(text: "Off, swipes follow your system scrolling direction. Turn it on to reverse that. Swipe Sensitivity sets how far a swipe must travel. Over the open HUD, sideways swipes step spaces and up or down swipes step rows.")
+            SettingsFootnote(text: "Off, swipes follow system scrolling. On reverses it. Sensitivity sets the travel needed. Over the HUD, sideways steps spaces and vertical steps rows.")
         }
     }
 }

@@ -18,11 +18,26 @@ final class CellViewGridLayoutTests: CellViewGridViewTestCase {
         XCTAssertEqual(indices, [1, 3, 5])
     }
 
-    func testVisibleIndicesMaxSpacesLimitsOutput() {
+    func testVisibleIndicesGrowToCoverExistingSpaces() {
         let indices = GridLayout.visibleSpaceIndices(
             maxSpaces: 4, showMode: .all, activeIndices: Set([1, 2, 3, 4, 5, 6])
         )
+        XCTAssertEqual(indices, [1, 2, 3, 4, 5, 6])
+    }
+
+    func testVisibleIndicesKeepTheCapForAnEmptyGrid() {
+        let indices = GridLayout.visibleSpaceIndices(
+            maxSpaces: 4, showMode: .all, activeIndices: Set()
+        )
         XCTAssertEqual(indices, [1, 2, 3, 4])
+    }
+
+    func testTenSpacesAtEightCellsShowAllTen() {
+        let indices = GridLayout.visibleSpaceIndices(
+            maxSpaces: 8, showMode: .all, activeIndices: Set(1...10)
+        )
+        XCTAssertEqual(indices.count, 10)
+        XCTAssertEqual(indices.last, 10)
     }
 
     func testVisibleIndicesMaxSpacesClampedTo16() {
@@ -96,11 +111,11 @@ final class CellViewGridLayoutTests: CellViewGridViewTestCase {
         XCTAssertNil(view.dropTargetSpaceIndex)
     }
 
-    func testVisibleIndicesActiveNoOverlap() {
+    func testVisibleIndicesActiveIgnoreTheCap() {
         let indices = GridLayout.visibleSpaceIndices(
             maxSpaces: 4, showMode: .active, activeIndices: Set([5, 6])
         )
-        XCTAssertTrue(indices.isEmpty)
+        XCTAssertEqual(indices, [5, 6])
     }
 
 

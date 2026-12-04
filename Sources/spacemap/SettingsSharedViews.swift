@@ -63,14 +63,30 @@ struct GlassFinishPicker: View {
     }
 }
 
+/// A one-line help marker instead of a paragraph under every control.
+/// Hover shows the tooltip; a click pins the same text in a popover.
 struct SettingsFootnote: View {
     let text: String
+    @State private var isShowingPopover = false
 
     var body: some View {
-        Text(LocalizedStringKey(stringLiteral: text))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 0) {
+            Image(systemName: "info.circle")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .contentShape(Rectangle())
+                .onTapGesture { isShowingPopover.toggle() }
+                .popover(isPresented: $isShowingPopover, arrowEdge: .bottom) {
+                    Text(LocalizedStringKey(stringLiteral: text))
+                        .font(.callout)
+                        .padding(12)
+                        .frame(maxWidth: 280, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            Spacer(minLength: 0)
+        }
+        .help(text)
+        .accessibilityLabel(text)
     }
 }
 

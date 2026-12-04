@@ -59,9 +59,11 @@ public enum GridLayout {
 
 
     static func visibleSpaceIndices(maxSpaces: Int, showMode: ShowMode, activeIndices: Set<Int>) -> [Int] {
-        let maxN = min(max(maxSpaces, 0), 16)
-        guard maxN > 0 else { return [] }
-        let all = (1...maxN).map { $0 }
+        // A configured cap picks the shape; spaces the user actually has win,
+        // so the grid grows a row instead of silently hiding them.
+        let top = min(max(maxSpaces, activeIndices.max() ?? 0), 16)
+        guard top > 0 else { return [] }
+        let all = (1...top).map { $0 }
         if showMode == .active {
             return all.filter { activeIndices.contains($0) }
         }

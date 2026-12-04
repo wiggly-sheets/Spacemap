@@ -23,7 +23,7 @@ struct SettingsSpaceNames: View {
             }
             if namingMode == .auto {
                 stepper("Apps per name", value: $autoNameAppCount, range: 1...3)
-                SettingsFootnote(text: "Each space lists up to \(autoNameAppCount) visible apps in window order, separated by ·, with … when it has more.")
+                SettingsFootnote(text: "Each space shows up to \(autoNameAppCount) window apps, in window order.")
             }
             Toggle("Show Space Names", isOn: $showSpaceNames)
 
@@ -31,7 +31,7 @@ struct SettingsSpaceNames: View {
                 if namingMode == .custom {
                     SettingsFootnote(text: "Each input corresponds to its space number, up to Max Spaces.")
                 } else {
-                    SettingsFootnote(text: "Showing the names auto naming derives from each space's visible apps. Custom names stay saved and return when you switch back.")
+                    SettingsFootnote(text: "Shows names derived from each space's apps. Custom names return when you switch back.")
                 }
                 ForEach(1...max(1, maxSpaces), id: \.self) { spaceIndex in
                     HStack {

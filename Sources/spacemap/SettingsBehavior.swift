@@ -139,7 +139,7 @@ struct SettingsBehavior: View {
                         pinnedHotkeyString = "none"
                     }
                 }
-            SettingsFootnote(text: "Optional. Toggles a HUD that stays visible until you use either hotkey to hide it. The glyph strip hotkey shows or hides the menu-bar strip for the session.")
+            SettingsFootnote(text: "Optional. Keeps the HUD open until a hotkey hides it. The glyph strip hotkey toggles the menu-bar strip.")
 
             Toggle("Jump to Space with Number Keys", isOn: $jumpToSpaceEnabled)
 
@@ -153,7 +153,7 @@ struct SettingsBehavior: View {
                     .foregroundStyle(showSpaceNames ? .primary : .secondary)
             }
             .disabled(!showSpaceNames)
-            SettingsFootnote(text: "Typing a space name while the HUD is open jumps to a matching space. Unavailable while space names are hidden.")
+            SettingsFootnote(text: "Typing a space name jumps to it. Needs space names shown.")
 
         }
     }
@@ -170,7 +170,7 @@ struct SettingsBehavior: View {
                     coordinator: hotkeyRecorderCoordinator
                 )
             }
-            SettingsFootnote(text: "Defaults are vim keys (h/j/k/l) and arrow keys. Clear a shortcut to unbind it; add a shortcut for an extra binding.")
+            SettingsFootnote(text: "Defaults are vim keys and arrows. Clear a shortcut to unbind it.")
         }
     }
 
@@ -202,7 +202,7 @@ struct SettingsBehavior: View {
                 ? "Keeps navigation within the display containing the focused space."
                 : "Allows navigation to wrap from one display's spaces into another's.")
             Toggle("Create Missing Spaces on Jumps", isOn: $hudCreatesMissingSpaces)
-            SettingsFootnote(text: "When a HUD jump points past the last space, yabai creates the spaces in between and the HUD lands on the one you picked.")
+            SettingsFootnote(text: "Jumps past the last space create the gap first, then focus the target.")
         }
     }
 
@@ -238,7 +238,7 @@ struct SettingsBehavior: View {
             SettingsFootnote(text: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
 
             Toggle("HUD Animations", isOn: $hudAnimationsEnabled)
-            SettingsFootnote(text: "Animates the HUD fade, space highlights, and add or delete changes. Off makes every change instant.")
+            SettingsFootnote(text: "Animates the HUD fade, highlights and add/delete changes. Off makes them instant.")
             if hudAnimationsEnabled {
                 Picker("Entrance", selection: $hudEntranceStyle) {
                     ForEach(HUDEntranceStyle.allCases) { style in
@@ -246,7 +246,7 @@ struct SettingsBehavior: View {
                     }
                 }
                 .pickerStyle(.menu)
-                SettingsFootnote(text: "How the HUD arrives and leaves. Slide starts it just outside that screen edge. Scale grows it from 85%, Grow starts it small, and Contract starts it large.")
+                SettingsFootnote(text: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.")
 
                 Picker("Motion", selection: $hudAnimationStyle) {
                     ForEach(HUDAnimationStyle.allCases) { style in
@@ -271,10 +271,10 @@ struct SettingsBehavior: View {
                 }
             }
             .pickerStyle(.menu)
-            SettingsFootnote(text: "What typed letters match. Spaces jumps by space name, Windows searches window titles and app names, and Smart prefers a space name when the prefix is unique.")
+            SettingsFootnote(text: "What typed letters match: space names, window titles and app names, or the space name first when unique.")
 
             Toggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback)
-            SettingsFootnote(text: "Draws typed space numbers and action messages over the HUD. Turning this off hides the messages; every action still runs.")
+            SettingsFootnote(text: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
 
         }
     }
@@ -305,7 +305,7 @@ struct SettingsBehavior: View {
                 if menuBarDisplayMode == .dots {
                     SettingsFootnote(text: "Shows the configured workspace grid as dots, highlighting the focused space.")
                 } else if menuBarDisplayMode != .icon {
-                    SettingsFootnote(text: "Draws each space's live window layout in the menu bar. All spaces are shown full size in one horizontal row.")
+                    SettingsFootnote(text: "Draws each space's window layout in the menu bar, one horizontal row.")
                 }
             }
 
@@ -315,9 +315,9 @@ struct SettingsBehavior: View {
     private var menuBarStripSection: some View {
         Section(header: SettingsSectionHeader(title: "Glyph Strip Menu Bar").settingsAnchor("behavior.menuBarStrip")) {
             Toggle("Show Glyph Strip in Menu Bar", isOn: $glyphStripMenuBarItem)
-            SettingsFootnote(text: "The strip becomes a compact menu-bar item. The Spacemap menu-bar icon can stay visible at the same time. Shape, glass, free placement and vertical layouts do not apply in the menu bar.")
+            SettingsFootnote(text: "Makes the strip a menu-bar item. Shape, glass, free placement and vertical layouts stop applying.")
             if glyphStripMenuBarItem {
-                SettingsFootnote(text: "Turn the strip off in Glyph Strip > General to remove it. Turning this off returns it to the floating strip.")
+                SettingsFootnote(text: "Turn off in Glyph Strip > General to remove it; off returns it to the floating strip.")
             }
         }
     }

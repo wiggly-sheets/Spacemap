@@ -69,7 +69,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `unifiedHUDVisibility` | String | `active` | `all‖active` | In unified mode, show the combined HUD everywhere or only on the focused-space display |
 | `separateHUDVisibility` | String | `all` | `all‖active` | In separate mode, show every HUD or only the focused-space HUD |
 | `displayNavigationWrap` | String | `within` | `within‖between` | Keep keyboard navigation on one display or wrap across displays |
-| `maxSpaces` | Int | 16 | 1–16 (oversize clamps, undersize resets) | Max spaces to display |
+| `maxSpaces` | Int | 16 | 1–16 (oversize clamps, undersize resets) | Default grid shape; real spaces past it add a row instead of being hidden |
 | `showSpaceNumbers` | Bool | `true` | — | Show space number in top-left of each cell |
 | `showSpaceNames` | Bool | `true` | — | Show custom space names in center of each cell |
 | `showIconStrip` | Bool | `true` | — | Show app icon strip at bottom of each cell |

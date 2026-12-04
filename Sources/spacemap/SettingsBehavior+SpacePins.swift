@@ -49,7 +49,7 @@ extension SettingsBehavior {
                     .textSelection(.enabled)
                     .foregroundStyle(.secondary)
             }
-            SettingsFootnote(text: "A pinned app opens on its space. Spacemap adds the rule to the running yabai and re-adds it after a yabai restart; your .yabairc is not changed.")
+            SettingsFootnote(text: "Pinned apps open on their space. Spacemap adds runtime yabai rules and re-adds them after a restart; .yabairc is untouched.")
         }
     }
 
@@ -92,7 +92,7 @@ extension SettingsBehavior {
                 }
                 .disabled(newTemplateName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            SettingsFootnote(text: "A template sets the focused space's layout and pins its apps there. Apply it with its HUD hotkey, spacemap --space-template NAME, or a spacemap://space-template/ link. The hotkey uses the same syntax as [hudKeys].")
+            SettingsFootnote(text: "A template sets the focused space's layout and pins its apps there. Apply by hotkey, --space-template NAME or spacemap://space-template/ link.")
         }
     }
 

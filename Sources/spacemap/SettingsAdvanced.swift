@@ -68,13 +68,13 @@ struct SettingsAdvanced: View {
                     }
                 )
 
-                SettingsFootnote(text: "After changing a permission in System Settings, come back to this window; the status refreshes automatically. macOS only shows its own prompt once, so a later request opens System Settings instead.")
+                SettingsFootnote(text: "After changing a permission, come back here; the status refreshes. macOS prompts once, then opens System Settings.")
 
                 Button("Relaunch Spacemap") {
                     SystemPermissions.relaunch()
                 }
                 .liquidGlassButtonStyle()
-                SettingsFootnote(text: "Screen Recording is checked when Spacemap starts. Relaunch after granting it, or thumbnails stay empty.")
+                SettingsFootnote(text: "Screen Recording is checked at launch. Relaunch after granting it or thumbnails stay empty.")
             }
             .padding(.vertical, 4)
         }
@@ -110,7 +110,7 @@ struct SettingsAdvanced: View {
 
         Section(header: SettingsSectionHeader(title: "Config Presets").settingsAnchor("advanced.presets")) {
             VStack(alignment: .leading, spacing: 12) {
-                SettingsFootnote(text: "A preset is one complete config.toml in ~/.config/spacemap/presets. Applying one saves the current settings into the outgoing preset first. Hotkeys, presence, and the glyph strip change with it.")
+                SettingsFootnote(text: "One complete config.toml per preset in ~/.config/spacemap/presets. Applying saves current settings into the outgoing preset first.")
 
                 HStack(spacing: 8) {
                     Picker("Preset", selection: $selectedPreset) {
@@ -150,7 +150,7 @@ struct SettingsAdvanced: View {
                     Button("Export Config…") { exportConfig() }
                     Button("Import Config…") { importConfig() }
                 }
-                SettingsFootnote(text: "Import replaces the current config file. Font install state is left out of exports and presets.")
+                SettingsFootnote(text: "Import replaces the current config file. Font install state is not exported.")
 
                 if let presetMessage {
                     SettingsFootnote(text: presetMessage)

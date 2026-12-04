@@ -83,7 +83,7 @@ struct SettingsAppearanceView: View {
                     (title: "Regular", value: .regular),
                     (title: "Tinted", value: .tinted),
                 ])
-                SettingsFootnote(text: "Clear is the native light material, Regular the frosted one, and Tinted adds the theme accent.")
+                SettingsFootnote(text: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.")
                 variantPicker("Glass Finish", selection: glassVariantBinding, style: glassStyle)
                 if glassStyle == .tinted {
                     GlassSegmentedPicker("Tint Strength", selection: $glassTintedStrength, options: [
@@ -92,7 +92,7 @@ struct SettingsAppearanceView: View {
                         (title: "Full", value: .full),
                     ])
                 }
-                SettingsFootnote(text: "Finish picks a named glass look; results vary by OS and wallpaper. Tint Strength sets how strongly the theme accent shows on tinted glass.")
+                SettingsFootnote(text: "Finish picks a named look; results vary by OS and wallpaper. Tint Strength sets how strongly the accent shows.")
             }
 
             Toggle("Use Same Opacity for All Styles", isOn: matchOpacityBinding)
@@ -146,7 +146,7 @@ struct SettingsAppearanceView: View {
             }
             Text("The quick brown fox 0123")
                 .font(HUDFont.font(name: hudFontName, size: hudFontSize, weight: .medium))
-            SettingsFootnote(text: "Native macOS font panel. The chosen size is the space-number base; HUD scale applies, and names, badges and feedback scale with it.")
+            SettingsFootnote(text: "Native font panel. The size is the number base; HUD scale applies to names, badges and feedback too.")
 
             HStack {
                 Text("HUD Text Color")
@@ -167,7 +167,7 @@ struct SettingsAppearanceView: View {
                 // The picker, the Theme button, and a reload all land here.
                 if value != hudTextColorText { hudTextColorText = value }
             }
-            SettingsFootnote(text: "Overrides the text colour used in the HUD. Leave empty to follow the theme. Useful when a dark theme makes space numbers hard to read.")
+            SettingsFootnote(text: "Overrides HUD text colour. Empty follows the theme. Useful when numbers are hard to read.")
 
             VStack(alignment: .leading) {
                 Text("Icon Scale")
@@ -186,7 +186,7 @@ struct SettingsAppearanceView: View {
 
         Section(header: SettingsSectionHeader(title: "HUD Spaces").settingsAnchor("appearance.spaces")) {
             Toggle("Match HUD Background", isOn: $spacesMatchBackground)
-            SettingsFootnote(text: "On, the space cells stay clear so the panel material shows through. Off, give the cells their own fill drawn on top of the panel.")
+            SettingsFootnote(text: "On, cells stay clear and the panel material shows. Off, cells draw their own fill.")
             if !spacesMatchBackground {
                 GlassSegmentedPicker("Cell Background", selection: $spacesBackgroundStyle, options: [
                     (title: "None", value: .none),

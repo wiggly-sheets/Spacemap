@@ -103,7 +103,7 @@ struct SettingsGrid: View {
             }
             if cellStyle == .thumbnails {
                 Toggle("Show Wallpaper in Thumbnails", isOn: $showThumbnailWallpaper)
-                SettingsFootnote(text: "Draws the desktop wallpaper behind the windows. Turn it off for thumbnails that are easier to read on busy desktops.")
+                SettingsFootnote(text: "Draws the wallpaper behind windows. Off is easier to read on busy desktops.")
             }
 
             Toggle(showSpaceNumbersTitle, isOn: $showSpaceNumbers)
@@ -113,7 +113,7 @@ struct SettingsGrid: View {
                 Toggle("Show BSP Layout (b)", isOn: $showBSPLayoutBadge)
                 Toggle("Show Stack Layout (s)", isOn: $showStackLayoutBadge)
                 Toggle("Show Float Layout (f)", isOn: $showFloatLayoutBadge)
-                SettingsFootnote(text: "Pick the layout letters the HUD badge draws. A hidden letter still applies to the space; it just leaves the badge blank.")
+                SettingsFootnote(text: "Which layout letters the badge draws. Hiding a letter only blanks the badge.")
             }
             Toggle("Show Icon Strip", isOn: $showIconStrip)
 

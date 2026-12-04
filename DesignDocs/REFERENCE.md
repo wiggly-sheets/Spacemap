@@ -68,7 +68,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | Table | Key | Default | Description |
 |-----|-----|---------|-------------|
 | `[grid]` | `cols` / `rows` | 8 / 2 | Grid dimensions 1–32; oversize clamps to 32, undersize resets to the default |
-| `[grid]` | `maxSpaces` | 16 | Max spaces to display, clamped 1–16 |
+| `[grid]` | `maxSpaces` | 16 | Sets the default grid shape, clamped 1–16. Spaces yabai reports are always shown, so the grid grows a row instead of hiding them |
 | `[grid]` | `cellStyle` | `rects` | `rects`, `hybrid`, `icons`, `thumbnails`, or `simple` |
 | `[grid]` | `showMode` | `all` | `all` or `active` spaces |
 | `[grid]` | `multiMonitorHUDMode` | `unified` | `unified` (one grid) or `separate` (one grid per display) |
