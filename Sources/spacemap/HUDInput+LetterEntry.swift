@@ -30,7 +30,7 @@ extension HUDInput {
             onTypedText?(nil)
             return
         }
-        let mode = searchMode
+        let mode: HUDSearchMode = searchEntryActive ? .windows : searchMode
         let matches = Self.nameMatchOutcome(prefix: pendingLetters, names: spaceNames)
         let uniqueSpace = matches.matches.count == 1 && !matches.mustWait
         // Smart gives a unique space name the keystroke; otherwise windows
@@ -102,7 +102,20 @@ extension HUDInput {
         }
     }
 
+    /// Opens the dedicated window search: commands stop competing with typing.
+    func startSearchEntry() {
+        clearLetterEntry()
+        searchEntryActive = true
+        onTypedText?(HUDTypedFeedback(text: "Search windows", matches: false))
+    }
+
+    /// Leaves search entry and clears whatever was typed.
+    func endSearchEntry() {
+        clearLetterEntry()
+    }
+
     func clearLetterEntry() {
+        searchEntryActive = false
         letterEntryTimer?.invalidate()
         letterEntryTimer = nil
         clearWindowMatches()

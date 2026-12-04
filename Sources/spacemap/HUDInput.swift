@@ -15,6 +15,9 @@ enum HUDKeyPress: Equatable {
     case windowConfirm
     /// Apply the named `[spaceTemplates]` entry.
     case template(String)
+    /// Enter the dedicated window-search mode: every key types.
+    case searchStart
+    case searchEnd
     case showSettings
     case none
 }
@@ -46,6 +49,8 @@ final class HUDInput {
     var jumpToSpaceEnabled = false
     var fuzzySpaceJumpEnabled = true
     var searchMode: HUDSearchMode = .smart
+    /// Dedicated search entry: commands yield to typing until Escape or Return.
+    var searchEntryActive = false
     /// A jump past the last space creates the missing ones first.
     var createsMissingSpaces = false
     var dragHandlerCellFrames: [(spaceIndex: Int, frame: CGRect)] = []

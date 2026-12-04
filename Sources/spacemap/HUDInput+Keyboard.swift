@@ -57,6 +57,12 @@ extension HUDInput {
         if Self.isSettingsShortcut(keyCode: keyCode, flags: flags) {
             return .showSettings
         }
+        if searchEntryActive {
+            return searchModePress(keyCode: keyCode, flags: flags, event: event)
+        }
+        if Self.isSearchShortcut(keyCode: keyCode, flags: flags) {
+            return .searchStart
+        }
         // While window matches are live, Enter focuses the selected window and
         // the arrows move the selection instead of the grid.
         if !pendingWindowMatches.isEmpty, Self.isUnmodified(flags) {
@@ -163,6 +169,14 @@ extension HUDInput {
                 self.clearLetterEntry()
                 self.onApplySpaceTemplate?(name)
             }
+        case .searchStart:
+            DispatchQueue.main.async { [weak self] in
+                self?.startSearchEntry()
+            }
+        case .searchEnd:
+            DispatchQueue.main.async { [weak self] in
+                self?.endSearchEntry()
+            }
         case .showSettings:
             DispatchQueue.main.async { [weak self] in
                 self?.onShowSettings?()
@@ -174,6 +188,44 @@ extension HUDInput {
 
     static func isSettingsShortcut(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
         keyCode == 43 && flags.contains(.maskCommand)
+    }
+
+    /// `/` or ⌘F opens the dedicated window search, where no bare-letter
+    /// command can fire while the user types.
+    static func isSearchShortcut(keyCode: CGKeyCode, flags: CGEventFlags) -> Bool {
+        if keyCode == 44 { return isUnmodified(flags) }
+        return keyCode == 3 && flags.contains(.maskCommand)
+    }
+
+    /// Search mode owns the keyboard: letters and digits type, Return focuses
+    /// the selected window, arrows step matches, Escape leaves.
+    private func searchModePress(
+        keyCode: CGKeyCode,
+        flags: CGEventFlags,
+        event: CGEvent
+    ) -> HUDKeyPress {
+        if Self.isSearchShortcut(keyCode: keyCode, flags: flags) { return .searchEnd }
+        guard Self.isUnmodified(flags) else { return .none }
+        switch keyCode {
+        case 36, 76: return .windowConfirm
+        case 123, 126: return .windowStep(-1)
+        case 124, 125: return .windowStep(1)
+        case Self.backspaceKeyCode: return .letterBackspace
+        case Self.escapeKeyCode: return .letterCancel
+        default: break
+        }
+        if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
+            return .letterRepeat
+        }
+        if let letter = Self.letterFromKeyCode(keyCode: keyCode, flags: flags) {
+            letterEntryCount += 1
+            return .letter(letter)
+        }
+        if let digit = Self.numberFromKeyCode(keyCode: keyCode, flags: flags) {
+            letterEntryCount += 1
+            return .letter(String(digit))
+        }
+        return .none
     }
 
     static func numberFromKeyCode(keyCode: CGKeyCode, flags: CGEventFlags) -> Int? {
