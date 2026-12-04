@@ -31,29 +31,30 @@ struct SettingsGrid: View {
     }
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Grid", help: "Used by hybrid and icon cells. App Font Glyphs need the sketchybar-app-font installed.\nThe strip follows the cell icon style.").settingsAnchor("grid")) {
+        Section(header: SettingsSectionHeader(title: "Grid", help: "Max Spaces sets the starting shape. Real spaces always show: each extra one adds a row.").settingsAnchor("grid")) {
             Picker("Max Spaces", selection: $maxSpaces) {
                 ForEach(maxSpacesOptions, id: \.self) { n in
                     Text("\(n)").tag(n)
                 }
             }
             .onChange(of: maxSpaces) { _ in
+                cols = Self.bestColumns(for: maxSpaces)
+                rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
                 gridLayoutIndex = findBestGridLayoutIndex()
-                let layout = gridLayouts[gridLayoutIndex]
-                cols = layout.cols
-                rows = layout.rows
             }
 
-            Picker("Grid Layout", selection: $gridLayoutIndex) {
-                ForEach(Array(gridLayouts.enumerated()), id: \.offset) { idx, layout in
-                    Text(layout.label).tag(idx)
+            Picker("Columns", selection: $cols) {
+                ForEach(1...max(1, min(16, max(maxSpaces, cols))), id: \.self) { n in
+                    Text(n == 1 ? "1 column" : "\(n) columns").tag(n)
                 }
             }
-            .onChange(of: gridLayoutIndex) { _ in
-                let layout = gridLayouts[gridLayoutIndex]
-                cols = layout.cols
-                rows = layout.rows
+            .onChange(of: cols) { _ in
+                rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
+                gridLayoutIndex = findBestGridLayoutIndex()
             }
+            Text("\(cols) × \(Self.autoRows(maxSpaces: maxSpaces, cols: cols)) for \(maxSpaces) spaces; extra spaces add rows")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             GlassSegmentedPicker("Show Mode", selection: $showMode, options: [
                 (title: "All Spaces", value: .all),
@@ -138,21 +139,32 @@ struct SettingsGrid: View {
         )
     }
 
+    /// Rows follow the real space count, so the shape is just a column choice.
+    static func autoRows(maxSpaces: Int, cols: Int) -> Int {
+        let columns = max(1, cols)
+        return max(1, (max(maxSpaces, 1) + columns - 1) / columns)
+    }
+
+    /// Closest shape to square, so a new space count starts balanced.
+    static func bestColumns(for maxSpaces: Int) -> Int {
+        guard maxSpaces > 1 else { return 1 }
+        return (1...maxSpaces).min {
+            abs(autoRows(maxSpaces: maxSpaces, cols: $0) - $0)
+                < abs(autoRows(maxSpaces: maxSpaces, cols: $1) - $1)
+        } ?? 1
+    }
+
     static func layoutOptions(
         maxSpaces: Int,
         currentCols: Int,
         currentRows: Int
     ) -> [(cols: Int, rows: Int, label: String)] {
         guard maxSpaces > 0 else { return [] }
-        var layouts = (1...maxSpaces).compactMap { columns -> (Int, Int, String)? in
-            guard maxSpaces.isMultiple(of: columns) else { return nil }
-            let rows = maxSpaces / columns
+        let top = min(16, max(maxSpaces, currentCols))
+        return (1...top).map { columns in
+            let rows = autoRows(maxSpaces: maxSpaces, cols: columns)
             return (columns, rows, "\(columns)×\(rows)")
         }
-        if !layouts.contains(where: { $0.0 == currentCols && $0.1 == currentRows }) {
-            layouts.append((currentCols, currentRows, "\(currentCols)×\(currentRows) (Custom)"))
-        }
-        return layouts
     }
 
     static func layoutIndex(maxSpaces: Int, currentCols: Int, currentRows: Int) -> Int {
