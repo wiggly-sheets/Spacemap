@@ -26,6 +26,8 @@ BUILD_X86_64 = .build/x86_64-apple-macosx/release
 DMG_ARM   = $(APP_NAME)-$(VERSION)-arm64.dmg
 DMG_INTEL = $(APP_NAME)-$(VERSION)-x86_64.dmg
 DMG_UNIV  = $(APP_NAME)-$(VERSION)-universal.dmg
+# Finder styling needs a GUI session, so CI skips the AppleScript pass.
+DMG_STYLE = $(if $(CI),--skip-jenkins,)
 # Sparkle public key for update verification (set via env or read from sparklesigner.pub)
 SPARKLE_PUBLIC_KEY ?= $(shell cat sparklesigner.pub 2>/dev/null | tr -d '\n')
 # Release builds must embed SUPublicEDKey; dev/CI builds warn and skip it.
@@ -331,6 +333,7 @@ _dmg:
 	@mkdir -p $(DMG_STAGE)
 	@cp -R $(INPUT) $(DMG_STAGE)/Spacemap.app
 	create-dmg --no-internet-enable \
+		$(DMG_STYLE) \
 		--volname "Spacemap" \
 		--volicon Sources/spacemap/spacemap.icns \
 		--window-pos 200 120 \
