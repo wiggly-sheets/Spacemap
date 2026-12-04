@@ -50,7 +50,9 @@ struct SettingsGrid: View {
 
     var body: some View {
         Section(header: SettingsSectionHeader(title: "Grid", help: "Max Spaces sets the starting shape. Real spaces always show: each extra one adds a row.").settingsAnchor("grid")) {
-            LabeledContent("Max Spaces") {
+            HStack(spacing: 12) {
+                Text("Max Spaces")
+                Spacer(minLength: 12)
                 SpaceNumberField(value: $maxSpaces)
             }
             .onChange(of: maxSpaces) { _ in
