@@ -248,6 +248,7 @@ struct SettingsView: View {
             hudSearchMode: draft.binding(\.hudSearchMode),
             hudSwipeLaunch: draft.binding(\.hudSwipeLaunch),
             hudSwipeModifier: draft.binding(\.hudSwipeModifier),
+            hudSwipeInverted: draft.binding(\.hudSwipeInverted),
             hudEntranceStyle: draft.binding(\.hudEntranceStyle),
             spacePins: draft.binding(\.spacePins),
             spaceTemplates: draft.binding(\.spaceTemplates),

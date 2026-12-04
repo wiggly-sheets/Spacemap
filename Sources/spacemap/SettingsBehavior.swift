@@ -28,6 +28,7 @@ struct SettingsBehavior: View {
     @Binding var hudSearchMode: HUDSearchMode
     @Binding var hudSwipeLaunch: HUDSwipeLaunch
     @Binding var hudSwipeModifier: WindowDropFocusModifier
+    @Binding var hudSwipeInverted: Bool
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var spacePins: [String: Int]
     @Binding var spaceTemplates: [String: SpaceTemplate]

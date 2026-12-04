@@ -17,7 +17,8 @@ extension SettingsBehavior {
                 }
                 SettingsFootnote(text: "Hold the modifier and swipe two fingers sideways to open or close the HUD. Check no other app or system gesture uses this combination first: Spacemap only listens and does not block the swipe.")
             }
-            SettingsFootnote(text: "Two-finger sideways scroll over the open HUD steps through spaces.")
+            Toggle("Invert Swipe Direction", isOn: $hudSwipeInverted)
+            SettingsFootnote(text: "Swipes follow your system scrolling direction. Turn this on to flip which way steps spaces and opens the HUD. Over the open HUD, sideways swipes step spaces and up or down swipes step rows.")
         }
     }
 }

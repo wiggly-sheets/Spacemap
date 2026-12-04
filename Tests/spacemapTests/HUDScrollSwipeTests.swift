@@ -29,4 +29,14 @@ final class HUDScrollSwipeTests: XCTestCase {
         XCTAssertNil(swipe.feed(delta: 54, at: 0))
         XCTAssertEqual(swipe.feed(delta: 2, at: 0.01), 1)
     }
+
+    func testFingerDeltaFollowsSystemScrollingThenTheUserInvert() {
+        // Natural scrolling reports the opposite sign: undo it so a rightward
+        // finger swipe always stays positive.
+        XCTAssertEqual(HUDGestureMonitor.fingerDelta(12, invertedFromDevice: true, invert: false), -12)
+        XCTAssertEqual(HUDGestureMonitor.fingerDelta(12, invertedFromDevice: false, invert: false), 12)
+        // The user invert flips either way.
+        XCTAssertEqual(HUDGestureMonitor.fingerDelta(12, invertedFromDevice: true, invert: true), 12)
+        XCTAssertEqual(HUDGestureMonitor.fingerDelta(12, invertedFromDevice: false, invert: true), -12)
+    }
 }

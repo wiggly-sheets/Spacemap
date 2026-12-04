@@ -118,6 +118,11 @@ extension ConfigSchema {
             encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
         ).erased,
         Field(
+            key: "hudSwipeInverted", section: "behavior",
+            keyPath: \.hudSwipeInverted,
+            decode: bool, encode: { "\($0)" }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudEntranceStyle", section: "behavior",
             keyPath: \.hudEntranceStyle,
             decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },

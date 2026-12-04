@@ -44,6 +44,20 @@ final class HUDGestureMonitor {
     var onStepRow: ((Int) -> Void)?
     var isHUDVisible: () -> Bool = { false }
     var isPointInHUD: (CGPoint) -> Bool = { _ in false }
+    /// Flip the direction for people who prefer the opposite mapping.
+    var isInverted = false
+
+    /// Sign of the fingers' motion. The system's natural-scrolling setting
+    /// inverts raw deltas; undo that so a swipe right always steps right.
+    static func fingerDelta(
+        _ delta: CGFloat,
+        invertedFromDevice: Bool,
+        invert: Bool
+    ) -> CGFloat {
+        var value = delta
+        if invertedFromDevice { value = -value }
+        return invert ? -value : value
+    }
 
     private let eventTapHost: EventTapHost
     private var hudSwipe = HUDScrollSwipe()
@@ -81,8 +95,16 @@ final class HUDGestureMonitor {
         guard let nsEvent = NSEvent(cgEvent: event) else { return }
         // Momentum would count a single flick twice.
         guard nsEvent.momentumPhase == [] else { return }
-        let deltaX = nsEvent.scrollingDeltaX
-        let deltaY = nsEvent.scrollingDeltaY
+        let deltaX = Self.fingerDelta(
+            nsEvent.scrollingDeltaX,
+            invertedFromDevice: nsEvent.isDirectionInvertedFromDevice,
+            invert: isInverted
+        )
+        let deltaY = Self.fingerDelta(
+            nsEvent.scrollingDeltaY,
+            invertedFromDevice: nsEvent.isDirectionInvertedFromDevice,
+            invert: isInverted
+        )
         let now = ProcessInfo.processInfo.systemUptime
 
         if isHUDVisible(), isPointInHUD(NSEvent.mouseLocation) {

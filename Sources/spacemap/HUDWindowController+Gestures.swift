@@ -22,5 +22,6 @@ extension HUDWindowController {
     func updateGestureConfig() {
         gestureMonitor.isLaunchEnabled = config.hudSwipeLaunch != .off
         gestureMonitor.launchModifier = config.hudSwipeModifier
+        gestureMonitor.isInverted = config.hudSwipeInverted
     }
 }
