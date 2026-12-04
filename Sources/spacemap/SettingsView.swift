@@ -291,7 +291,7 @@ struct SettingsView: View {
                     spacesGlassClearVariant: draft.binding(\.spacesGlassClearVariant),
                     spacesGlassRegularVariant: draft.binding(\.spacesGlassRegularVariant),
                     spacesGlassTintedVariant: draft.binding(\.spacesGlassTintedVariant),
-                    spacesGlassTintedMaterial: draft.binding(\.spacesGlassTintedMaterial),
+                    spacesGlassTintStrength: draft.binding(\.spacesGlassTintStrength),
                     spacesOpacity: draft.binding(\.spacesOpacity),
                     spacesCornerRadius: draft.binding(\.spacesCornerRadius),
                     themeStore: themeStore,

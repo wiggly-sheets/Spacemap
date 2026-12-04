@@ -109,6 +109,7 @@ struct SpacemapConfig: Equatable {
     var spacesGlassRegularVariant: Int = GlassFinishes.defaultIndex
     var spacesGlassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     var spacesGlassTintedMaterial: HUDGlassMaterial = .clear
+    var spacesGlassTintStrength: HUDTintStrength = .full
     var spacesOpacity: Double = 0.5
     var spacesCornerRadius: Double = 4
     /// When true, every style shares `backgroundAlpha` instead of its own value.

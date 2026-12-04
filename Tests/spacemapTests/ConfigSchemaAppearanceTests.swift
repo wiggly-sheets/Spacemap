@@ -57,10 +57,14 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
     func testTintStrengthRoundTrips() throws {
         XCTAssertEqual(SpacemapConfig.default.glassTintStrength, .full)
 
+        XCTAssertEqual(SpacemapConfig.default.spacesGlassTintStrength, .full)
+
         var config = SpacemapConfig.default
         config.glassTintStrength = .medium
+        config.spacesGlassTintStrength = .light
         let reread = try decoded(written(config)).config
         XCTAssertEqual(reread.glassTintStrength, .medium)
+        XCTAssertEqual(reread.spacesGlassTintStrength, .light)
     }
 
     func testPerStyleGlassVariantsClampAndRoundTrip() throws {
@@ -208,6 +212,7 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         config.spacesGlassRegularVariant = 8
         config.spacesGlassTintedVariant = 9
         config.spacesGlassTintedMaterial = .regular
+        config.spacesGlassTintStrength = .medium
         config.spacesOpacity = 0.66
         config.spacesCornerRadius = 12
         config.iconScale = 0.77
@@ -222,6 +227,7 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         XCTAssertEqual(reread.spacesGlassRegularVariant, 8)
         XCTAssertEqual(reread.spacesGlassTintedVariant, 9)
         XCTAssertEqual(reread.spacesGlassTintedMaterial, .regular)
+        XCTAssertEqual(reread.spacesGlassTintStrength, .medium)
     }
 
     func testAppearanceSchemaRepairsMissingInvalidAndOutOfRangeValues() throws {

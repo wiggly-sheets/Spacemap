@@ -28,7 +28,7 @@ extension CellSpaceBackground {
                 material: style.material(tintedMaterial: config.spacesGlassTintedMaterial),
                 variant: variant,
                 tint: style == .tinted
-                    ? config.glassTintStrength.applied(
+                    ? config.spacesGlassTintStrength.applied(
                         to: GlyphStrip.color(for: "focused", theme: resolvedTheme) ?? .controlAccentColor
                     )
                     : nil,

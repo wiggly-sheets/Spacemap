@@ -30,7 +30,7 @@ struct SettingsAppearanceView: View {
     @Binding var spacesGlassClearVariant: Int
     @Binding var spacesGlassRegularVariant: Int
     @Binding var spacesGlassTintedVariant: Int
-    @Binding var spacesGlassTintedMaterial: HUDGlassMaterial
+    @Binding var spacesGlassTintStrength: HUDTintStrength
     @Binding var spacesOpacity: Double
     @Binding var spacesCornerRadius: Double
 
@@ -202,9 +202,10 @@ struct SettingsAppearanceView: View {
                     ])
                     variantPicker("Cell Finish", selection: spacesVariantBinding, style: spacesGlassStyle)
                     if spacesGlassStyle == .tinted {
-                        GlassSegmentedPicker("Cell Tinted Material", selection: $spacesGlassTintedMaterial, options: [
-                            (title: "Clear", value: .clear),
-                            (title: "Regular", value: .regular),
+                        GlassSegmentedPicker("Cell Tint Strength", selection: $spacesGlassTintStrength, options: [
+                            (title: "Light", value: .light),
+                            (title: "Medium", value: .medium),
+                            (title: "Full", value: .full),
                         ])
                     }
                 }
