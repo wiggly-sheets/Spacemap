@@ -96,6 +96,8 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `windowDragFocus` | `DragFocusMode` | `destination` | — | Focus after moving an app icon |
 | `hudAnimationsEnabled` / `hudAnimationStyle` / `hudAnimationSpeed` | Bool / String / String | true / `natural` / `regular` | `natural‖springy‖fast`; `regular‖fast‖veryFast‖slow‖verySlow` | HUD fade and cell-change motion; speed scales the duration; off is instant |
 | `hudSearchMode` | String | `smart` | `spaces‖windows‖smart` | What typed letters match: space names, window titles and app names, or a unique space name first |
+| `hudSwipeLaunch` | String | `off` | `off‖modifier` | Trackpad launch: a horizontal swipe with the modifier held opens or closes the HUD |
+| `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
 | `updateMode` | String | `notify` | `auto‖notify‖off` | Sparkle update check behavior. `auto` downloads and installs; `notify` prompts; `off` disables automatic checks and downloads but keeps manual "Check for Updates" working |
 | `focusSpaceOnWindowDrop` | WindowDropFocusMode | `never` | `never‖always‖modifier` | Focus the destination space after a successful window drop |
