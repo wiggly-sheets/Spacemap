@@ -43,18 +43,17 @@ struct SettingsGrid: View {
                 gridLayoutIndex = findBestGridLayoutIndex()
             }
 
-            Picker("Columns", selection: $cols) {
-                ForEach(1...max(1, min(16, max(maxSpaces, cols))), id: \.self) { n in
-                    Text(n == 1 ? "1 column" : "\(n) columns").tag(n)
+            Picker("Grid Layout", selection: $gridLayoutIndex) {
+                ForEach(Array(gridLayouts.enumerated()), id: \.offset) { index, layout in
+                    Text(layout.label).tag(index)
                 }
             }
-            .onChange(of: cols) { _ in
-                rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
-                gridLayoutIndex = findBestGridLayoutIndex()
+            .onChange(of: gridLayoutIndex) { _ in
+                guard gridLayouts.indices.contains(gridLayoutIndex) else { return }
+                let layout = gridLayouts[gridLayoutIndex]
+                cols = layout.cols
+                rows = layout.rows
             }
-            Text("\(cols) × \(Self.autoRows(maxSpaces: maxSpaces, cols: cols)) for \(maxSpaces) spaces; extra spaces add rows")
-                .font(.caption)
-                .foregroundStyle(.secondary)
 
             GlassSegmentedPicker("Show Mode", selection: $showMode, options: [
                 (title: "All Spaces", value: .all),
@@ -163,7 +162,12 @@ struct SettingsGrid: View {
         let top = min(16, max(maxSpaces, currentCols))
         return (1...top).map { columns in
             let rows = autoRows(maxSpaces: maxSpaces, cols: columns)
-            return (columns, rows, "\(columns)×\(rows)")
+            let fullRows = maxSpaces / columns
+            let remainder = maxSpaces % columns
+            let label = remainder == 0
+                ? "\(columns)×\(rows)"
+                : "\(columns)×\(fullRows) + \(remainder)"
+            return (columns, rows, label)
         }
     }
 

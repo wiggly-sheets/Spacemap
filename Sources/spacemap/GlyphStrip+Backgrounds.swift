@@ -60,7 +60,8 @@ extension GlyphStrip {
         padding: CGFloat,
         cornerRadius: CGFloat,
         within limits: CGRect? = nil,
-        centerLift: CGFloat = 0
+        centerLift: CGFloat = 0,
+        horizontalPadding: CGFloat? = nil
     ) -> Backdrop? {
         guard let segmentRect else { return nil }
         // A degenerate run height must not produce a taller highlight than the
@@ -70,7 +71,8 @@ extension GlyphStrip {
         // Grown, like the height. Trimming instead made the highlight sit *inside*
         // the glyph box, and a wide `hoverPadding` could shrink a narrow segment's
         // highlight to nothing at all.
-        let width = max(segmentRect.width + padding * 2, 0)
+        let sidePadding = horizontalPadding ?? padding
+        let width = max(segmentRect.width + sidePadding * 2, 0)
         guard width > 0 else { return nil }
         var rect = CGRect(
             x: segmentRect.midX - width / 2,

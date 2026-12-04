@@ -56,9 +56,10 @@ extension GlyphStripStatusView {
         }
         let layout = self.segmentLayout
         drawHighlight(
-            for: hoveredSegment.flatMap(layout.slot),
+            for: hoveredSegment.flatMap { hoverRect(for: $0, in: layout) },
             color: controller.hoverColor,
-            opacity: GlyphStrip.hoverHighlightOpacity * hoverProgress
+            opacity: GlyphStrip.hoverHighlightOpacity * hoverProgress,
+            inset: 0
         )
         drawHighlight(
             for: controller.dragTargetSegment.flatMap(layout.slot),
@@ -98,11 +99,26 @@ extension GlyphStripStatusView {
         }
     }
 
-    func drawHighlight(for rect: CGRect?, color: NSColor, opacity: CGFloat) {
+    /// Hover sized to the glyph line box and centred, so the menu bar highlight
+    /// keeps the same margin on all four sides instead of hugging one edge.
+    private func hoverRect(for index: Int, in layout: GlyphStrip.SegmentLayout) -> CGRect? {
+        guard let controller, let slot = layout.slot(index) else { return nil }
+        let runHeight = controller.runHeight(forSegment: index)
+        let padding = controller.hoverPadding
+        let sideGap = max((slot.height - min(runHeight, slot.height)) / 2 - padding, 0)
+        return GlyphStrip.hoverFill(
+            segmentRect: slot.insetBy(dx: GlyphStripPanelController.segmentPadding, dy: 0),
+            runHeight: runHeight,
+            padding: padding,
+            cornerRadius: controller.hoverCornerRadius,
+            within: bounds,
+            horizontalPadding: sideGap
+        )?.rect
+    }
+
+    func drawHighlight(for rect: CGRect?, color: NSColor, opacity: CGFloat, inset: CGFloat = 3) {
         guard let rect else { return }
         color.withAlphaComponent(opacity).setFill()
-        // No horizontal inset: the number's ink starts at the slot edge, and
-        // trimming a point left an unhovered sliver beside it.
-        NSBezierPath(roundedRect: rect.insetBy(dx: 0, dy: 3), xRadius: 3, yRadius: 3).fill()
+        NSBezierPath(roundedRect: rect.insetBy(dx: 0, dy: inset), xRadius: 3, yRadius: 3).fill()
     }
 }

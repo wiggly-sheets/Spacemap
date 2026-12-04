@@ -31,7 +31,7 @@ final class SettingsOptionsTests: SettingsTestCase {
 
         XCTAssertEqual(options[index].cols, 3)
         XCTAssertEqual(options[index].rows, 4)
-        XCTAssertEqual(options[index].label, "3×4")
+        XCTAssertEqual(options[index].label, "3×3 + 1")
     }
 
     func testColumnsGrowRowsInsteadOfHidingSpaces() {
@@ -39,7 +39,7 @@ final class SettingsOptionsTests: SettingsTestCase {
         let options = SettingsGrid.layoutOptions(maxSpaces: 7, currentCols: 4, currentRows: 2)
         XCTAssertEqual(options.map(\.cols), Array(1...7))
         XCTAssertEqual(options[3].rows, 2)
-        XCTAssertEqual(options[3].label, "4×2")
+        XCTAssertEqual(options[3].label, "4×1 + 3")
         // A fresh shape starts close to square.
         XCTAssertEqual(SettingsGrid.bestColumns(for: 7), 3)
         XCTAssertEqual(SettingsGrid.autoRows(maxSpaces: 7, cols: 3), 3)
