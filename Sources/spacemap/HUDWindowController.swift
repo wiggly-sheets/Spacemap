@@ -330,6 +330,7 @@ class HUDWindowController {
             searchMode: config.hudSearchMode
         )
         hudDisplay.updateConfig(config)
+        services.yabaiService.syncSpacePins(config.spacePins)
         coordinator.reloadConfig()
         reconcilePanelDragMonitor()
     }

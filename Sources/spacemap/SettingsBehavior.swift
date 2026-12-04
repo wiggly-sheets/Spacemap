@@ -27,6 +27,10 @@ struct SettingsBehavior: View {
     @Binding var hudAnimationSpeed: HUDAnimationSpeed
     @Binding var hudSearchMode: HUDSearchMode
     @Binding var hudEntranceStyle: HUDEntranceStyle
+    @Binding var spacePins: [String: Int]
+
+    @State private var newPinApp = ""
+    @State private var newPinSpace = 1
     @Binding var presence: AppPresence
     @Binding var menuBarDisplayMode: MenuBarDisplayMode
     @Binding var menuBarNearbyCount: Int
@@ -74,6 +78,7 @@ struct SettingsBehavior: View {
                 navigationSection
                 windowDropSection
                 feedbackSection
+                spacePinsSection
             }
             if scope == .general {
                 menuBarSection
@@ -261,6 +266,56 @@ struct SettingsBehavior: View {
             Toggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback)
             SettingsFootnote(text: "Draws typed space numbers and action messages over the HUD. Turning this off hides the messages; every action still runs.")
 
+        }
+    }
+
+    private var spacePinsSection: some View {
+        Section(header: SettingsSectionHeader(title: "Space Pins").settingsAnchor("behavior.spacePins")) {
+            ForEach(spacePins.keys.sorted(), id: \.self) { app in
+                HStack {
+                    Text(app)
+                    Spacer()
+                    Stepper(
+                        "\(spacePins[app] ?? 1)",
+                        value: Binding(
+                            get: { spacePins[app] ?? 1 },
+                            set: { spacePins[app] = $0 }
+                        ),
+                        in: 1...16
+                    )
+                    .labelsHidden()
+                    Text("\(spacePins[app] ?? 1)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Button {
+                        spacePins.removeValue(forKey: app)
+                    } label: {
+                        Image(systemName: "minus.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Remove pin")
+                }
+            }
+            HStack {
+                TextField("App name", text: $newPinApp)
+                Stepper("\(newPinSpace)", value: $newPinSpace, in: 1...16)
+                Button("Add") {
+                    let name = newPinApp.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    spacePins[name] = newPinSpace
+                    newPinApp = ""
+                }
+                .disabled(newPinApp.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            if !spacePins.isEmpty {
+                Text(SpacePinRules.rules(for: spacePins)
+                    .map { "rule \($0.label): app=^\(SpacePinRules.regexEscaped($0.app))$ space=\($0.space)" }
+                    .joined(separator: "\n"))
+                    .font(.caption.monospaced())
+                    .textSelection(.enabled)
+                    .foregroundStyle(.secondary)
+            }
+            SettingsFootnote(text: "A pinned app opens on its space. Spacemap adds the rule to the running yabai and re-adds it after a yabai restart; your .yabairc is not changed.")
         }
     }
 

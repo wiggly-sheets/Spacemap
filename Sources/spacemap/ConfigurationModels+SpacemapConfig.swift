@@ -180,6 +180,9 @@ struct SpacemapConfig: Equatable {
     var hudAnimationSpeed: HUDAnimationSpeed = .regular
     /// What typed letters match: space names, window titles, or both.
     var hudSearchMode: HUDSearchMode = .smart
+    /// App name -> space index. Applied as runtime yabai rules, so a pinned app
+    /// opens on that space. Spacemap never edits `.yabairc`.
+    var spacePins: [String: Int] = [:]
     var hudEntranceStyle: HUDEntranceStyle = .fade
     var updateMode: UpdateMode
     var appFont: AppFontConfig = .default
@@ -245,6 +248,7 @@ struct SpacemapConfig: Equatable {
         hudAnimationStyle: .natural,
         hudAnimationSpeed: .regular,
         hudSearchMode: .smart,
+        spacePins: [:],
         hudEntranceStyle: .fade,
         updateMode: .notify
     )

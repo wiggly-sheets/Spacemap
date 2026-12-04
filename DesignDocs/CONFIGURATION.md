@@ -160,6 +160,7 @@ theme = ""                        # follow main HUD theme; or a theme name
 |---|---|
 | `[grid]` | `cols`, `rows`, `maxSpaces`, `cellStyle`, `showMode`, `multiMonitorHUDMode`, `unifiedHUDVisibility`, `separateHUDVisibility`, `displayNavigationWrap`, `showSpaceNumbers`, `showSpaceLayout`, `showIconStrip`, `showMultiAppIcons`, `hudIconSource`, `hudIconStripSeparate`, `hudIconStripSource` |
 | `[spaceNames]` | `showSpaceNames`; `namingMode` (`custom`, `auto`); `autoNameAppCount` (1-3); names live in `[spaceNames.names]` as quoted space-number keys; named sets live in `[spaceNameProfiles]`. In `auto` mode each space lists up to `autoNameAppCount` visible apps in reading order, joined by `·` |
+| `[spacePins]` | one quoted app name per line, mapped to a space number 1-16. Spacemap adds these as runtime yabai rules and re-adds them after a yabai restart; `.yabairc` is never edited |
 | `[appearance]` | `theme`, `mode`, `backgroundAlpha`, `backgroundStyle`, `glassStyle`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `matchBackgroundOpacity`, `hudShadow`, `hudCornerRadius`, `hudFontName`, `hudFontSize`, `hudTextColor`, `spacesMatchBackground`, `spacesBackgroundStyle`, `spacesGlassStyle`, `spacesGlassClearVariant`, `spacesGlassRegularVariant`, `spacesGlassTintedVariant`, `spacesGlassTintedMaterial`, `spacesOpacity`, `spacesCornerRadius`, `uiScale`, `iconScale` |
 | `[behavior]` | `autoHideTimeout`, `jumpToSpaceEnabled`, `fuzzySpaceJumpEnabled`, `focusSpaceOnWindowDrop`, `focusSpaceOnWindowDropModifier`, `showHUDOnSpaceChange`, `showHUDInteractionFeedback`, `spaceDropMode`, `spaceDragFocus`, `windowDragFocus`, `hudAnimationsEnabled`, `hudAnimationStyle`, `hudAnimationSpeed`, `hudSearchMode`, `hudEntranceStyle`, `showBSPLayoutBadge`, `showStackLayoutBadge`, `showFloatLayoutBadge`, `showThumbnailWallpaper`, `presence`, `updateMode`, `glyphStripHotkey` (session-only strip toggle, default unbound) |
 | `[behavior.hudPosition]` | `kind` (`center`, `top`, `bottom`, `custom`); custom adds `x`/`y` (0...1 spare-width/height fractions) and an optional `screen` display identity, written by dragging the HUD |
@@ -175,6 +176,14 @@ Space names example:
 "2" = "Code"
 "3" = "Web"
 "4" = "Music"
+```
+
+Space pins example:
+
+```toml
+[spacePins]
+"Safari" = 3
+"Visual Studio Code" = 2
 ```
 
 </details>

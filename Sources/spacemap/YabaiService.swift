@@ -39,6 +39,10 @@ protocol YabaiService {
     func focusSpace(_ target: SpaceFocusTarget) -> Bool
     func focusSpaceAsync(_ index: Int)
     func focusWindow(_ id: Int)
+    /// Replaces the runtime rules behind `[spacePins]`. Rules live in the
+    /// running yabai only, so call this at launch, on config change, and after
+    /// a yabai restart.
+    func syncSpacePins(_ pins: [String: Int])
     /// Swaps two spaces on the same display. `.content` moves the windows;
     /// `.spaces` moves the spaces themselves.
     func swapSpaces(_ first: Int, _ second: Int, mode: SpaceDropMode, focusMode: DragFocusMode)

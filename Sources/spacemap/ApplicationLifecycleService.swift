@@ -339,7 +339,10 @@ final class ApplicationLifecycleService {
         guard pid != nil else { return }
         services.yabaiService.resetYabaiRunningCache()
         services.yabaiService.invalidateSnapshotCaches()
-        scheduleYabaiSignalRegistration(config: currentConfig ?? services.currentConfig)
+        let config = currentConfig ?? services.currentConfig
+        scheduleYabaiSignalRegistration(config: config)
+        // The restart also emptied yabai's rule table, so pins need re-adding.
+        services.yabaiService.syncSpacePins(config.spacePins)
         services.refreshGlyphStrip()
     }
 

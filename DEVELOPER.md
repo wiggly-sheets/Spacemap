@@ -85,6 +85,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudPosition` | Table `kind` + fractions | `center` | `center‖top‖bottom‖custom` (plus `x`/`y` 0–1 and optional `screen` display identity) | HUD placement; the screen identity keeps a custom position on its display |
 | `namingMode` | String | `custom` | `custom‖auto` | `auto` derives each space name from its leftmost visible window's app; `custom` uses the typed names |
 | `spaceNames` + `spaceNameProfiles` | Map / profiles | — | — | `[spaceNames.names]` quoted-number keys + named profile sets |
+| `spacePins` | Map | `{}` | app name -> 1...16 | Apps to open on a space, applied as runtime yabai rules; `.yabairc` untouched |
 | `socketHealthInterval` | Int | 60 | > 0 | Socket health check interval (seconds) |
 | `showExtraWindows` | Bool | false | — | Display utility/background window records |
 | `showHUDOnSpaceChange` | Bool | false | — | Auto-show HUD on yabai space change |

@@ -17,6 +17,11 @@ extension ConfigSchema {
             decode: hudKeysBindings, encode: hudKeysBody, repair: .orDefault
         ).erased,
         Field(
+            key: "spacePins", section: "spacePins",
+            keyPath: \.spacePins,
+            decode: spacePins, encode: spacePinsBody, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudPosition", section: "behavior",
             keyPath: \.hudPosition,
             decode: hudPosition, encode: hudPositionBody, repair: .orDefault

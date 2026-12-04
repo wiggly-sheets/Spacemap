@@ -2,6 +2,22 @@ import XCTest
 @testable import spacemap
 
 final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
+    func testSpacePinsRoundTripAndDropInvalidSpaces() throws {
+        var config = SpacemapConfig.default
+        XCTAssertTrue(config.spacePins.isEmpty)
+        config.spacePins = ["Safari": 2, "Mail": 16]
+        let text = written(config)
+        XCTAssertTrue(text.contains("[spacePins]"))
+        XCTAssertEqual(try decoded(text).config.spacePins, ["Safari": 2, "Mail": 16])
+
+        let healed = try decoded("""
+        [spacePins]
+        "Safari" = 2
+        "Bad" = 17
+        """).config
+        XCTAssertEqual(healed.spacePins, ["Safari": 2])
+    }
+
     func testSpaceLayerDefaultsAndRoundTrip() throws {
         let defaults = SpacemapConfig.default
         XCTAssertTrue(defaults.spacesMatchBackground)

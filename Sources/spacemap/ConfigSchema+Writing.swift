@@ -49,6 +49,26 @@ extension ConfigSchema {
         return bindings
     }
 
+    /// `[spacePins]` body: one app name -> space index line per pin.
+    static func spacePinsBody(_ pins: [String: Int]) -> String {
+        pins.keys.sorted().compactMap { app in
+            pins[app].map { "\(ConfigLoader.tomlString(app)) = \($0)" }
+        }.joined(separator: "\n")
+    }
+
+    /// Reads `[spacePins]`, dropping names that are blank and spaces outside
+    /// the 16 yabai supports.
+    static func spacePins(_ raw: Any) -> [String: Int]? {
+        guard let table = raw as? [String: Any] else { return nil }
+        var pins: [String: Int] = [:]
+        for (app, value) in table {
+            let name = app.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, let space = value as? Int, (1...16).contains(space) else { continue }
+            pins[name] = space
+        }
+        return pins
+    }
+
     static func hudPositionBody(_ position: HUDPosition) -> String {
         var lines = ["kind = \(ConfigLoader.tomlString(HUDPositionKind(from: position).rawValue))"]
         if case .custom(let x, let y, let screen) = position {
