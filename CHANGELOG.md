@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `spacemap://` links now cover the CLI: `update`, `update-font`, `space/<selector>` (the same selectors as `--space`), and `config-preset/<name>`. Both the flags and the links read one action vocabulary, so they cannot drift apart.
+- `spacemap --status --json` prints the version, paths, running and yabai state plus every space's index, display, label, focus, visibility, and window count. `--json` alone is ignored so it never starts a second copy.
 - `[behavior] hudEntranceStyle` gains `grow` and `contract`. Grow starts the HUD small and expands it into place; Contract starts it large and settles it down. Both keep the panel frame fixed, so the grid is not re-laid-out mid-animation.
 - `[behavior] hudAnimationSpeed` now sets how long every HUD animation runs: `regular`, `fast`, `veryFast`, `slow`, or `verySlow`. It scales the chosen motion curve, so timings no longer need their own preset. Settings > HUD Feedback shows a Speed picker below Motion.
 

@@ -43,10 +43,13 @@ Only one instance runs per user. Launching the binary or CLI symlink again exits
 | `spacemap --show-menu` | Show menu bar dropdown (app continues running) |
 | `spacemap --settings` | Open settings window directly (app continues running) |
 | `spacemap --status` | Print app path, config path, running state, and yabai availability; exit |
+| `spacemap --status --json` | Same status plus spaces, focus, labels, and window counts as JSON; exit |
 | `spacemap --print-config` | Print the resolved TOML without launching the app |
 | `spacemap --update` | Forward an update check to the running app |
 | `spacemap --update-font` | Forward a glyph-font update to the running app |
 | `spacemap --config-preset NAME` | Apply a preset from `~/.config/spacemap/presets/` (switch saves edits into the outgoing preset first) |
+
+Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`, `menu`, `config`, `themes`, `update`, `update-font`, `space/<selector>`, and `config-preset/<name>`. Both forms parse one `DeepLinkAction` vocabulary; a flag that gains a link stays in step with it.
 
 ## Key File Locations
 

@@ -22,6 +22,8 @@ enum CLIFlagTable {
         case deliver(SpacemapCommand, deepLink: String?)
         /// Recognised so it never errors; the running app reads it from argv.
         case marker(SpacemapCommand)
+        /// Changes how another flag reports; on its own it does nothing.
+        case modifier
     }
 
     static let rows: [Row] = [
@@ -38,6 +40,7 @@ enum CLIFlagTable {
         Row(flag: "--settings", target: .deliver(.settings, deepLink: "spacemap://settings")),
         Row(flag: "--show-menu", target: .deliver(.showMenu, deepLink: "spacemap://menu")),
         Row(flag: "--restarting", target: .marker(.restarting)),
+        Row(flag: "--json", target: .modifier),
     ]
 
     static func row(for flag: String) -> Row? {
@@ -60,7 +63,7 @@ enum CLIFlagTable {
             switch target {
             case .exit(let found), .deliver(let found, _), .marker(let found):
                 return found == command
-            case .focusSpace, .configPreset:
+            case .focusSpace, .configPreset, .modifier:
                 return false
             }
         }
@@ -72,6 +75,8 @@ enum CLIFlagTable {
 enum CLIInvocation: Equatable {
     /// Perform here, then exit.
     case command(SpacemapCommand)
+    /// Print status as JSON instead of prose.
+    case status(json: Bool)
     case focusSpace(SpaceFocusTarget)
     case configPreset(String)
     /// Not a CLI request: continue the normal launch.
@@ -110,6 +115,7 @@ final class CLI {
       --config           Open the config file in the default editor and exit
       --print-config     Print the resolved config as TOML and exit
       --status           Print app, config, running, and yabai status
+      --json             With --status, print JSON including spaces
       --update           Check for app updates in the running app and exit
       --update-font      Check for app font updates in the running app and exit
       --config-preset NAME
@@ -122,6 +128,7 @@ final class CLI {
 
     /// Pure: no printing, no socket writes, no config reads.
     static func parse(arguments: [String]) -> CLIInvocation {
+        let wantsJSON = arguments.contains("--json")
         // Positional scan: the first exit flag in argv order wins. A value
         // flag is handled inline so a missing value errors even when another
         // flag follows (SpaceFocusTarget rejects "-"-prefixed values).
@@ -135,6 +142,8 @@ final class CLI {
                 continue
             }
             switch row.target {
+            case .exit(.status):
+                return .status(json: wantsJSON)
             case .exit(let command):
                 return .command(command)
             case .focusSpace:
@@ -150,7 +159,7 @@ final class CLI {
                     return .error("\(row.flag) requires a preset name (letters, digits, spaces, - or _)")
                 }
                 return .configPreset(arguments[index + 1])
-            case .deliver, .marker:
+            case .deliver, .marker, .modifier:
                 // Handled after AppKit starts (or by the forwarding guard);
                 // they must fall through to a normal app launch.
                 continue
@@ -179,6 +188,62 @@ final class CLI {
             "Running: \(running ? "yes" : "no")",
             "yabai: \(yabaiAvailable ? "available" : "unavailable")",
         ]
+    }
+
+    struct StatusSpace: Encodable {
+        let index: Int
+        let display: Int
+        let label: String
+        let hasFocus: Bool
+        let isVisible: Bool
+        let windowCount: Int
+    }
+
+    struct StatusReport: Encodable {
+        let version: String
+        let app: String
+        let config: String
+        let running: Bool
+        let yabai: String
+        let focusedSpace: Int?
+        let spaces: [StatusSpace]
+    }
+
+    static func statusJSON(
+        version: String?,
+        appPath: String,
+        configPath: String,
+        running: Bool,
+        yabaiAvailable: Bool,
+        spaces: [YabaiSpace],
+        windows: [YabaiWindow]
+    ) -> String {
+        let counts = Dictionary(grouping: windows, by: \.space).mapValues(\.count)
+        let report = StatusReport(
+            version: version ?? AppVersion.unknown,
+            app: appPath,
+            config: configPath,
+            running: running,
+            yabai: yabaiAvailable ? "available" : "unavailable",
+            focusedSpace: spaces.first(where: \.hasFocus)?.index,
+            spaces: spaces.map {
+                StatusSpace(
+                    index: $0.index,
+                    display: $0.display,
+                    label: $0.label ?? "",
+                    hasFocus: $0.hasFocus,
+                    isVisible: $0.isVisible ?? false,
+                    windowCount: counts[$0.index] ?? 0
+                )
+            }
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(report),
+              let json = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return json
     }
 
     func runIfRequested(arguments: [String]) -> Int32? {
@@ -215,15 +280,30 @@ final class CLI {
             let result = configStore.loadReportingResult()
             print(ConfigLoader.tomlConfigString(from: result.config, includeHeaderComments: false))
             return 0
-        case .command(.status):
+        case .status(let json):
             let running = (try? SpacemapCommand.health.send()) != nil
-            print(Self.statusLines(
+            let yabaiAvailable = yabaiService.isYabaiRunning(forceRefresh: true)
+            guard json else {
+                print(Self.statusLines(
+                    version: AppVersion.short,
+                    appPath: AppVersion.bundlePath,
+                    configPath: configStore.configPath,
+                    running: running,
+                    yabaiAvailable: yabaiAvailable
+                ).joined(separator: "\n"))
+                return 0
+            }
+            let spaces = yabaiAvailable ? ((try? yabaiService.querySpaces()) ?? []) : []
+            let windows = yabaiAvailable ? ((try? yabaiService.queryWindows()) ?? []) : []
+            print(Self.statusJSON(
                 version: AppVersion.short,
                 appPath: AppVersion.bundlePath,
                 configPath: configStore.configPath,
                 running: running,
-                yabaiAvailable: yabaiService.isYabaiRunning(forceRefresh: true)
-            ).joined(separator: "\n"))
+                yabaiAvailable: yabaiAvailable,
+                spaces: spaces,
+                windows: windows
+            ))
             return 0
         case .command(.update):
             return send(.update)

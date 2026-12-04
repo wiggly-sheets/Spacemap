@@ -10,6 +10,11 @@ final class DeepLinkTests: XCTestCase {
             ("spacemap://menu", .menu),
             ("spacemap://config", .config),
             ("spacemap://themes", .themes),
+            ("spacemap://update", .update),
+            ("spacemap://update-font", .updateFont),
+            ("spacemap://space/next", .space(SpaceFocusTarget(argument: "next")!)),
+            ("spacemap://space/4", .space(SpaceFocusTarget(argument: "4")!)),
+            ("spacemap://config-preset/My%20Work", .configPreset("My Work")),
         ]
 
         for (urlString, action) in expected {
@@ -37,6 +42,12 @@ final class DeepLinkTests: XCTestCase {
             "spacemap://unknown",
             "spacemap://settings/extra",
             "spacemap://",
+            "spacemap://space",
+            "spacemap://space/next/extra",
+            "spacemap://space/17",
+            "spacemap://config-preset/../escape",
+            "spacemap://settings?open=1",
+            "spacemap://settings#top",
         ]
 
         for urlString in urls {

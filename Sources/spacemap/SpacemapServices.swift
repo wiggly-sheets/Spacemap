@@ -48,7 +48,23 @@ final class SpacemapServices {
             hud: hud,
             themeStore: themeStore,
             showSettings: { [weak self] in self?.showSettingsWindow() },
-            showMenu: { [weak self] in self?.showMenubarMenu() }
+            showMenu: { [weak self] in self?.showMenubarMenu() },
+            focusSpace: { [weak self] target in
+                guard let self, self.yabaiService.focusSpace(target) else { return }
+                self.hud.show()
+            },
+            applyConfigPreset: { [weak self] name in
+                guard let self else { return false }
+                let store = ConfigPresetStore(
+                    directory: ConfigPresetStore.defaultDirectory,
+                    configPath: self.configStore.configPath
+                )
+                guard store.apply(name) else { return false }
+                self.hud.reloadConfig()
+                return true
+            },
+            checkForUpdates: { [weak self] in self?.checkForUpdates() },
+            checkForFontUpdate: { [weak self] in self?.checkForFontUpdate() }
         )
     }()
     private(set) lazy var hotkeyHandler = HotkeyHandler(

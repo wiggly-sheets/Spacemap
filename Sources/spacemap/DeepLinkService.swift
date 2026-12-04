@@ -5,14 +5,31 @@ final class DeepLinkService {
     private let themeStore: ThemeStore
     private let showSettings: () -> Void
     private let showMenu: () -> Void
+    private let focusSpace: (SpaceFocusTarget) -> Void
+    private let applyConfigPreset: (String) -> Bool
+    private let checkForUpdates: () -> Void
+    private let checkForFontUpdate: () -> Void
     private var isReady = false
     private var pendingActions: [DeepLinkAction] = []
 
-    init(hud: HUDWindowController, themeStore: ThemeStore, showSettings: @escaping () -> Void, showMenu: @escaping () -> Void) {
+    init(
+        hud: HUDWindowController,
+        themeStore: ThemeStore,
+        showSettings: @escaping () -> Void,
+        showMenu: @escaping () -> Void,
+        focusSpace: @escaping (SpaceFocusTarget) -> Void = { _ in },
+        applyConfigPreset: @escaping (String) -> Bool = { _ in false },
+        checkForUpdates: @escaping () -> Void = {},
+        checkForFontUpdate: @escaping () -> Void = {}
+    ) {
         self.hud = hud
         self.themeStore = themeStore
         self.showSettings = showSettings
         self.showMenu = showMenu
+        self.focusSpace = focusSpace
+        self.applyConfigPreset = applyConfigPreset
+        self.checkForUpdates = checkForUpdates
+        self.checkForFontUpdate = checkForFontUpdate
     }
 
     func setReady(_ ready: Bool) {
@@ -38,6 +55,16 @@ final class DeepLinkService {
         case .themes:
             themeStore.reload()
             NSWorkspace.shared.open(themeStore.directory)
+        case .update:
+            checkForUpdates()
+        case .updateFont:
+            checkForFontUpdate()
+        case .space(let target):
+            focusSpace(target)
+        case .configPreset(let name):
+            if !applyConfigPreset(name) {
+                NSLog("Spacemap: no preset named %@", name)
+            }
         }
     }
 

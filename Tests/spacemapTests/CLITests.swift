@@ -44,7 +44,7 @@ final class CLITests: XCTestCase {
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--version"]), .command(.version))
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--config"]), .command(.config))
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--print-config"]), .command(.printConfig))
-        XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--status"]), .command(.status))
+        XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--status"]), .status(json: false))
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--trigger"]), .command(.toggle))
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--update"]), .command(.update))
         XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--update-font"]), .command(.updateFont))
@@ -95,7 +95,7 @@ final class CLITests: XCTestCase {
                 arguments = ["spacemap", row.flag, "1"]
             case .configPreset:
                 arguments = ["spacemap", row.flag, "Work"]
-            case .exit, .deliver, .marker:
+            case .exit, .deliver, .marker, .modifier:
                 arguments = ["spacemap", row.flag]
             }
             XCTAssertNotEqual(
@@ -115,7 +115,7 @@ final class CLITests: XCTestCase {
     func testDeliverAndMarkerFlagsFallThroughToLaunch() {
         for row in CLIFlagTable.rows {
             switch row.target {
-            case .deliver, .marker:
+            case .deliver, .marker, .modifier:
                 XCTAssertEqual(CLI.parse(arguments: ["spacemap", row.flag]), .none)
             case .exit, .focusSpace, .configPreset:
                 continue
@@ -126,6 +126,60 @@ final class CLITests: XCTestCase {
     func testVersionLineUsesTheSharedVersionSource() {
         XCTAssertEqual(CLI.versionLine(shortVersion: "1.2.3"), "Spacemap 1.2.3")
         XCTAssertEqual(CLI.versionLine(shortVersion: nil), "Spacemap Unknown")
+    }
+
+    func testStatusJSONFlagWorksInEitherOrder() {
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--status", "--json"]),
+            .status(json: true)
+        )
+        XCTAssertEqual(
+            CLI.parse(arguments: ["spacemap", "--json", "--status"]),
+            .status(json: true)
+        )
+        // Alone the modifier changes nothing and must not launch a second copy.
+        XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--json"]), .none)
+        // It does not change other exit commands.
+        XCTAssertEqual(CLI.parse(arguments: ["spacemap", "--json", "--version"]), .command(.version))
+    }
+
+    func testStatusJSONReportsVersionSpacesAndWindowCounts() throws {
+        let spacesJSON = """
+        [{"id":1,"index":1,"display":1,"has-focus":true,"is-visible":true,"label":"Code"},
+         {"id":2,"index":3,"display":1,"has-focus":false,"is-visible":true}]
+        """
+        let windowsJSON = """
+        [{"id":10,"app":"Safari","space":1,"frame":{"x":0,"y":0,"w":100,"h":100},"is-hidden":false,"is-minimized":false,"sub-layer":"normal"},
+         {"id":11,"app":"Notes","space":1,"frame":{"x":0,"y":0,"w":100,"h":100},"is-hidden":false,"is-minimized":false,"sub-layer":"normal"},
+         {"id":12,"app":"Terminal","space":3,"frame":{"x":0,"y":0,"w":100,"h":100},"is-hidden":false,"is-minimized":false,"sub-layer":"normal"}]
+        """
+        let decoder = JSONDecoder()
+        let spaces = try decoder.decode([YabaiSpace].self, from: Data(spacesJSON.utf8))
+        let windows = try decoder.decode([YabaiWindow].self, from: Data(windowsJSON.utf8))
+
+        let json = CLI.statusJSON(
+            version: "1.2.3",
+            appPath: "/Applications/Spacemap.app",
+            configPath: "/tmp/config.toml",
+            running: true,
+            yabaiAvailable: true,
+            spaces: spaces,
+            windows: windows
+        )
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(object["version"] as? String, "1.2.3")
+        XCTAssertEqual(object["running"] as? Bool, true)
+        XCTAssertEqual(object["yabai"] as? String, "available")
+        XCTAssertEqual(object["focusedSpace"] as? Int, 1)
+        let reportedSpaces = try XCTUnwrap(object["spaces"] as? [[String: Any]])
+        XCTAssertEqual(reportedSpaces.count, 2)
+        XCTAssertEqual(reportedSpaces[0]["label"] as? String, "Code")
+        XCTAssertEqual(reportedSpaces[0]["windowCount"] as? Int, 2)
+        XCTAssertEqual(reportedSpaces[1]["index"] as? Int, 3)
+        XCTAssertEqual(reportedSpaces[1]["windowCount"] as? Int, 1)
+        XCTAssertEqual(reportedSpaces[1]["label"] as? String, "")
     }
 
     func testStatusLinesReportEveryField() {

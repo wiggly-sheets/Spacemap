@@ -188,6 +188,10 @@ Use these from shortcuts, scripts, Raycast, or other automation:
 | `spacemap://menu` | Open menu-bar menu |
 | `spacemap://config` | Open config file |
 | `spacemap://themes` | Open themes folder |
+| `spacemap://update` | Check for app updates |
+| `spacemap://update-font` | Check for app font updates |
+| `spacemap://space/4` | Focus a space and show the HUD (same selectors as `--space`) |
+| `spacemap://config-preset/Work` | Apply a config preset |
 
 ### Command line
 
@@ -196,6 +200,7 @@ Launching the app from Applications installs `spacemap` and its manual page when
 ```bash
 spacemap --version       # print version
 spacemap --status        # app, config, running, and yabai status
+spacemap --status --json # same, plus spaces and window counts as JSON
 spacemap --trigger       # toggle HUD
 spacemap --space next    # focus next space, then show HUD
 spacemap --space 4       # focus space 4, then show HUD
