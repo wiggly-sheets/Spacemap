@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Advanced > Configuration has Run Setup Again, which reopens first-run setup and saves its answers to the current config.
 - First launch opens a four step setup: permissions, HUD hotkey, grid columns and cell style, and number-key jumps. Accessibility must be granted to continue; Screen Recording is optional and can be granted later from thumbnails or a space preview. "Set Up Later" skips the rest.
 - HUD space cells take configurable mouse actions: left click (default Focus Space), right click and middle click can each be None, Focus Space, Destroy Space, Move Focused Window Here, Merge Windows, Toggle Fullscreen, Float Window or Balance Windows. Settings > HUD > Space Clicks sets them.
 - Screen Recording requests show the same draggable Spacemap icon helper when it is needed: switching to Thumbnails cells, launching with Thumbnails already set, or the first glyph strip preview, as Accessibility, labelled for the Screen Recording pane, on a borderless glass card that appears even when macOS approves without a prompt. The helper is a borderless glass card instead of a titled grey window, and it now appears even when macOS approves the request without showing its own prompt.
@@ -245,6 +246,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Thumbnail cells now render with every space style. A native `NSGlassEffectView` inside a SwiftUI cell drew above the window capture and hid it, so thumbnail cells use SwiftUI glass and keep the capture visible.
 - Screen Recording requests now open the System Settings pane when macOS will not show its prompt again, and Advanced offers a Relaunch button, because the grant only applies to a new process.
 - The placement picker's footnote now describes each option accurately, including Neither, and notes that Settings and About still show a Dock icon while open.
-- Tinted glass now carries the theme's accent colour through `NSGlassEffectView.tintColor` instead of tinting with the background colour. The tint sits on `glassTintedMaterial`, which is `clear` by default; the old fixed regular glass is no longer forced.
-- The HUD's Liquid Glass now applies a private `NSGlassEffectView._variant` finish. Every style offers the full range 0...21 through `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` (defaults 11 / 5 / 2), with no curated names or hidden subsets. Opacity still applies on top. The glyph strip has the same three keys per style; `matchHUDAppearance` copies them.
-- Glass opacity is no longer painted as a fill behind or over the effect. Liquid Glass samples the window backdrop, not sibling views, so a fill beneath it was invisible, and a fill above it washed the material out. The effect's own opacity now carries the value on both the HUD and the glyph strip.

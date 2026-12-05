@@ -9,6 +9,20 @@ final class OnboardingWindowController {
     private var window: NSWindow?
     private var hosting: NSHostingController<AnyView>?
 
+    /// Re-runs setup from Settings, saving straight to the config file and
+    /// letting the settings observer reload everything else.
+    func showFromCurrentConfig() {
+        var config = ConfigStore.load()
+        show(config: config, onFinish: { hotkey, cols, style, jump in
+            if let parsed = Hotkey.parseHotkey(hotkey) { config.hotkey = parsed }
+            config.cols = cols
+            config.cellStyle = style
+            config.jumpToSpaceEnabled = jump
+            ConfigStore.saveConfig(config)
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }, onLater: {})
+    }
+
     func show(
         config: SpacemapConfig,
         onFinish: @escaping (String, Int, CellStyle, Bool) -> Void,
