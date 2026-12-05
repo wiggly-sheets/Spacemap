@@ -8,8 +8,8 @@ extension YabaiClientImpl {
         guard isYabaiRunning() else {
             return GridState(config: config, spaces: [], windows: [], displayBounds: displayBounds, focusedIndex: nil)
         }
-        // Spaces and windows are separate yabai processes, so run them at the
-        // same time. Both must come from the same moment: a grid with fresh
+        // Spaces, windows and displays are separate yabai processes, so run
+        // them at the same time. Both must come from the same moment: a grid with fresh
         // windows and no spaces would draw empty cells.
         let box = SnapshotBox()
         let group = DispatchGroup()
@@ -23,9 +23,14 @@ extension YabaiClientImpl {
             defer { group.leave() }
             box.setWindows(Result { try self.cachedWindows() })
         }
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            defer { group.leave() }
+            box.setDisplays(self.cachedDisplays())
+        }
         group.wait()
         PerfLog.mark("grid-snapshot")
-        let displays = cachedDisplays()
+        let displays = box.displays
         let (spaces, windows) = resolvedSnapshot(spaces: box.spaces, windows: box.windows)
         let resolvedFocus = focusedIndex ?? spaces.first { $0.hasFocus }?.index
         return GridState(config: config, spaces: spaces, windows: windows, displayBounds: displayBounds, focusedIndex: resolvedFocus, displays: displays)
@@ -87,10 +92,13 @@ private final class SnapshotBox {
     private let lock = NSLock()
     private var storedSpaces: Result<[YabaiSpace], Error> = .success([])
     private var storedWindows: Result<[YabaiWindow], Error> = .success([])
+    private var storedDisplays: [YabaiDisplay] = []
 
+    var displays: [YabaiDisplay] { lock.lock(); defer { lock.unlock() }; return storedDisplays }
     var spaces: Result<[YabaiSpace], Error> { lock.lock(); defer { lock.unlock() }; return storedSpaces }
     var windows: Result<[YabaiWindow], Error> { lock.lock(); defer { lock.unlock() }; return storedWindows }
 
     func setSpaces(_ spaces: Result<[YabaiSpace], Error>) { lock.lock(); storedSpaces = spaces; lock.unlock() }
     func setWindows(_ windows: Result<[YabaiWindow], Error>) { lock.lock(); storedWindows = windows; lock.unlock() }
+    func setDisplays(_ displays: [YabaiDisplay]) { lock.lock(); storedDisplays = displays; lock.unlock() }
 }
