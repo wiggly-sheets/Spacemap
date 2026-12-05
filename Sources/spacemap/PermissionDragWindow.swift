@@ -140,15 +140,6 @@ private final class DraggableAppIconView: NSView, NSDraggingSource {
             withAttributes: attributes
         )
 
-        let hint = "then relaunch Spacemap" as NSString
-        (hint as NSString).draw(
-            in: NSRect(x: 12, y: 24, width: bounds.width - 24, height: 20),
-            withAttributes: [
-                .font: NSFont.systemFont(ofSize: 11),
-                .foregroundColor: NSColor.secondaryLabelColor,
-                .paragraphStyle: paragraph
-            ]
-        )
     }
 
     override func mouseDown(with event: NSEvent) {
