@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Releases publish arm64 and x86_64 disk images only; a universal zip of the same app feeds the Sparkle appcast, so updates still reach every Mac.
+
 ## [2.4.0] - 2026-12-05
 
 ### Added
@@ -254,6 +258,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The HUD no longer swallows every key while visible. It captures only key presses it acts on, so a stale or revoked Accessibility tap cannot lock out the keyboard.
 - A glyph strip can be dragged to any screen edge again; the safe area now only decides when a tall strip wraps, not where the pointer may place it.
 - Auto-resize stops at an 8pt glyph floor instead of collapsing, so a short Maximum Length cannot make the strip unreadable.
-- Thumbnail cells now render with every space style. A native `NSGlassEffectView` inside a SwiftUI cell drew above the window capture and hid it, so thumbnail cells use SwiftUI glass and keep the capture visible.
-- Screen Recording requests now open the System Settings pane when macOS will not show its prompt again, and Advanced offers a Relaunch button, because the grant only applies to a new process.
-- The placement picker's footnote now describes each option accurately, including Neither, and notes that Settings and About still show a Dock icon while open.

@@ -129,7 +129,7 @@ jobs:
         run: |
           make _dmg INPUT=spacemap-arm64.app OUTPUT=spacemap-${{ steps.version.outputs.tag }}-arm64.dmg
           make _dmg INPUT=spacemap-x86_64.app OUTPUT=spacemap-${{ steps.version.outputs.tag }}-x86_64.dmg
-          make _dmg INPUT=Spacemap.app OUTPUT=spacemap-${{ steps.version.outputs.tag }}-universal.dmg
+          ditto -c -k --sequesterRsrc --keepParent Spacemap.app "spacemap-${{ steps.version.outputs.tag }}-universal.zip"
 
       - name: Verify DMG architectures
         run: |
@@ -156,11 +156,14 @@ jobs:
           }
           verify_dmg spacemap-${{ steps.version.outputs.tag }}-arm64.dmg arm64
           verify_dmg spacemap-${{ steps.version.outputs.tag }}-x86_64.dmg x86_64
-          verify_dmg spacemap-${{ steps.version.outputs.tag }}-universal.dmg "arm64 x86_64"
+          rm -rf "$RUNNER_TEMP/unizip" && ditto -x -k "spacemap-${{ steps.version.outputs.tag }}-universal.zip" "$RUNNER_TEMP/unizip"
+          archs=$(lipo -info "$RUNNER_TEMP/unizip/Spacemap.app/Contents/MacOS/Spacemap")
+          echo "OK universal.zip → $archs"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "::error::universal.zip is missing an architecture"; exit 1; }
 
       - name: Generate checksums
         run: |
-          shasum -a 256 spacemap-*-arm64.dmg spacemap-*-x86_64.dmg spacemap-*-universal.dmg > checksums.txt
+          shasum -a 256 spacemap-*-arm64.dmg spacemap-*-x86_64.dmg spacemap-*-universal.zip > checksums.txt
           cat checksums.txt
 
       - name: Write the release notes
@@ -187,7 +190,7 @@ jobs:
       - name: Generate Sparkle appcast + signature
         env:
           VERSION: ${{ steps.version.outputs.tag }}
-          DMG_FILE: spacemap-${{ steps.version.outputs.tag }}-universal.dmg
+          DMG_FILE: spacemap-${{ steps.version.outputs.tag }}-universal.zip
           APPCAST_URL: https://wiggly-sheets.github.io/Spacemap/appcast.xml
           RELEASES_URL: https://github.com/wiggly-sheets/Spacemap/releases/download/v${{ steps.version.outputs.tag }}
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
@@ -195,13 +198,13 @@ jobs:
           SPARKLE_VERSION: "2.9.5"
           SPARKLE_SHA256: "015336b601493e05c237964954bff6191370003d94edefe663724c88840d73cc"
         run: |
-          DMG_SIZE=$(stat -f%z "spacemap-$VERSION-universal.dmg")
+          DMG_SIZE=$(stat -f%z "spacemap-$VERSION-universal.zip")
           export DMG_SIZE
           # Pinned Sparkle sign_update tool: version + SHA256 checked before unpack.
           curl -sSL --fail "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz" -o /tmp/Sparkle.tar.xz
           echo "${SPARKLE_SHA256}  /tmp/Sparkle.tar.xz" | shasum -a 256 -c -
           tar -xJ -f /tmp/Sparkle.tar.xz
-          printf '%s' "$SPARKLE_PRIVATE_KEY" | ./bin/sign_update --ed-key-file - -p "spacemap-$VERSION-universal.dmg" > sig.txt
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | ./bin/sign_update --ed-key-file - -p "spacemap-$VERSION-universal.zip" > sig.txt
           ED_SIGNATURE=$(tr -d '\r\n' < sig.txt)
           export ED_SIGNATURE
           test -n "$ED_SIGNATURE"
@@ -214,7 +217,7 @@ jobs:
           assets=(
             "spacemap-${{ steps.version.outputs.tag }}-arm64.dmg"
             "spacemap-${{ steps.version.outputs.tag }}-x86_64.dmg"
-            "spacemap-${{ steps.version.outputs.tag }}-universal.dmg"
+            "spacemap-${{ steps.version.outputs.tag }}-universal.zip"
             checksums.txt
             appcast.xml
           )
@@ -250,7 +253,7 @@ jobs:
           files: |
             spacemap-*-arm64.dmg
             spacemap-*-x86_64.dmg
-            spacemap-*-universal.dmg
+            spacemap-*-universal.zip
             checksums.txt
             appcast.xml
           fail_on_unmatched_files: true

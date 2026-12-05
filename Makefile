@@ -22,10 +22,10 @@ DMG_STAGE = dmgstage
 BUILD_ARM64 = .build/arm64-apple-macosx/release
 BUILD_X86_64 = .build/x86_64-apple-macosx/release
 # The disk images. The Homebrew tap downloads the arm64 and the x86_64
-# image; the universal image feeds the Sparkle appcast.
+# image; a universal zip of the same app feeds the Sparkle appcast.
 DMG_ARM   = $(APP_NAME)-$(VERSION)-arm64.dmg
 DMG_INTEL = $(APP_NAME)-$(VERSION)-x86_64.dmg
-DMG_UNIV  = $(APP_NAME)-$(VERSION)-universal.dmg
+SPARKLE_ZIP = $(APP_NAME)-$(VERSION)-universal.zip
 # Finder styling needs a GUI session, so CI skips the AppleScript pass.
 DMG_STYLE = $(if $(CI),--skip-jenkins,)
 # Sparkle public key for update verification (set via env or read from sparklesigner.pub)
@@ -52,7 +52,7 @@ RELEASE_VERSION := $(strip $(RELEASE))
 endif
 
 .PHONY: help build test verify app app-arm app-intel app-universal \
-	dmg dmg-arm dmg-intel dmg-universal release-artifacts release-notes release clean \
+	dmg dmg-arm dmg-intel sparkle-archive release-artifacts release-notes release clean \
 	install run dev uninstall config distconfig archive permissions \
 	install-cli uninstall-cli build-arm64 build-x86_64 build-universal \
 	app-arm64 app-x86_64 verify-localizations man \
@@ -76,7 +76,7 @@ help:
 		'  dmg                  Build the disk images the tap installs (arm64 and x86_64).' \
 		'  dmg-arm              Build spacemap-<version>-arm64.dmg from the arm64 bundle.' \
 		'  dmg-intel            Build spacemap-<version>-x86_64.dmg from the x86_64 bundle.' \
-		'  dmg-universal        Build spacemap-<version>-universal.dmg from the universal bundle.' \
+		'  sparkle-archive      Zip the universal bundle for the Sparkle appcast.' \
 		'  release-artifacts    Build the disk images and checksums.txt, then verify the checksums.' \
 		'  release-notes VERSION=x.y.z  Print the changelog section of a version.' \
 		'  release VERSION=x.y.z  Bump the changelog and version files, test, build, verify, commit and tag.' \
@@ -88,7 +88,7 @@ help:
 		'  Spacemap builds for Apple silicon (arm64), for Intel (x86_64) and universal.' \
 		'  The shipping bundle Spacemap.app is universal.' \
 		'  The tap installs a disk image per architecture, so `make dmg` builds the' \
-		'  arm64 and the x86_64 image. The universal image feeds the Sparkle appcast.' \
+		'  arm64 and the x86_64 image. A universal zip feeds the Sparkle appcast.' \
 		'  Signing stays ad-hoc: codesign --force --sign - --options runtime.' \
 		'  There is no Developer ID identity and no notarization.' \
 		'  CHANGELOG.md follows the shared shape and `make test` checks it.' \
@@ -181,7 +181,7 @@ _assemble:
 	/usr/libexec/PlistBuddy -c "Add :SUFeedURL string https://wiggly-sheets.github.io/Spacemap/appcast.xml" $(BUNDLE)/Contents/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :SUFeedURL https://wiggly-sheets.github.io/Spacemap/appcast.xml" $(BUNDLE)/Contents/Info.plist 2>/dev/null || true
 	@if [ -n "$(SPARKLE_PUBLIC_KEY)" ]; then \
 		/usr/libexec/PlistBuddy -c "Add :SUPublicEDKey string $(SPARKLE_PUBLIC_KEY)" $(BUNDLE)/Contents/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :SUPublicEDKey $(SPARKLE_PUBLIC_KEY)" $(BUNDLE)/Contents/Info.plist 2>/dev/null || true; \
-	elif [ "$(REQUIRE_SPARKLE_KEY)" = "1" ] || echo " $(MAKECMDGOALS) " | grep -Eq ' (release|archive|dmg|dmg-arm|dmg-arm64|dmg-intel|dmg-x86_64|dmg-universal|release-artifacts)( |$$)'; then \
+	elif [ "$(REQUIRE_SPARKLE_KEY)" = "1" ] || echo " $(MAKECMDGOALS) " | grep -Eq ' (release|archive|dmg|dmg-arm|dmg-arm64|dmg-intel|dmg-x86_64|sparkle-archive|release-artifacts)( |$$)'; then \
 		echo "ERROR: SPARKLE_PUBLIC_KEY is empty — set env or sparklesigner.pub (required for release builds)"; exit 1; \
 	else \
 		echo "warning: SPARKLE_PUBLIC_KEY is empty — skipping SUPublicEDKey (dev build only; release builds require it)"; \
@@ -289,7 +289,7 @@ verify:
 
 # Release entry points require the Sparkle key. The value reaches _assemble
 # via prerequisite inheritance plus explicit forwarding in app-* recipes.
-archive dmg dmg-arm dmg-intel dmg-universal: REQUIRE_SPARKLE_KEY = 1
+archive dmg dmg-arm dmg-intel sparkle-archive: REQUIRE_SPARKLE_KEY = 1
 
 archive: app
 	rm -rf $(STAGE) $(ARCHIVE)
@@ -308,8 +308,8 @@ archive: app
 	@echo "  3. Attach $(ARCHIVE)"
 	@echo "  4. No Homebrew step: wiggly-sheets/homebrew-tap renders its own cask from a template and follows the latest stable release"
 
-# The disk images the tap installs: one per architecture. The universal
-# image feeds the Sparkle appcast, not the tap.
+# The disk images the tap installs: one per architecture. Sparkle downloads
+# the universal zip instead, so there is one update for every Mac.
 dmg: dmg-arm dmg-intel
 
 dmg-arm: app-arm
@@ -323,8 +323,10 @@ dmg-intel: app-intel
 
 dmg-x86_64: dmg-intel
 
-dmg-universal: app-universal
-	@$(MAKE) _dmg INPUT=$(APP_BUNDLE) OUTPUT=$(DMG_UNIV)
+sparkle-archive: app-universal
+	rm -f $(SPARKLE_ZIP)
+	ditto -c -k --sequesterRsrc --keepParent $(APP_BUNDLE) $(SPARKLE_ZIP)
+	@echo "Sparkle archive: $(SPARKLE_ZIP)"
 
 _dmg:
 	@rm -rf $(DMG_STAGE)
@@ -428,8 +430,8 @@ permissions:
 
 # The files the tap expects: the disk images and the checksum file next to
 # them. The tap matches the asset by name, so the names never change.
-release-artifacts: dmg
-	@shasum -a 256 $(DMG_ARM) $(DMG_INTEL) > checksums.txt
+release-artifacts: dmg sparkle-archive
+	@shasum -a 256 $(DMG_ARM) $(DMG_INTEL) $(SPARKLE_ZIP) > checksums.txt
 	@shasum -a 256 -c checksums.txt
 	@echo "checksums.txt:"
 	@cat checksums.txt
