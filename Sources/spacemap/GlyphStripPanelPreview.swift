@@ -7,16 +7,22 @@ import AppKit
 /// usefulness.
 extension GlyphStripPanelController {
     func showSpacePreview(_ index: Int) {
+        // A scroll emits several events; reopening would flash and shrink.
+        if spacePreviewWindow != nil, previewSpaceIndex == index {
+            schedulePreviewDismiss()
+            return
+        }
         hideSpacePreview()
         guard let screen = panel?.screen ?? NSScreen.main,
               let strip = panel?.frame else { return }
+        previewSpaceIndex = index
 
-        let image = MainActor.assumeIsolated {
+        let image = previewCache[index] ?? MainActor.assumeIsolated {
             ThumbnailStore.shared.image(forSpace: index)
         }
         let maxWidth = min(480, screen.visibleFrame.width * 0.5)
         let maxHeight = min(320, screen.visibleFrame.height * 0.5)
-        let size = previewSize(for: image, maxWidth: maxWidth, maxHeight: maxHeight)
+        let size = previewSize(forSpace: index, maxWidth: maxWidth, maxHeight: maxHeight)
 
         let window = NSPanel(
             contentRect: NSRect(origin: .zero, size: size),
@@ -60,12 +66,19 @@ extension GlyphStripPanelController {
         window.setFrameOrigin(previewOrigin(size: size, strip: strip, screen: screen))
         window.orderFrontRegardless()
         spacePreviewWindow = window
-        if image == nil {
+        // A recent capture is shown at once and refreshed in the background.
+        let fresh = previewCacheDate[index].map { Date().timeIntervalSince($0) < 1 } ?? false
+        if !fresh {
             requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
         }
+        schedulePreviewDismiss()
+        if let image { previewCache[index] = image; previewCacheDate[index] = Date() }
+    }
 
-        // Stale screenshots are better than none, but a timed clear keeps the
-        // desktop free when the pointer moves on.
+    /// Stale screenshots are better than none, but a timed clear keeps the
+    /// desktop free when the pointer moves on.
+    private func schedulePreviewDismiss() {
+        spacePreviewTimer?.invalidate()
         spacePreviewTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.hideSpacePreview() }
         }
@@ -78,6 +91,7 @@ extension GlyphStripPanelController {
         spacePreviewPollTimer = nil
         spacePreviewWindow?.orderOut(nil)
         spacePreviewWindow = nil
+        previewSpaceIndex = nil
     }
 
     /// Captures this space on demand: the store is only filled while the HUD
@@ -107,18 +121,28 @@ extension GlyphStripPanelController {
                       let fresh = ThumbnailStore.shared.image(forSpace: index) else { return }
                 imageView?.image = fresh
                 label?.isHidden = true
+                self.previewCache[index] = fresh
+                self.previewCacheDate[index] = Date()
                 self.spacePreviewPollTimer?.invalidate()
                 self.spacePreviewPollTimer = nil
             }
         }
     }
 
-    private func previewSize(for image: NSImage?, maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
-        guard let image, image.size.width > 0, image.size.height > 0 else {
-            return CGSize(width: 320 * config.glyphStrip.previewScale, height: 200 * config.glyphStrip.previewScale)
+    /// Sized from the display's shape, not the image, so the card keeps its
+    /// size while the capture loads and does not shrink when one is reused.
+    private func previewSize(forSpace index: Int, maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
+        let frame = coordinator.state?.displayBounds(forSpace: index) ?? .zero
+        let aspect = frame.width > 0 && frame.height > 0 ? frame.width / frame.height : 1.6
+        let multiplier = config.glyphStrip.previewScale
+        var width = min(maxWidth, 480 * multiplier)
+        var height = width / aspect
+        let tallLimit = min(maxHeight, 320 * multiplier)
+        if height > tallLimit {
+            height = tallLimit
+            width = height * aspect
         }
-        let scale = min(maxWidth / image.size.width, maxHeight / image.size.height, 1)
-        return CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        return CGSize(width: width, height: height)
     }
 
     /// Under the strip on the top half of the screen, over it on the bottom.

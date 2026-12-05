@@ -57,6 +57,24 @@ extension ThumbnailCache {
     }
 
     /// Wallpaper capture guarded by one flag so callers can start it early.
+/// Desktop pictures rarely change, so one capture serves every preview that
+/// asks for the same display at the same size.
+actor DesktopCaptureCache {
+    static let shared = DesktopCaptureCache()
+    private var images: [String: CGImage] = [:]
+
+    nonisolated func key(for frame: ThumbnailCache.FrameKey, size: CGSize) -> String {
+        "\(frame.x),\(frame.y),\(frame.width)x\(frame.height)@\(Int(size.width))x\(Int(size.height))"
+    }
+
+    func image(for key: String) -> CGImage? { images[key] }
+
+    func store(_ image: CGImage, for key: String) {
+        if images.count > 8 { images.removeAll() }
+        images[key] = image
+    }
+}
+
     static func captureDesktopsIfNeeded(
         requests: [CaptureRequest],
         displays: [SCDisplay],
@@ -80,14 +98,26 @@ extension ThumbnailCache {
             }
             return (FrameKey(request.displayFrame), display, request.outputSize)
         }
-        return await withTaskGroup(
-            of: (FrameKey, CGImage?).self,
-            returning: [FrameKey: CGImage].self
+        var results: [FrameKey: CGImage] = [:]
+        var pending: [(FrameKey, SCDisplay, CGSize)] = []
+        for job in jobs {
+            let key = DesktopCaptureCache.shared.key(for: job.0, size: job.2)
+            if let cached = await DesktopCaptureCache.shared.image(for: key) {
+                results[job.0] = cached
+            } else {
+                pending.append(job)
+            }
+        }
+        guard !pending.isEmpty else { return results }
+        await withTaskGroup(
+            of: (FrameKey, CGSize, CGImage?).self,
+            returning: Void.self
         ) { group in
-            for job in jobs {
+            for job in pending {
                 group.addTask {
                     (
                         job.0,
+                        job.2,
                         await captureDesktop(
                             display: job.1,
                             size: job.2,
@@ -96,12 +126,14 @@ extension ThumbnailCache {
                     )
                 }
             }
-            var results: [FrameKey: CGImage] = [:]
-            for await (frame, image) in group {
-                if let image { results[frame] = image }
+            for await (frame, size, image) in group {
+                guard let image else { continue }
+                results[frame] = image
+                let key = DesktopCaptureCache.shared.key(for: frame, size: size)
+                await DesktopCaptureCache.shared.store(image, for: key)
             }
-            return results
         }
+        return results
     }
 
     static func captureDesktop(
