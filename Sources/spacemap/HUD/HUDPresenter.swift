@@ -91,6 +91,7 @@ final class HUDPresenter {
         guard !isVisible else { return }
         guard !isMissionControlActive() else { return }
         display.hide()
+        display.allowsPresentation = true
         generation += 1
         isVisible = true
         input.updateVisibility(true)

@@ -130,9 +130,7 @@ extension HUDDisplay {
         // and thumbnails never run here: they are expensive and can prompt for
         // screen-recording permission from a background launch.
         preloadIcons(for: state)
-        suppressPresentation = true
         render(state: state)
-        suppressPresentation = false
     }
 
     func refreshAndRender(state: GridState, force: Bool) {

@@ -71,7 +71,7 @@ actor DesktopCaptureCache {
 
     func store(_ image: CGImage, for key: String) {
         // Each entry is one full-display bitmap (tens of MB), so keep two.
-        if images.count > 2 { images.removeAll() }
+        if images.count >= 2 { images.removeAll() }
         images[key] = image
     }
 }

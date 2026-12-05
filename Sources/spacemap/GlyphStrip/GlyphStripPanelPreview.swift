@@ -120,6 +120,10 @@ extension GlyphStripPanelController {
         }
         previewSpaceIndex = nil
         previewShownAt = nil
+        // Full-resolution bitmaps are tens of megabytes each; a closed preview
+        // must not keep them.
+        previewCache.removeAll()
+        previewCacheDate.removeAll()
     }
 
     /// Captures this space on demand: the store is only filled while the HUD

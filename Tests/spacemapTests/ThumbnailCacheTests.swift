@@ -71,7 +71,8 @@ final class ThumbnailCacheTests: XCTestCase {
         )
 
         XCTAssertEqual(size, CGSize(width: 356, height: 200))
-        XCTAssertEqual(ThumbnailCache.maxConcurrentCaptures, 4)
+        XCTAssertEqual(ThumbnailCache.concurrentCaptureLimit(lowPowerMode: false), 4)
+        XCTAssertEqual(ThumbnailCache.concurrentCaptureLimit(lowPowerMode: true), 2)
     }
 
     func testCaptureRequestsIncludeHelperWindowsOnlyWhenConfigured() {

@@ -1,14 +1,37 @@
 import XCTest
 @testable import spacemap
 
-/// The encoder and decoder must agree on every key they write: a config that
-/// Spacemap saved must reload without repair and re-encode to the same bytes.
+/// Locks the written TOML to a checked-in file, so a key rename or a reordered
+/// line fails here instead of silently changing users' configs.
 final class ConfigGoldenRoundTripTests: XCTestCase {
-    func testWrittenConfigReloadsAndReencodesIdentically() throws {
+    private var fixtureURL: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .appendingPathComponent("Fixtures/config-golden.toml")
+    }
+
+    func testDefaultConfigWritesTheGoldenFile() throws {
+        let golden = try String(contentsOf: fixtureURL, encoding: .utf8)
+        XCTAssertEqual(
+            ConfigLoader.tomlConfigString(from: .default, includeHeaderComments: true),
+            golden
+        )
+    }
+
+    func testGoldenFileLoadsWithoutRepairAndReencodesToItself() throws {
+        let golden = try String(contentsOf: fixtureURL, encoding: .utf8)
+        let loaded = ConfigLoader.load(from: fixtureURL.path, silentMode: true)
+        XCTAssertFalse(loaded.needsRepair)
+        XCTAssertEqual(
+            ConfigLoader.tomlConfigString(from: loaded.config, includeHeaderComments: true),
+            golden
+        )
+    }
+
+    func testEditedConfigReloadsUnrepaired() throws {
         var config = SpacemapConfig.default
         config.cols = 5
         config.cellStyle = .hybrid
-        config.jumpToSpaceEnabled = true
         config.hudEntranceStyle = .grow
         config.spacePins = ["Safari": 3]
         config.spaceNames = [1: "Code", 4: "Chat"]
@@ -22,7 +45,9 @@ final class ConfigGoldenRoundTripTests: XCTestCase {
 
         let loaded = ConfigLoader.load(from: url.path, silentMode: true)
         XCTAssertFalse(loaded.needsRepair)
-        let second = ConfigLoader.tomlConfigString(from: loaded.config, includeHeaderComments: true)
-        XCTAssertEqual(first, second)
+        XCTAssertEqual(
+            ConfigLoader.tomlConfigString(from: loaded.config, includeHeaderComments: true),
+            first
+        )
     }
 }

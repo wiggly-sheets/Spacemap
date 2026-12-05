@@ -11,7 +11,8 @@ final class HUDDisplay {
     weak var delegate: HUDDisplayDelegate?
     /// Set while building the first panel at launch; it is laid out but
     /// never ordered on screen.
-    var suppressPresentation = false
+    /// Presentation only happens for a real show, never for warmup or an icon callback.
+    var allowsPresentation = false
 
     var panel: NSPanel?
     var displayPanels: [Int: NSPanel] = [:]
@@ -141,6 +142,7 @@ final class HUDDisplay {
     }
 
     func hide() {
+        allowsPresentation = false
         // Clear hover before hiding: no drop-target border may survive into
         // the next presentation. Panels/hosting views stay alive so the next
         // show does not rebuild the whole window tree.

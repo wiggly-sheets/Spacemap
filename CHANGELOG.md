@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Launch warmup no longer lets a late icon load present the HUD on its own, preview bitmaps are released when the preview closes, and the desktop capture cache keeps its stated two entries.
 - Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol, which now asks for that window alone so the dock, menu bar and Spacemap's own preview stay out. This covers HUD thumbnails and the glyph strip preview.
 
 ## [2.3.0] - 2026-12-04
@@ -257,5 +258,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dragging from the menu-bar glyph strip now survives the status item's own early mouse-up. The gesture finishes on the real release, so space reorders and app moves reach their destination.
 - After a sketchybar-app-font update, Spacemap restarts when the strip had already loaded a face. CoreText pins the old face by PostScript name, so an in-place swap drew the previous release's glyph shapes.
 - The HUD and glyph strip now notice a window moving to another space. yabai emits no signal for `window --space`, so a lightweight window-to-space fingerprint is polled twice a second and triggers a refresh on change.
-- Permission checks no longer run on the main thread. TCC can stall while Spacemap is removed from Device Control & Access; the probe times out and tears its event taps down instead of freezing every click and key. Event taps are disabled before their run-loop source is detached, and a revoked HUD tap relaunches Spacemap so the WindowServer always releases the old tap.
-- The HUD no longer swallows every key while visible. It captures only key presses it acts on, so a stale or revoked Accessibility tap cannot lock out the keyboard.

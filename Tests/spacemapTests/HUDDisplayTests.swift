@@ -263,12 +263,20 @@ final class HUDDisplayTests: XCTestCase {
         config.cellStyle = .thumbnails
         hudDisplay.updateConfig(config)
 
-        hudDisplay.prewarm(state: cannedState(config: config, spaces: [
+        let state = cannedState(config: config, spaces: [
             YabaiSpace(id: 1, index: 1, display: 1, hasFocus: true, isVisible: true, label: nil)
-        ]))
+        ])
+        hudDisplay.prewarm(state: state)
 
         XCTAssertEqual(hudDisplay.thumbnailRefreshCount, 0,
             "launch warmup must not run ScreenCaptureKit captures")
+        XCTAssertFalse(hudDisplay.panel?.isVisible ?? false,
+            "launch warmup must not order the HUD on screen")
+
+        // A cold icon landing calls back through updateState after warmup.
+        hudDisplay.updateState(state)
+        XCTAssertFalse(hudDisplay.panel?.isVisible ?? false,
+            "an icon callback must not present a HUD that was never shown")
     }
 
     func testNormalizedPositionRoundTripsExactlyThroughCustomPoint() throws {

@@ -9,21 +9,21 @@ extension YabaiClientImpl {
             return GridState(config: config, spaces: [], windows: [], displayBounds: displayBounds, focusedIndex: nil)
         }
         // Spaces and windows are separate yabai processes, so run them at the
-        // same time. Cached snapshots keep the last good result when a query
-        // fails, so a transient timeout never publishes an empty grid.
+        // same time. A failed query falls back to the cached snapshot, which
+        // is only empty once that snapshot is older than the stale window.
         let box = SnapshotBox()
         let group = DispatchGroup()
         group.enter()
         DispatchQueue.global(qos: .userInitiated).async {
+            defer { group.leave() }
             let spaces = (try? self.cachedSpaces()) ?? []
             box.setSpaces(spaces)
-            group.leave()
         }
         group.enter()
         DispatchQueue.global(qos: .userInitiated).async {
+            defer { group.leave() }
             let windows = (try? self.cachedWindows()) ?? []
             box.setWindows(windows)
-            group.leave()
         }
         group.wait()
         PerfLog.mark("grid-snapshot")
