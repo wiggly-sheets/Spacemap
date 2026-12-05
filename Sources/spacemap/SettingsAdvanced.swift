@@ -12,8 +12,6 @@ struct SettingsAdvanced: View {
     /// Writes a debounced edit before the config file is read or replaced.
     let flush: () -> Void
 
-    @State private var hasAccessibility = SystemPermissions.hasAccessibility
-    @State private var hasScreenRecording = SystemPermissions.hasScreenRecording
     @State private var presets = ConfigPresetStore.shared.names()
     @State private var activePreset = ConfigPresetStore.shared.activeName
     @State private var selectedPreset = ConfigPresetStore.shared.names().first ?? ""
@@ -36,50 +34,6 @@ struct SettingsAdvanced: View {
     }
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Permissions", help: "After changing a permission, come back here; the status refreshes. macOS prompts once, then opens System Settings.\nScreen Recording is checked at launch. Relaunch after granting it or thumbnails stay empty.").settingsAnchor("advanced.permissions")) {
-            VStack(alignment: .leading, spacing: 12) {
-                PermissionRow(
-                    title: SystemPermissions.accessibilityTitle,
-                    detail: "Needed for hotkeys and window dragging.",
-                    isGranted: hasAccessibility,
-                    request: {
-                        SystemPermissions.requestAccessibility()
-                        PermissionDragWindowController.shared.show()
-                        refresh()
-                    },
-                    openSettings: {
-                        SystemPermissions.openAccessibilitySettings()
-                        PermissionDragWindowController.shared.show()
-                    }
-                )
-
-                PermissionRow(
-                    title: "Screen Recording",
-                    detail: "Needed for thumbnail cells. Without it, thumbnails stay empty.",
-                    isGranted: hasScreenRecording,
-                    request: {
-                        SystemPermissions.requestScreenRecordingOrOpenSettings()
-                        PermissionDragWindowController.shared.show(.screenRecording)
-                        refresh()
-                    },
-                    openSettings: {
-                        SystemPermissions.openScreenRecordingSettings()
-                        PermissionDragWindowController.shared.show(.screenRecording)
-                    }
-                )
-
-
-                Button("Relaunch Spacemap") {
-                    SystemPermissions.relaunch()
-                }
-                .liquidGlassButtonStyle()
-            }
-            .padding(.vertical, 4)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            refresh()
-        }
-
         Section(header: SettingsSectionHeader(title: "Diagnostics", help: "Confirms yabai is running and its signals can reach Spacemap's Unix socket.\nRegular app windows are always shown, whether tiled or floating.").settingsAnchor("advanced.diagnostics")) {
             VStack(alignment: .leading, spacing: 12) {
                 DiagnosticStatusRow(title: "Yabai Process", isHealthy: isYabaiHealthy)
@@ -151,11 +105,6 @@ struct SettingsAdvanced: View {
             }
             .padding(.vertical, 4)
         }
-    }
-
-    private func refresh() {
-        hasAccessibility = SystemPermissions.hasAccessibility
-        hasScreenRecording = SystemPermissions.hasScreenRecording
     }
 
     // MARK: - Config presets
@@ -259,36 +208,3 @@ struct SettingsAdvanced: View {
     }
 }
 
-private struct PermissionRow: View {
-    let title: String
-    let detail: String
-    let isGranted: Bool
-    let request: () -> Void
-    let openSettings: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: isGranted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundColor(isGranted ? .green : .orange)
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                Spacer()
-                Text(isGranted ? "Granted" : "Not Granted")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-            }
-            Text(detail)
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                Button(isGranted ? "Open System Settings" : "Request Permission", action: isGranted ? openSettings : request)
-                if !isGranted {
-                    Button("Open System Settings", action: openSettings)
-                }
-            }
-            .liquidGlassButtonStyle()
-        }
-    }
-}

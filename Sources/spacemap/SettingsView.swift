@@ -103,7 +103,7 @@ struct SettingsView: View {
             Form {
                 switch selectedSection {
             case .general:
-                behaviorPane(.general)
+                behaviorPane(.general); SettingsPermissions()
 
             case .spaces:
                 SettingsGrid(

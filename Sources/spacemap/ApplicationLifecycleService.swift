@@ -57,6 +57,8 @@ final class ApplicationLifecycleService {
     private var socketListener: SocketListener?
     private var settingsObserver: NSObjectProtocol?
     private var currentConfig: SpacemapConfig?
+    /// Read before anything writes a config, so only a true first run gets onboarding.
+    private let isFirstLaunch = !FileManager.default.fileExists(atPath: ConfigStore.configPath)
     private let signalRegistrationCoordinator = YabaiSignalRegistrationCoordinator()
     private var windowSpaceTimer: Timer?
     private var windowSpaceSignature: String?
@@ -135,19 +137,38 @@ final class ApplicationLifecycleService {
 
             self.setupSettingsObserver()
 
-            if !SystemPermissions.hasAccessibility {
-                SystemPermissions.requestAccessibility()
-                // Show the privacy pane before the drag helper so the icon has
-                // a visible target. The legacy anchor still resolves on macOS 27,
-                // where the pane is titled Device Control and Data Access.
-                SystemPermissions.openAccessibilitySettings()
-                PermissionDragWindowController.shared.show()
-            }
+            if self.isFirstLaunch {
+                OnboardingWindowController.shared.show(
+                    config: config,
+                    onFinish: { [weak self] hotkey, cols, cellStyle, jump in
+                        guard let self else { return }
+                        var updated = config
+                        if let parsed = Hotkey.parseHotkey(hotkey) { updated.hotkey = parsed }
+                        updated.cols = cols
+                        updated.cellStyle = cellStyle
+                        updated.jumpToSpaceEnabled = jump
+                        ConfigStore.saveConfig(updated)
+                        self.currentConfig = updated
+                        self.services.restartHotkeys(config: updated)
+                        self.hud.reloadConfig()
+                    },
+                    onLater: {}
+                )
+            } else {
+                if !SystemPermissions.hasAccessibility {
+                    SystemPermissions.requestAccessibility()
+                    // Show the privacy pane before the drag helper so the icon has
+                    // a visible target. The legacy anchor still resolves on macOS 27,
+                    // where the pane is titled Device Control and Data Access.
+                    SystemPermissions.openAccessibilitySettings()
+                    PermissionDragWindowController.shared.show()
+                }
 
-            if config.cellStyle == .thumbnails, !SystemPermissions.hasScreenRecording {
-                SystemPermissions.requestScreenRecording()
-                SystemPermissions.openScreenRecordingSettings()
-                PermissionDragWindowController.shared.show(.screenRecording)
+                if config.cellStyle == .thumbnails, !SystemPermissions.hasScreenRecording {
+                    SystemPermissions.requestScreenRecording()
+                    SystemPermissions.openScreenRecordingSettings()
+                    PermissionDragWindowController.shared.show(.screenRecording)
+                }
             }
 
             AccessibilityHealthMonitor.shared.start()

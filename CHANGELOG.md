@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- First launch opens a four step setup: permissions, HUD hotkey, grid columns and cell style, and number-key jumps. Accessibility must be granted to continue; Screen Recording is optional and can be granted later from thumbnails or a space preview. "Set Up Later" skips the rest.
 - HUD space cells take configurable mouse actions: left click (default Focus Space), right click and middle click can each be None, Focus Space, Destroy Space, Move Focused Window Here, Merge Windows, Toggle Fullscreen, Float Window or Balance Windows. Settings > HUD > Space Clicks sets them.
 - Screen Recording requests show the same draggable Spacemap icon helper when it is needed: switching to Thumbnails cells, launching with Thumbnails already set, or the first glyph strip preview, as Accessibility, labelled for the Screen Recording pane, on a borderless glass card that appears even when macOS approves without a prompt. The helper is a borderless glass card instead of a titled grey window, and it now appears even when macOS approves the request without showing its own prompt.
 - Glyph strip scroll bindings (`scrollUpAction`, `scrollDownAction`) and a `previewSpace` action that floats that space's screenshot beside the strip, below it near the menu bar and above it near the bottom of the screen. The preview captures that space at the display's full pixel size and on demand, so it works without opening the HUD in Thumbnails style, and choosing a Preview Space action asks for Screen Recording when it is missing. Preview Size scales it from half to double, and a missed window capture is retried once against a fresh window list so a space no longer renders empty. One two-finger swipe or wheel notch performs one action, so scrolling again on the same space reliably hides the open preview, while the timeout still closes it when untouched, the card keeps one size while loading, and the desktop picture is cached so repeat previews skip that capture.
@@ -45,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Permissions move to Settings > General, since first run depends on them. Settings search also names the group a result sits in, and Hotkeys > Global and App is now Global Shortcuts.
 - Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. Settings is regrouped by purpose: Space Pins and Space Templates move to Spaces > Rules, HUD splits into Appearance, Interaction, Motion, Search and Feedback, and vague titles are renamed (Position, Cell Style, Menu Bar Icon, Configuration).
 - On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
 - Settings > Grid lists every shape for the Max Spaces count, including ragged ones written out in full ("4×1 + 3" for 7 spaces at 4 columns), and rows follow the real space count instead of forming a forced 7×1. A new Max Spaces value starts close to square.

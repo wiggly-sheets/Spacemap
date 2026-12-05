@@ -82,7 +82,7 @@ struct SettingsSidebar: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(subsection.title)
                     .font(.system(size: 13))
-                Text(section.rawValue)
+                Text("\(section.rawValue) · \(subsection.group)")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }

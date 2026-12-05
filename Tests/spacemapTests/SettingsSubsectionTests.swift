@@ -21,6 +21,11 @@ final class SettingsSubsectionTests: XCTestCase {
         ])
     }
 
+    func testPermissionsLiveInGeneral() {
+        XCTAssertTrue(SettingsView.SidebarSection.general.subsections.map(\.id).contains("general.permissions"))
+        XCTAssertFalse(SettingsView.SidebarSection.advanced.subsections.map(\.id).contains("advanced.permissions"))
+    }
+
     func testSpacesPaneOwnsPinsAndTemplates() {
         let spaces = SettingsView.SidebarSection.spaces.subsections.map(\.id)
         XCTAssertTrue(spaces.contains("behavior.spacePins"))
