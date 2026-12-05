@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The setup window is restyled: a step header with progress, card rows for each permission, a monospaced hotkey field, a live column preview with a segmented cell style picker, and number keys shown as keycaps. The title bar is hidden so the content fills the window.
 - Permissions move to Settings > General, since first run depends on them. Settings search also names the group a result sits in, and Hotkeys > Global and App is now Global Shortcuts.
 - Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. Settings is regrouped by purpose: Space Pins and Space Templates move to Spaces > Rules, HUD splits into Appearance, Interaction, Motion, Search and Feedback, and vague titles are renamed (Position, Cell Style, Menu Bar Icon, Configuration).
 - On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.

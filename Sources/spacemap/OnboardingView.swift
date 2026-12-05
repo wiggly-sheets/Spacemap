@@ -15,6 +15,8 @@ struct OnboardingView: View {
     @State private var hasAccessibility = SystemPermissions.hasAccessibility
     @State private var hasScreenRecording = SystemPermissions.hasScreenRecording
 
+    private let steps = ["Permissions", "Hotkey", "Grid", "Keyboard"]
+
     init(
         config: SpacemapConfig,
         onFinish: @escaping (String, Int, CellStyle, Bool) -> Void,
@@ -30,74 +32,152 @@ struct OnboardingView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Welcome to Spacemap")
-                    .font(.system(size: 22, weight: .semibold))
-                Text("A few choices now; everything stays editable in Settings.")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-            }
+        VStack(spacing: 0) {
+            header
+                .padding(.horizontal, 28)
+                .padding(.top, 24)
+                .padding(.bottom, 20)
 
-            HStack(spacing: 6) {
-                ForEach(0..<4, id: \.self) { index in
-                    Capsule()
-                        .fill(index == step ? Color.accentColor : Color.secondary.opacity(0.25))
-                        .frame(width: index == step ? 22 : 8, height: 4)
-                }
-                Spacer()
-            }
+            Divider().opacity(0.6)
 
-            Group {
-                switch step {
-                case 0: permissionsStep
-                case 1: hotkeyStep
-                case 2: gridStep
-                default: numbersStep
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-
-            HStack {
-                Button("Set Up Later") { onLater() }
-                    .buttonStyle(.link)
-                Spacer()
-                if step > 0 {
-                    Button("Back") { step -= 1 }
-                }
-                if step < 3 {
-                    Button("Continue") { step += 1 }
-                        .keyboardShortcut(.defaultAction)
-                        .disabled(step == 0 && !hasAccessibility)
-                } else {
-                    Button("Finish") {
-                        onFinish(hotkey, cols, cellStyle, jumpToSpace)
+            ScrollView {
+                Group {
+                    switch step {
+                    case 0: permissionsStep
+                    case 1: hotkeyStep
+                    case 2: gridStep
+                    default: numbersStep
                     }
-                    .keyboardShortcut(.defaultAction)
                 }
+                .padding(.horizontal, 28)
+                .padding(.vertical, 22)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .id(step)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: 10)),
+                    removal: .opacity
+                ))
             }
+
+            Divider().opacity(0.6)
+
+            footer
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
         }
-        .padding(24)
-        .frame(width: 540, height: 420)
+        .frame(width: 600, height: 480)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .animation(.easeInOut(duration: 0.18), value: step)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             hasAccessibility = SystemPermissions.hasAccessibility
             hasScreenRecording = SystemPermissions.hasScreenRecording
         }
     }
 
-    private var permissionsStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Permissions")
-                .font(.system(size: 15, weight: .semibold))
-            Text("Accessibility is required: hotkeys, window dragging and the HUD need it. Screen Recording is optional and only used for thumbnails and previews.")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    // MARK: Chrome
 
-            permissionRow(
+    private var header: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "rectangle.split.2x1.fill")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 42, height: 42)
+                .background(
+                    LinearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.72)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+                )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("SPACEMAP")
+                    .font(.system(size: 10, weight: .semibold))
+                    .tracking(1.4)
+                    .foregroundStyle(.tertiary)
+                Text(steps[step])
+                    .font(.system(size: 20, weight: .semibold))
+            }
+
+            Spacer()
+
+            Text("Step \(step + 1) of \(steps.count)")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(.quaternary.opacity(0.5), in: Capsule())
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 12) {
+            Button("Set Up Later") { onLater() }
+                .buttonStyle(.link)
+                .font(.system(size: 12))
+
+            Spacer()
+
+            HStack(spacing: 6) {
+                ForEach(0..<steps.count, id: \.self) { index in
+                    Circle()
+                        .fill(index == step ? Color.accentColor : Color.secondary.opacity(0.28))
+                        .frame(width: 6, height: 6)
+                }
+            }
+            .padding(.trailing, 6)
+
+            if step > 0 {
+                Button("Back") { step -= 1 }
+                    .controlSize(.large)
+            }
+
+            if step < steps.count - 1 {
+                Button("Continue") { step += 1 }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(step == 0 && !hasAccessibility)
+            } else {
+                Button("Finish") { onFinish(hotkey, cols, cellStyle, jumpToSpace) }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    private func stepIntro(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 2)
+    }
+
+    private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(.separator.opacity(0.5), lineWidth: 1)
+            )
+    }
+
+    // MARK: Steps
+
+    private var permissionsStep: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            stepIntro("Spacemap needs Accessibility for hotkeys, window dragging and the HUD. Screen Recording is optional and only used for thumbnails and previews.")
+            permissionCard(
                 title: SystemPermissions.accessibilityTitle,
+                detail: "Hotkeys, window dragging and the HUD",
+                badge: "Required",
                 granted: hasAccessibility,
-                detail: "Required",
+                accent: .accentColor,
                 request: {
                     SystemPermissions.requestAccessibility()
                     PermissionDragWindowController.shared.show()
@@ -107,95 +187,171 @@ struct OnboardingView: View {
                     PermissionDragWindowController.shared.show()
                 }
             )
-
-            permissionRow(
+            permissionCard(
                 title: "Screen Recording",
+                detail: "Thumbnail cells and glyph strip previews",
+                badge: "Optional",
                 granted: hasScreenRecording,
-                detail: "Optional",
-                request: {
-                    SystemPermissions.requestScreenRecordingOrOpenSettings()
-                },
-                settings: {
-                    SystemPermissions.requestScreenRecordingOrOpenSettings()
-                }
+                accent: .secondary,
+                request: { SystemPermissions.requestScreenRecordingOrOpenSettings() },
+                settings: { SystemPermissions.requestScreenRecordingOrOpenSettings() }
             )
+            if !hasAccessibility {
+                Label("Turn on Spacemap in System Settings, then come back here.", systemImage: "info.circle")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
+            }
         }
     }
 
     private var hotkeyStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Show the HUD")
-                .font(.system(size: 15, weight: .semibold))
-            Text("Press this anywhere to open the space grid. Leave ctrl+space if that is already taken by another app.")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            TextField("ctrl+space", text: $hotkey)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 220)
+            stepIntro("Press this combination anywhere to open the space grid. If another app already uses ctrl+space, record something else.")
+            card {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("SHOW THE HUD")
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(1.1)
+                        .foregroundStyle(.tertiary)
+                    TextField("ctrl+space", text: $hotkey)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 16, weight: .medium, design: .monospaced))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+            }
+            Label("Leave it empty for no hotkey; the menu bar icon still opens it.", systemImage: "keyboard")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
         }
     }
 
     private var gridStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Grid")
-                .font(.system(size: 15, weight: .semibold))
-            Stepper("Columns: \(cols)", value: $cols, in: 1...8)
-                .frame(width: 220)
-            Picker("Cells", selection: $cellStyle) {
-                Text("Rects").tag(CellStyle.rects)
-                Text("Hybrid").tag(CellStyle.hybrid)
-                Text("Icons").tag(CellStyle.icons)
-                Text("Thumbnails").tag(CellStyle.thumbnails)
-                Text("Simple").tag(CellStyle.simple)
+            stepIntro("Pick how many spaces sit in a row. Rows grow as you add spaces, so nothing is hidden.")
+            card {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        Text("Columns")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
+                        Stepper(value: $cols, in: 1...8) {
+                            Text("\(cols)")
+                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .frame(minWidth: 18)
+                        }
+                        .fixedSize()
+                    }
+                    HStack(spacing: 4) {
+                        ForEach(0..<cols, id: \.self) { _ in
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(Color.accentColor.opacity(0.22))
+                                .frame(width: 20, height: 14)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                        .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1)
+                                )
+                        }
+                    }
+                    Divider().opacity(0.5)
+                    Picker("Cells", selection: $cellStyle) {
+                        Text("Rects").tag(CellStyle.rects)
+                        Text("Hybrid").tag(CellStyle.hybrid)
+                        Text("Icons").tag(CellStyle.icons)
+                        Text("Thumbnails").tag(CellStyle.thumbnails)
+                        Text("Simple").tag(CellStyle.simple)
+                    }
+                    .pickerStyle(.segmented)
+                }
             }
-            .frame(width: 260)
-            Text("Rows follow the number of spaces: extra spaces add a row.")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
+            Label("Thumbnails need Screen Recording; the other styles do not.", systemImage: "rectangle.on.rectangle")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
         }
     }
 
     private var numbersStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Keyboard")
-                .font(.system(size: 15, weight: .semibold))
-            Toggle("Jump to spaces with number keys", isOn: $jumpToSpace)
-                .frame(width: 320)
-            Text("Press 1 to 9 while the HUD is open. You can change this and add named jumps later.")
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            stepIntro("Jump straight to a space without aiming. Numbers stay inactive unless you turn this on.")
+            card {
+                VStack(alignment: .leading, spacing: 12) {
+                    Toggle(isOn: $jumpToSpace) {
+                        Text("Jump with number keys")
+                            .font(.system(size: 12, weight: .medium))
+                    }
+                    .toggleStyle(.switch)
+                    HStack(spacing: 6) {
+                        ForEach(1...5, id: \.self) { number in
+                            Text("\(number)")
+                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                                .frame(width: 26, height: 24)
+                                .background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                                .opacity(jumpToSpace ? 1 : 0.4)
+                        }
+                        Text("…")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Label("Named jumps and window search are set up later in Settings.", systemImage: "textformat")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
         }
     }
 
-    private func permissionRow(
+    private func permissionCard(
         title: String,
-        granted: Bool,
         detail: String,
+        badge: String,
+        granted: Bool,
+        accent: Color,
         request: @escaping () -> Void,
         settings: @escaping () -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: granted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundColor(granted ? .green : .orange)
-                Text(title).font(.system(size: 13, weight: .semibold))
-                Text(detail).font(.system(size: 11)).foregroundColor(.secondary)
-                Spacer()
-                Text(granted ? "Granted" : "Not Granted")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
-            HStack(spacing: 8) {
-                Button(granted ? "Open System Settings" : "Request", action: request)
-                if granted {
-                    Button("Open System Settings", action: settings)
-                } else {
-                    Button("Open System Settings", action: settings)
+        card {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: granted ? "checkmark.circle.fill" : "circle.dashed")
+                    .font(.system(size: 18))
+                    .foregroundStyle(granted ? Color.green : accent)
+                    .padding(.top, 1)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text(title)
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(badge.uppercased())
+                            .font(.system(size: 9, weight: .semibold))
+                            .tracking(0.6)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.quaternary.opacity(0.45), in: Capsule())
+                        Spacer()
+                        if granted {
+                            Text("Granted")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.green)
+                        }
+                    }
+                    Text(detail)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
                 }
             }
-            .liquidGlassButtonStyle()
+            HStack(spacing: 8) {
+                Button(granted ? "Review in System Settings" : "Open System Settings", action: settings)
+                    .controlSize(.small)
+                if !granted {
+                    Button("Request", action: request)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                }
+            }
+            .padding(.leading, 30)
+            .padding(.top, 8)
         }
     }
 }
