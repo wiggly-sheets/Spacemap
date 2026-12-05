@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Wash (9), Vivid (2), Deep (6), Muted (4) — names describe the tint, not a colour, and only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Vivid for tinted; a saved number outside the list still applies and shows as Custom. The Tinted Material selector is gone: clear and regular materials render identically under a tint on macOS 27, so the saved `glassTintedMaterial` value is accepted but has no visible effect.
 
 ### Fixed
+
+- Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol. This covers HUD thumbnails and the glyph strip preview.
 - Clicking a drawn placeholder cell creates the missing spaces first when Create Missing Spaces on Jumps is on, then focuses the one clicked.
 - Window search keeps the HUD open until you confirm a match or press Escape; it no longer disappears on the auto-hide timeout while you are still typing.
 - Arrows that land on a drawn placeholder cell create that space when Create Missing Spaces is on, instead of silently doing nothing.

@@ -175,6 +175,12 @@ actor DesktopCaptureCache {
                 configuration: config
             )
         } catch {
+            if let legacy = Self.legacyWindowImage(windowID: window.windowID) {
+                NSLog(
+                    "spacemap/ThumbnailCache: window \(window.windowID) captured from another space"
+                )
+                return legacy
+            }
             NSLog(
                 "spacemap/ThumbnailCache: window \(window.windowID) capture error: " +
                 error.localizedDescription
