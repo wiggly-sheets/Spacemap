@@ -7,15 +7,21 @@ import AppKit
 /// usefulness.
 extension GlyphStripPanelController {
     func showSpacePreview(_ index: Int) {
-        // A scroll emits several events; reopening would flash and shrink.
+        // One gesture emits a burst of wheel events: keep the card open for
+        // them, but a later scroll on the same space means "hide".
         if spacePreviewWindow != nil, previewSpaceIndex == index {
-            schedulePreviewDismiss()
+            if let shown = previewShownAt, Date().timeIntervalSince(shown) < 0.35 {
+                schedulePreviewDismiss()
+            } else {
+                hideSpacePreview()
+            }
             return
         }
         hideSpacePreview()
         guard let screen = panel?.screen ?? NSScreen.main,
               let strip = panel?.frame else { return }
         previewSpaceIndex = index
+        previewShownAt = Date()
 
         let image = previewCache[index] ?? MainActor.assumeIsolated {
             ThumbnailStore.shared.image(forSpace: index)
@@ -92,6 +98,7 @@ extension GlyphStripPanelController {
         spacePreviewWindow?.orderOut(nil)
         spacePreviewWindow = nil
         previewSpaceIndex = nil
+        previewShownAt = nil
     }
 
     /// Captures this space on demand: the store is only filled while the HUD
