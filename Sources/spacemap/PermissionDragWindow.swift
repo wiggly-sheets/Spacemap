@@ -9,7 +9,7 @@ enum PermissionDragKind {
 
     var instruction: String {
         switch self {
-        case .accessibility: return "Drag into Accessibility"
+        case .accessibility: return "Drag into \(SystemPermissions.accessibilityTitle)"
         case .screenRecording: return "Drag into Screen Recording"
         }
     }

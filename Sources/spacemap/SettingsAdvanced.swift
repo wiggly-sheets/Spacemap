@@ -39,8 +39,8 @@ struct SettingsAdvanced: View {
         Section(header: SettingsSectionHeader(title: "Permissions", help: "After changing a permission, come back here; the status refreshes. macOS prompts once, then opens System Settings.\nScreen Recording is checked at launch. Relaunch after granting it or thumbnails stay empty.").settingsAnchor("advanced.permissions")) {
             VStack(alignment: .leading, spacing: 12) {
                 PermissionRow(
-                    title: "Accessibility",
-                    detail: "Needed for hotkeys and window dragging. macOS 27 shows this as Device Control & Access.",
+                    title: SystemPermissions.accessibilityTitle,
+                    detail: "Needed for hotkeys and window dragging.",
                     isGranted: hasAccessibility,
                     request: {
                         SystemPermissions.requestAccessibility()

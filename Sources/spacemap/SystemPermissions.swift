@@ -43,6 +43,12 @@ enum SystemPermissions {
         }
     }
 
+    /// macOS 27 renamed the Accessibility pane.
+    static var accessibilityTitle: String {
+        if #available(macOS 27.0, *) { return "Device Control and Data Access" }
+        return "Accessibility"
+    }
+
     /// Shows the system prompt when macOS has not asked yet. Returns the
     /// current trust value, which stays false until the user grants it.
     @discardableResult

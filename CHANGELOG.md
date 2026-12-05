@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed
+
+- On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
 - Settings > Grid lists every shape for the Max Spaces count, including ragged ones written out in full ("4×1 + 3" for 7 spaces at 4 columns), and rows follow the real space count instead of forming a forced 7×1. A new Max Spaces value starts close to square.
 - The HUD grows rows instead of hiding spaces. `maxSpaces` still picks the default shape, but every space yabai reports is shown, up to 16: 10 spaces at 4 columns now render three rows rather than dropping spaces 9 and 10.
 - Settings help no longer takes a row of its own: every note hangs off an info marker beside the control's label or the section title, and the text follows the current choice where it depends on one. Hover shows the tooltip, click pins it. Most texts are shorter.
