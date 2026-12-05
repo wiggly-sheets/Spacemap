@@ -50,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol. This covers HUD thumbnails and the glyph strip preview.
+- Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol, which now asks for that window alone so the dock, menu bar and Spacemap's own preview stay out. This covers HUD thumbnails and the glyph strip preview.
 - Clicking a drawn placeholder cell creates the missing spaces first when Create Missing Spaces on Jumps is on, then focuses the one clicked.
 - Window search keeps the HUD open until you confirm a match or press Escape; it no longer disappears on the auto-hide timeout while you are still typing.
 - Arrows that land on a drawn placeholder cell create that space when Create Missing Spaces is on, instead of silently doing nothing.

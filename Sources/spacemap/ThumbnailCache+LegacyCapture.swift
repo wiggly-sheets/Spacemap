@@ -7,7 +7,7 @@ extension ThumbnailCache {
     /// (-3811), so a window on another space falls back to this symbol, which
     /// the SDK hides but the system still exports.
     static func legacyWindowImage(windowID: CGWindowID) -> CGImage? {
-        legacyCaptureImage?(.null, 1, windowID, 8)?.takeRetainedValue()
+        legacyCaptureImage?(.null, 8, windowID, 9)?.takeRetainedValue()
     }
 
     private static let legacyCaptureImage: LegacyCapture? = {
