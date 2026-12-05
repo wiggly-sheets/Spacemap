@@ -24,5 +24,5 @@ done
 echo "avg CPU: $(echo "scale=2; $cpu_total / $samples" | bc)%"
 echo "peak RSS: $(echo "scale=1; $rss_peak / 1024" | bc) MB"
 echo
-echo "HUD marks from the last minute (needs SPACEMAP_PERF=1 before launch):"
-log show --last 1m --style compact --predicate 'eventMessage CONTAINS "spacemap/perf"' 2>/dev/null | tail -20 || true
+echo "HUD marks (needs SPACEMAP_PERF=1 before launch):"
+cat "${TMPDIR%/}/spacemap-perf.log" 2>/dev/null | tail -20 || echo "no marks recorded"

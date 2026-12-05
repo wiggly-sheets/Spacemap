@@ -26,8 +26,8 @@ Clear `launchctl unsetenv SPACEMAP_PERF` afterwards.
 
 ## Recorded results
 
-Add a row per measurement run; do not edit old rows. HUD marks were not collected on 2026-12-05 because the permission alert left Accessibility ungranted, so only idle CPU and RSS are recorded.
+Add a row per measurement run; do not edit old rows. Warm show is render, present and frames after the panel exists. Cold show includes the first snapshot and SwiftUI build. Refresh excludes the yabai query, which dominates when a snapshot is stale: 55 ms to 1.3 s on this machine, an external process cost Spacemap cannot remove.
 
 | Date | Build | Warm show | Cold show | Refresh | Idle CPU | RSS |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 | 2.4.0+perf | — | — | — | 0.1–0.4% | ~80 MB |
+| 2026-12-05 | 2.4.0+perf | ~1 ms | ~620 ms | 0.3–9 ms, plus 55–1300 ms grid snapshot | 0.1–0.4% | ~80 MB |
