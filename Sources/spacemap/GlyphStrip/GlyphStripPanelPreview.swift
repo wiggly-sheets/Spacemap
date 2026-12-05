@@ -2,32 +2,45 @@ import AppKit
 
 /// One space's screenshot, floating next to the strip.
 ///
-/// Lives in its own borderless panel so it never steals focus and never
-/// resizes the strip. Dismisses itself so a preview cannot outlive its
-/// usefulness.
-extension GlyphStripPanelController {
-    func showSpacePreview(_ index: Int) {
+/// Owns its panel, timers and reopen policy, so the strip controller only
+/// forwards a space index instead of carrying ten preview fields.
+final class SpacePreviewController {
+    private weak var owner: GlyphStripPanelController?
+    private var window: NSPanel?
+    private var dismissTimer: Timer?
+    private var pollTimer: Timer?
+    private var spaceIndex: Int?
+    private var shownAt: Date?
+    private var dismissedAt: Date?
+    private var dismissedSpace: Int?
+
+    init(owner: GlyphStripPanelController) {
+        self.owner = owner
+    }
+
+    func show(_ index: Int) {
         // Wheel events after a dismiss would open the card straight back up.
-        if previewDismissedSpace == index,
-           let dismissed = previewDismissedAt,
+        if dismissedSpace == index,
+           let dismissed = dismissedAt,
            Date().timeIntervalSince(dismissed) < 0.4 {
             return
         }
         // One gesture emits a burst of wheel events: keep the card open for
         // them, but a later scroll on the same space means "hide".
-        if spacePreviewWindow != nil, previewSpaceIndex == index {
-            if let shown = previewShownAt, Date().timeIntervalSince(shown) < 0.35 {
-                schedulePreviewDismiss()
+        if window != nil, spaceIndex == index {
+            if let shown = shownAt, Date().timeIntervalSince(shown) < 0.35 {
+                scheduleDismiss()
             } else {
-                hideSpacePreview()
+                hide()
             }
             return
         }
-        hideSpacePreview()
-        guard let screen = panel?.screen ?? NSScreen.main,
-              let strip = panel?.frame else { return }
-        previewSpaceIndex = index
-        previewShownAt = Date()
+        hide()
+        guard let owner,
+              let screen = owner.panel?.screen ?? NSScreen.main,
+              let strip = owner.panel?.frame else { return }
+        spaceIndex = index
+        shownAt = Date()
 
         let image = MainActor.assumeIsolated {
             ThumbnailStore.shared.image(forSpace: index)
@@ -36,18 +49,18 @@ extension GlyphStripPanelController {
         let maxHeight = min(320, screen.visibleFrame.height * 0.5)
         let size = previewSize(forSpace: index, maxWidth: maxWidth, maxHeight: maxHeight)
 
-        let window = NSPanel(
+        let panel = NSPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        window.isOpaque = false
-        window.backgroundColor = .clear
-        window.hasShadow = true
-        window.level = .floating
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        window.ignoresMouseEvents = true
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        panel.ignoresMouseEvents = true
 
         let content = NSView(frame: NSRect(origin: .zero, size: size))
         content.wantsLayer = true
@@ -74,38 +87,34 @@ extension GlyphStripPanelController {
         label.isHidden = image != nil
         content.addSubview(label)
 
-        window.contentView = content
-        window.setFrameOrigin(previewOrigin(size: size, strip: strip, screen: screen))
-        window.orderFrontRegardless()
-        spacePreviewWindow = window
-        requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
-        schedulePreviewDismiss()
+        panel.contentView = content
+        panel.setFrameOrigin(previewOrigin(size: size, strip: strip, screen: screen))
+        panel.orderFrontRegardless()
+        window = panel
+        requestPreviewImage(index: index, window: panel, imageView: imageView, label: label)
+        scheduleDismiss()
     }
 
-    /// Stale screenshots are better than none, but a timed clear keeps the
-    /// desktop free when the pointer moves on.
-    private func schedulePreviewDismiss() {
-        spacePreviewTimer?.invalidate()
-        spacePreviewTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in
-            Task { @MainActor in self?.hideSpacePreview() }
+    func hide() {
+        dismissTimer?.invalidate()
+        dismissTimer = nil
+        pollTimer?.invalidate()
+        pollTimer = nil
+        window?.orderOut(nil)
+        window = nil
+        if let closed = spaceIndex {
+            dismissedSpace = closed
+            dismissedAt = Date()
         }
+        spaceIndex = nil
+        shownAt = nil
     }
 
-    func hideSpacePreview() {
-        spacePreviewTimer?.invalidate()
-        spacePreviewTimer = nil
-        spacePreviewPollTimer?.invalidate()
-        spacePreviewPollTimer = nil
-        spacePreviewWindow?.orderOut(nil)
-        spacePreviewWindow = nil
-        if let closed = previewSpaceIndex {
-            previewDismissedSpace = closed
-            previewDismissedAt = Date()
+    private func scheduleDismiss() {
+        dismissTimer?.invalidate()
+        dismissTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in
+            Task { @MainActor in self?.hide() }
         }
-        previewSpaceIndex = nil
-        previewShownAt = nil
-        // Full-resolution bitmaps are tens of megabytes each; a closed preview
-        // must not keep them.
     }
 
     /// Captures this space on demand: the store is only filled while the HUD
@@ -121,27 +130,29 @@ extension GlyphStripPanelController {
             SystemPermissions.requestScreenRecordingOrOpenSettings()
             return
         }
-        guard #available(macOS 14.0, *), let state = coordinator.state else { return }
+        guard let owner,
+              #available(macOS 14.0, *),
+              let state = owner.coordinator.state else { return }
         let requests = ThumbnailRequestBuilder.captureRequests(
             for: state,
             spaceIndices: [index],
             thumbnailPixelSize: ThumbnailRequestBuilder.nativePixelSize(
                 for: state.displayBounds(forSpace: index)
             ),
-            includeWallpaper: config.showThumbnailWallpaper
+            includeWallpaper: owner.config.showThumbnailWallpaper
         )
         guard !requests.isEmpty else { return }
         ThumbnailCache.shared.refreshSpaces(requests, force: true)
-        spacePreviewPollTimer?.invalidate()
-        spacePreviewPollTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) {
+        pollTimer?.invalidate()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) {
             [weak self, weak window, weak imageView, weak label] _ in
             Task { @MainActor in
-                guard let self, let window, self.spacePreviewWindow === window,
+                guard let self, let window, self.window === window,
                       let fresh = ThumbnailStore.shared.image(forSpace: index) else { return }
                 imageView?.image = fresh
                 label?.isHidden = true
-                self.spacePreviewPollTimer?.invalidate()
-                self.spacePreviewPollTimer = nil
+                self.pollTimer?.invalidate()
+                self.pollTimer = nil
             }
         }
     }
@@ -149,9 +160,9 @@ extension GlyphStripPanelController {
     /// Sized from the display's shape, not the image, so the card keeps its
     /// size while the capture loads and does not shrink when one is reused.
     private func previewSize(forSpace index: Int, maxWidth: CGFloat, maxHeight: CGFloat) -> CGSize {
-        let frame = coordinator.state?.displayBounds(forSpace: index) ?? .zero
+        let frame = owner?.coordinator.state?.displayBounds(forSpace: index) ?? .zero
         let aspect = frame.width > 0 && frame.height > 0 ? frame.width / frame.height : 1.6
-        let multiplier = config.glyphStrip.previewScale
+        let multiplier = owner?.config.glyphStrip.previewScale ?? 1
         var width = min(maxWidth, 480 * multiplier)
         var height = width / aspect
         let tallLimit = min(maxHeight, 320 * multiplier)
@@ -173,4 +184,9 @@ extension GlyphStripPanelController {
         )
         return CGPoint(x: x, y: y)
     }
+}
+
+extension GlyphStripPanelController {
+    func showSpacePreview(_ index: Int) { spacePreview.show(index) }
+    func hideSpacePreview() { spacePreview.hide() }
 }
