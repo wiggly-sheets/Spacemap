@@ -247,12 +247,32 @@ final class GlyphStripView: NSView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        // One physical swipe is one action: a trackpad fires dozens of
+        // events, and a mouse wheel has no phase at all.
+        if event.momentumPhase != [] {
+            scrollGestureArmed = false
+            return
+        }
+        let isTrackpad = event.phase != []
+        if event.phase == .began { scrollGestureArmed = true }
+        if event.phase == .ended || event.phase == .cancelled { scrollGestureArmed = false }
+        if isTrackpad {
+            guard scrollGestureArmed else { return }
+        } else {
+            let now = ProcessInfo.processInfo.systemUptime
+            guard now - lastScrollAt > 0.2 else { return }
+            lastScrollAt = now
+        }
         guard abs(event.scrollingDeltaY) > 0.5 else { return }
+        if isTrackpad { scrollGestureArmed = false }
         dispatch(
             event.scrollingDeltaY > 0 ? .scrollUp : .scrollDown,
             at: convert(event.locationInWindow, from: nil)
         )
     }
+
+    private var scrollGestureArmed = false
+    private var lastScrollAt: TimeInterval = 0
 
     private func dispatch(_ click: GlyphStripClick, at point: NSPoint) {
         guard let controller,
