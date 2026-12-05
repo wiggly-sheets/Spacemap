@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Opening the HUD no longer re-registers a visible panel onto the active space, which made the window server play a space-change animation as the HUD appeared.
 - A wedged yabai keeps showing the last grid instead of blanking it, desktop wallpaper captures expire after 30 s, and perf marks also appear as Instruments signposts.
 - Launch warmup no longer lets a late icon load present the HUD on its own, preview bitmaps are released when the preview closes, and the desktop capture cache keeps its stated two entries.
 - Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol, which now asks for that window alone so the dock, menu bar and Spacemap's own preview stay out. This covers HUD thumbnails and the glyph strip preview.

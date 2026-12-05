@@ -17,9 +17,10 @@ extension HUDDisplay {
             panel.orderFrontRegardless()
             return
         }
-        // A panel ordered out on one space can stay bound to it, and would then
-        // paint nowhere while the HUD believes it is presented.
-        reattachToActiveSpace(panel)
+        // No reattach here: switching a visible panel to .moveToActiveSpace makes
+        // the window server animate a space change while the HUD opens. Panels are
+        // already .canJoinAllSpaces, so a fresh order-front lands on the current
+        // space; reattach runs only after a real space change.
         // NSAnimationContext needs a running app; unit tests create windows but
         // do not spin an app event loop, so animate only in the real app.
         guard PanelPresenter.canAnimate(currentConfig.hudAnimationsEnabled) else {
