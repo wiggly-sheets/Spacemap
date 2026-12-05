@@ -24,7 +24,7 @@ No Swift file sits at the target root. Assets (`AppIcon.icns`, `Resources/`, `Th
 - **Yabai is queried through one client.** `YabaiClientImpl` caches snapshots for 0.3 s, coalesces concurrent fetches and invalidates after mutations. Do not spawn `yabai` from anywhere else.
 - **HUD rendering goes through `HUDDisplay.render(state:)`.** It renders, then publishes cell frames once; input, dragging and clicks read those frames. Do not compute frames again per feature.
 - **Presentation needs a real show.** `allowsPresentation` is true only between `HUDPresenter.show` and hide; launch prewarm and late icon callbacks render without ordering a panel on screen.
-- **Large images are bounded.** Thumbnail, preview and desktop caches cap by entry count and expire (desktop captures keep two, previews keep two); keep it that way when adding caches.
+- **Large images are bounded by lifetime, not one rule.** HUD thumbnails are dropped shortly after hide, glyph-strip previews are released the moment the card closes, and desktop wallpapers expire after 30 s with at most two entries. Pick a lifetime when adding a cache; do not assume a shared policy.
 - **Files stay under 500 lines.** `SourceSizeTests` enforces it; split with an extension file named `Type+Concern.swift`.
 - **Feature parity is the bar for refactors.** The UI, config keys and outputs must not change.
 

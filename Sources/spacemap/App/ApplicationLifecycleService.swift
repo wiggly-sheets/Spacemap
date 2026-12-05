@@ -124,6 +124,9 @@ final class ApplicationLifecycleService {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             guard let self = self else { return }
             ConfigStore.silentMode = true
+            // Seed the screen bounds on main, so the first off-main grid fetch
+            // does not fall back to a placeholder display size.
+            _ = YabaiClientImpl.mainDisplayBounds()
             let config = self.services.currentConfig
             self.currentConfig = config
             self.hud.reloadConfig()

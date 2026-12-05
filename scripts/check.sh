@@ -34,8 +34,14 @@ fi
 if [ -z "$executed" ]; then
   echo "check: no test summary found; treat as failure"
   status=1
+elif grep -q "Test Suite 'All tests' failed" "$log"; then
+  echo "check: $executed"
+  status=1
 elif [ "${failures:-0}" -ne 0 ]; then
   echo "check: $executed"
+  status=1
+elif ! grep -q "Test Suite 'All tests' passed" "$log"; then
+  echo "check: no overall pass line found; treat as failure"
   status=1
 fi
 
