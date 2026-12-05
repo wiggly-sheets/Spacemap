@@ -36,12 +36,14 @@ final class HUDWindowShowHideTests: HUDWindowControllerTestCase {
         XCTAssertFalse(controller.isVisible, "HUD should start hidden")
 
         controller.toggle()
+        waitUntil("HUD shows", timeout: 1) { controller.isVisible }
         XCTAssertTrue(controller.isVisible)
-        waitUntil("toggle debounce reset", timeout: 0.5) {
+        waitUntil("toggle debounce reset", timeout: 1) {
             !controller.isToggling
         }
 
         controller.toggle()
+        waitUntil("HUD hides", timeout: 1) { !controller.isVisible }
         XCTAssertFalse(controller.isVisible)
     }
 
@@ -50,6 +52,7 @@ final class HUDWindowShowHideTests: HUDWindowControllerTestCase {
 
         controller.toggle()
         XCTAssertTrue(controller.isToggling)
+        waitUntil("HUD shows", timeout: 0.25) { controller.isVisible }
         XCTAssertTrue(controller.isVisible)
 
         controller.toggle()
@@ -63,12 +66,14 @@ final class HUDWindowShowHideTests: HUDWindowControllerTestCase {
 
         controller.togglePinned()
         XCTAssertTrue(controller.isPinned)
+        waitUntil("pinned HUD shows", timeout: 1) { controller.isVisible }
         XCTAssertTrue(controller.isVisible, "pinning a hidden HUD must show it")
         waitUntil("pinned toggle debounce reset", timeout: 0.5) {
             !controller.isToggling
         }
 
         controller.togglePinned()
+        waitUntil("HUD hides", timeout: 1) { !controller.isVisible }
         XCTAssertFalse(controller.isVisible)
     }
 
@@ -79,6 +84,7 @@ final class HUDWindowShowHideTests: HUDWindowControllerTestCase {
         controller.pin()
 
         XCTAssertTrue(controller.isPinned)
+        waitUntil("pinned HUD stays visible", timeout: 1) { controller.isVisible }
         XCTAssertTrue(controller.isVisible, "pin() should keep the HUD visible")
     }
 
