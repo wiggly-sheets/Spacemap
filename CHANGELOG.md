@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.3.0] - 2026-12-04
-
 ### Added
 
 - Advanced > Configuration has Run Setup Again, which reopens first-run setup and saves its answers to the current config.
@@ -16,6 +14,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HUD space cells take configurable mouse actions: left click (default Focus Space), right click and middle click can each be None, Focus Space, Destroy Space, Move Focused Window Here, Merge Windows, Toggle Fullscreen, Float Window or Balance Windows. Settings > HUD > Space Clicks sets them.
 - Screen Recording requests show the same draggable Spacemap icon helper when it is needed: switching to Thumbnails cells, launching with Thumbnails already set, or the first glyph strip preview, as Accessibility, labelled for the Screen Recording pane, on a borderless glass card that appears even when macOS approves without a prompt. The helper is a borderless glass card instead of a titled grey window, and it now appears even when macOS approves the request without showing its own prompt.
 - Glyph strip scroll bindings (`scrollUpAction`, `scrollDownAction`) and a `previewSpace` action that floats that space's screenshot beside the strip, below it near the menu bar and above it near the bottom of the screen. The preview captures that space at the display's full pixel size and on demand, so it works without opening the HUD in Thumbnails style, and choosing a Preview Space action asks for Screen Recording when it is missing. Preview Size scales it from half to double, and a missed window capture is retried once against a fresh window list so a space no longer renders empty. One two-finger swipe or wheel notch performs one action, so scrolling again on the same space reliably hides the open preview, while the timeout still closes it when untouched, the card keeps one size while loading, and the desktop picture is cached so repeat previews skip that capture.
+
+### Changed
+
+- Permissions lead the General pane, and Run Setup Again sits in its own Setup section there instead of under Advanced > Configuration.
+- The setup window is restyled: a step header with progress, card rows for each permission, a monospaced hotkey field, a live column preview with a segmented cell style picker, and number keys shown as keycaps. The title bar is hidden so the content fills the window.
+- Permissions move to Settings > General, since first run depends on them. Settings search also names the group a result sits in, and Hotkeys > Global and App is now Global Shortcuts.
+- Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. Settings is regrouped by purpose: Space Pins and Space Templates move to Spaces > Rules, HUD splits into Appearance, Interaction, Motion, Search and Feedback, and vague titles are renamed (Position, Cell Style, Menu Bar Icon, Configuration).
+- On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
+
+### Fixed
+
+- Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol, which now asks for that window alone so the dock, menu bar and Spacemap's own preview stay out. This covers HUD thumbnails and the glyph strip preview.
+
+## [2.3.0] - 2026-12-04
+
+### Added
+
 - Spaces can go past macOS's 16-space limit up to 32. Space Pins, Max Spaces and every space-number field take a typed value with arrows, and anything above 16 shows a red warning that yabai is using an undocumented API Apple can break.
 - Shortcuts actions: Toggle HUD, Focus Space, Apply Space Template, and Pin App to Space. Set Space Layout, Move Window to Space, Create Space, Destroy Space (with Confirm), and Get Space Status (returns the focused space and count) join them. The app's intent metadata is generated during `make app` from the Swift constants the compiler already emits, so no Xcode project is needed.
 - Search has one master switch. Off, the key does nothing instead of opening an empty box, and its sub-switches hide; on, Space Names and Windows and Apps can each be chosen.
@@ -46,20 +61,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `[behavior] hudSearchMode` chooses what typed letters match: `spaces` jumps by space name, `windows` searches window titles and app names, and `smart` (default) prefers a unique space name and otherwise searches windows. Window matches show a position and label in the HUD; arrow keys cycle matches and Return focuses the selected window. Settings > HUD Feedback shows a Search picker.
 
 ### Changed
-
-- Permissions lead the General pane, and Run Setup Again sits in its own Setup section there instead of under Advanced > Configuration.
-- The setup window is restyled: a step header with progress, card rows for each permission, a monospaced hotkey field, a live column preview with a segmented cell style picker, and number keys shown as keycaps. The title bar is hidden so the content fills the window.
-- Permissions move to Settings > General, since first run depends on them. Settings search also names the group a result sits in, and Hotkeys > Global and App is now Global Shortcuts.
-- Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. Settings is regrouped by purpose: Space Pins and Space Templates move to Spaces > Rules, HUD splits into Appearance, Interaction, Motion, Search and Feedback, and vague titles are renamed (Position, Cell Style, Menu Bar Icon, Configuration).
-- On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
 - Settings > Grid lists every shape for the Max Spaces count, including ragged ones written out in full ("4×1 + 3" for 7 spaces at 4 columns), and rows follow the real space count instead of forming a forced 7×1. A new Max Spaces value starts close to square.
 - The HUD grows rows instead of hiding spaces. `maxSpaces` still picks the default shape, but every space yabai reports is shown, up to 16: 10 spaces at 4 columns now render three rows rather than dropping spaces 9 and 10.
 - Settings help no longer takes a row of its own: every note hangs off an info marker beside the control's label or the section title, and the text follows the current choice where it depends on one. Hover shows the tooltip, click pins it. Most texts are shorter.
 - Glass finish pickers now list the looks that read differently on screen instead of 22 numbered variants, and each style gets its own list. Clear and Regular: Frosted (0), Milky (2), Smoked (4), Opal (6), Prism (11), Sheer (12), Crystal (14), Hairline (15). Tinted: Wash (9), Vivid (2), Deep (6), Muted (4) — names describe the tint, not a colour, and only these variants actually paint the accent, so the tint is never silently missing. New configs default to Frosted, or Vivid for tinted; a saved number outside the list still applies and shows as Custom. The Tinted Material selector is gone: clear and regular materials render identically under a tint on macOS 27, so the saved `glassTintedMaterial` value is accepted but has no visible effect.
 
 ### Fixed
-
-- Spaces other than the active one render their windows again: macOS 27 ScreenCaptureKit refuses off-screen windows (-3811), so those captures fall back to the legacy window-image symbol, which now asks for that window alone so the dock, menu bar and Spacemap's own preview stay out. This covers HUD thumbnails and the glyph strip preview.
 - Clicking a drawn placeholder cell creates the missing spaces first when Create Missing Spaces on Jumps is on, then focuses the one clicked.
 - Window search keeps the HUD open until you confirm a match or press Escape; it no longer disappears on the auto-hide timeout while you are still typing.
 - Arrows that land on a drawn placeholder cell create that space when Create Missing Spaces is on, instead of silently doing nothing.
