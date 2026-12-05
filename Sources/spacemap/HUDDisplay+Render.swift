@@ -125,10 +125,14 @@ extension HUDDisplay {
     }
 
     func prewarm(state: GridState) {
-        // Launch warmup: icons only. Thumbnail captures must never run before
-        // the HUD is first shown — they are expensive and can prompt for
+        // Launch warmup: icons plus the panel, hosting view and glass, so the
+        // first real show does not pay for them. Nothing is ordered on screen,
+        // and thumbnails never run here: they are expensive and can prompt for
         // screen-recording permission from a background launch.
         preloadIcons(for: state)
+        suppressPresentation = true
+        render(state: state)
+        suppressPresentation = false
     }
 
     func refreshAndRender(state: GridState, force: Bool) {

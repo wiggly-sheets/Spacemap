@@ -9,6 +9,9 @@ protocol HUDDisplayDelegate: AnyObject {
 }
 final class HUDDisplay {
     weak var delegate: HUDDisplayDelegate?
+    /// Set while building the first panel at launch; it is laid out but
+    /// never ordered on screen.
+    var suppressPresentation = false
 
     var panel: NSPanel?
     var displayPanels: [Int: NSPanel] = [:]
