@@ -54,7 +54,10 @@ final class ThumbnailCache {
     }
 
     static let shared = ThumbnailCache()
-    static let maxConcurrentCaptures = 4
+    /// Two when Low Power Mode is on, otherwise four.
+    static var maxConcurrentCaptures: Int {
+        ProcessInfo.processInfo.isLowPowerModeEnabled ? 2 : 4
+    }
     /// Reuse a completed capture set for this long. A show after a short
     /// hide reuses pixels instead of recapturing the whole display.
     static let maxStaleness: TimeInterval = 30

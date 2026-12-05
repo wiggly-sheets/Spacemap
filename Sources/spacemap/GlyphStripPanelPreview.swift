@@ -84,7 +84,18 @@ extension GlyphStripPanelController {
             requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
         }
         schedulePreviewDismiss()
-        if let image { previewCache[index] = image; previewCacheDate[index] = Date() }
+        if let image { cachePreview(image, for: index) }
+    }
+
+    /// Full-resolution previews are large, so keep the two most recent ones.
+    private func cachePreview(_ image: NSImage, for index: Int) {
+        previewCache[index] = image
+        previewCacheDate[index] = Date()
+        while previewCache.count > 2,
+              let oldest = previewCacheDate.min(by: { $0.value < $1.value })?.key {
+            previewCache[oldest] = nil
+            previewCacheDate[oldest] = nil
+        }
     }
 
     /// Stale screenshots are better than none, but a timed clear keeps the
@@ -143,8 +154,7 @@ extension GlyphStripPanelController {
                       let fresh = ThumbnailStore.shared.image(forSpace: index) else { return }
                 imageView?.image = fresh
                 label?.isHidden = true
-                self.previewCache[index] = fresh
-                self.previewCacheDate[index] = Date()
+                self.cachePreview(fresh, for: index)
                 self.spacePreviewPollTimer?.invalidate()
                 self.spacePreviewPollTimer = nil
             }
