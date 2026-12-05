@@ -144,7 +144,7 @@ final class ApplicationLifecycleService {
                 PermissionDragWindowController.shared.show()
             }
 
-            if !SystemPermissions.hasScreenRecording {
+            if config.cellStyle == .thumbnails, !SystemPermissions.hasScreenRecording {
                 SystemPermissions.requestScreenRecording()
                 SystemPermissions.openScreenRecordingSettings()
                 PermissionDragWindowController.shared.show(.screenRecording)

@@ -119,6 +119,11 @@ extension GlyphStripPanelController {
         imageView: NSImageView,
         label: NSTextField
     ) {
+        // Only the first preview asks: a card on every scroll would nag.
+        guard SystemPermissions.hasScreenRecording else {
+            SystemPermissions.requestScreenRecordingOrOpenSettings()
+            return
+        }
         guard #available(macOS 14.0, *), let state = coordinator.state else { return }
         let requests = ThumbnailRequestBuilder.captureRequests(
             for: state,
