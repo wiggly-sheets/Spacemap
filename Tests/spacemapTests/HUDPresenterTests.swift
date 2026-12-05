@@ -23,6 +23,8 @@ final class HUDPresenterTests: XCTestCase {
             coordinator: coordinator,
             yabaiService: yabai
         )
+        // A real Mission Control shield is not this test's subject.
+        presenter.isMissionControlActive = { false }
         return Rig(presenter: presenter, display: display, input: input, yabai: yabai)
     }
 
