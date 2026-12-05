@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Space pin and template editors. Split out so the behavior form stays under
 /// the source line limit.
@@ -6,34 +7,31 @@ extension SettingsBehavior {
     var spacePinsSection: some View {
         Section(header: SettingsSectionHeader(title: "Space Pins", help: "Pinned apps open on their space. Spacemap adds runtime yabai rules and re-adds them after a restart; .yabairc is untouched.").settingsAnchor("behavior.spacePins")) {
             ForEach(spacePins.keys.sorted(), id: \.self) { app in
-                HStack(spacing: 10) {
-                    Text(app)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .padding(.trailing, 12)
-                    Spacer(minLength: 12)
-                    spaceNumberField(spacePinBinding(app))
-                    Button {
-                        spacePins.removeValue(forKey: app)
-                    } label: {
-                        Image(systemName: "minus.circle")
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Remove pin")
-                }
-            }
-            HStack(spacing: 10) {
-                TextField("App name", text: $newPinApp)
-                Menu {
-                    ForEach(InstalledApps.names(), id: \.self) { name in
-                        Button(name) { newPinApp = name }
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        spaceNumberField(spacePinBinding(app))
+                        Button {
+                            spacePins.removeValue(forKey: app)
+                        } label: {
+                            Image(systemName: "minus.circle")
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove pin")
                     }
                 } label: {
-                    Image(systemName: "square.grid.2x2")
+                    Label(app, systemImage: "app")
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .help("Pick an installed app")
+            }
+            HStack(spacing: 8) {
+                Button {
+                    chooseApp()
+                } label: {
+                    Label(newPinApp.isEmpty ? "Choose App…" : newPinApp, systemImage: "folder")
+                }
+                .help("Choose an app in Finder")
+                Spacer(minLength: 8)
                 spaceNumberField($newPinSpace)
                 Button("Add") {
                     let name = newPinApp.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -61,6 +59,20 @@ extension SettingsBehavior {
 
     /// Space number you can type or step. Values above the macOS limit keep a
     /// red marker because yabai has to work around it.
+    /// The Finder picker, so a pin never depends on typing a name exactly.
+    private func chooseApp() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose an App to Pin"
+        panel.prompt = "Pin"
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        if panel.runModal() == .OK, let url = panel.url {
+            newPinApp = url.deletingPathExtension().lastPathComponent
+        }
+    }
+
     func spaceNumberField(_ binding: Binding<Int>) -> some View {
         SpaceNumberField(value: binding)
     }

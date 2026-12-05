@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. The Settings sidebar now labels its sections in groups (Appearance, Layout, Space Actions, Feedback) and lists Space Clicks, Space Pins, Space Templates and Trackpad, which were missing.
 - On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
 - Settings > Grid lists every shape for the Max Spaces count, including ragged ones written out in full ("4×1 + 3" for 7 spaces at 4 columns), and rows follow the real space count instead of forming a forced 7×1. A new Max Spaces value starts close to square.
 - The HUD grows rows instead of hiding spaces. `maxSpaces` still picks the default shape, but every space yabai reports is shown, up to 16: 10 spaces at 4 columns now render three rows rather than dropping spaces 9 and 10.
@@ -245,12 +246,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tinted glass now carries the theme's accent colour through `NSGlassEffectView.tintColor` instead of tinting with the background colour. The tint sits on `glassTintedMaterial`, which is `clear` by default; the old fixed regular glass is no longer forced.
 - The HUD's Liquid Glass now applies a private `NSGlassEffectView._variant` finish. Every style offers the full range 0...21 through `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` (defaults 11 / 5 / 2), with no curated names or hidden subsets. Opacity still applies on top. The glyph strip has the same three keys per style; `matchHUDAppearance` copies them.
 - Glass opacity is no longer painted as a fill behind or over the effect. Liquid Glass samples the window backdrop, not sibling views, so a fill beneath it was invisible, and a fill above it washed the material out. The effect's own opacity now carries the value on both the HUD and the glyph strip.
-- The glyph strip's glass now sits below the glyphs instead of hosting them as `contentView`, so its opacity and tint cannot fade the icons.
-- The HUD's Liquid Glass now renders from an AppKit sibling below the SwiftUI grid, the same arrangement the Settings window and glyph strip use. A glass view nested in a SwiftUI `.background` only sampled the cells above it, so the panel around them stayed flat. The SwiftUI background draws only the border while native glass is active; the material comes from the selected style plus `glassTintedMaterial`. The effect's own opacity carries the slider value.
-- The private glass finish is probed with `responds(to:)` and read back after setting, inside the 0…21 range AppKit accepts; when it is missing or does not stick, the view keeps its public style.
-- Sbar glyphs now draw with the face from the same font file whose metadata supplied the codepoints. A newer user-installed font and the bundled font share one family name, so a family lookup could paint a different release's glyph for the same codepoint.
-- Clear and regular use distinct fallback materials on pre-macOS 26 and under Reduce Transparency, where they used to be identical.
-- The strip's neutral glass scrim follows the theme's light/dark background instead of the app appearance, so it matches the HUD for light themes on a dark system.
-- The strip's solid fill uses the HUD's `background` role while `matchHUDAppearance` is on, and its own `cellBg` otherwise.
-- The strip's hover highlight is no longer clipped 2pt short inside native glass.
-- Reduce Transparency changes re-apply the strip and HUD backgrounds without waiting for the next refresh.

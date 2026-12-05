@@ -26,6 +26,31 @@ enum SettingsSearch {
     }
 }
 
+extension SettingsSubsection {
+    /// Sidebar heading, so a long pane reads in labelled chunks.
+    var group: String {
+        switch id {
+        case "behavior.menuBar", "behavior.menuBarStrip": return "Menu Bar"
+        case "behavior.updates", "behavior.appFont": return "Updates and Fonts"
+        case "grid": return "Layout"
+        case "spaceNames.names", "spaceNames.profiles": return "Names"
+        case "appearance.hud", "appearance.spaces", "appearance.themeEditor": return "Appearance"
+        case "behavior.hud", "behavior.navigation", "behavior.windowDrop": return "Layout"
+        case "behavior.hudClicks", "behavior.spacePins",
+             "behavior.spaceTemplates", "behavior.gestures": return "Space Actions"
+        case "behavior.feedback": return "Feedback"
+        case "glyphStrip.general", "glyphStrip.contents": return "Contents"
+        case "glyphStrip.appearance", "glyphStrip.hover": return "Looks"
+        case "glyphStrip.clicks": return "Clicks"
+        case "behavior.hotkeys", "behavior.hudKeys": return "Shortcuts"
+        case "advanced.permissions": return "Permissions"
+        case "advanced.diagnostics": return "Diagnostics"
+        case "advanced.presets": return "Config"
+        default: return "More"
+        }
+    }
+}
+
 extension SettingsView.SidebarSection {
     var subsections: [SettingsSubsection] {
         switch self {
@@ -101,6 +126,26 @@ extension SettingsView.SidebarSection {
                     id: "behavior.windowDrop",
                     title: "Window Drop",
                     keywords: ["window", "drop", "drag", "modifier", "focus", "merge"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.hudClicks",
+                    title: "Space Clicks",
+                    keywords: ["click", "left click", "right click", "middle click", "destroy", "merge", "float", "fullscreen"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.spacePins",
+                    title: "Space Pins",
+                    keywords: ["pin", "app", "space", "rule", "yabai"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.spaceTemplates",
+                    title: "Space Templates",
+                    keywords: ["template", "layout", "pins", "hotkey"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.gestures",
+                    title: "Trackpad",
+                    keywords: ["swipe", "gesture", "scroll", "modifier", "trackpad", "sensitivity"]
                 ),
                 SettingsSubsection(
                     id: "behavior.feedback",

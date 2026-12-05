@@ -90,10 +90,10 @@ struct SettingsBehavior: View {
                 navigationSection
                 windowDropSection
                 hudClickSection
-                feedbackSection
                 spacePinsSection
                 spaceTemplatesSection
                 gestureSection
+                feedbackSection
             }
             if scope == .general {
                 menuBarSection

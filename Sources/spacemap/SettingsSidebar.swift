@@ -40,9 +40,7 @@ struct SettingsSidebar: View {
                 ForEach(SettingsView.SidebarSection.allCases) { section in
                     sectionRow(section)
                     if expanded.contains(section) {
-                        ForEach(section.subsections) { subsection in
-                            subsectionRow(subsection, in: section)
-                        }
+                        subsectionRows(for: section)
                     }
                 }
             }
@@ -60,6 +58,19 @@ struct SettingsSidebar: View {
                       $0.subsections.contains(where: { $0.id == id })
                   }) else { return }
             expanded = [section]
+        }
+    }
+
+    private func subsectionRows(for section: SettingsView.SidebarSection) -> some View {
+        let subsections = section.subsections
+        return ForEach(Array(subsections.enumerated()), id: \.element.id) { index, subsection in
+            if index == 0 || subsections[index - 1].group != subsection.group {
+                Text(subsection.group.uppercased())
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+                    .padding(.top, index == 0 ? 2 : 8)
+            }
+            subsectionRow(subsection, in: section)
         }
     }
 
