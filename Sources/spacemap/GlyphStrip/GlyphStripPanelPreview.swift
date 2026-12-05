@@ -29,7 +29,7 @@ extension GlyphStripPanelController {
         previewSpaceIndex = index
         previewShownAt = Date()
 
-        let image = previewCache[index] ?? MainActor.assumeIsolated {
+        let image = MainActor.assumeIsolated {
             ThumbnailStore.shared.image(forSpace: index)
         }
         let maxWidth = min(480, screen.visibleFrame.width * 0.5)
@@ -78,24 +78,8 @@ extension GlyphStripPanelController {
         window.setFrameOrigin(previewOrigin(size: size, strip: strip, screen: screen))
         window.orderFrontRegardless()
         spacePreviewWindow = window
-        // A recent capture is shown at once and refreshed in the background.
-        let fresh = previewCacheDate[index].map { Date().timeIntervalSince($0) < 1 } ?? false
-        if !fresh {
-            requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
-        }
+        requestPreviewImage(index: index, window: window, imageView: imageView, label: label)
         schedulePreviewDismiss()
-        if let image { cachePreview(image, for: index) }
-    }
-
-    /// Full-resolution previews are large, so keep the two most recent ones.
-    private func cachePreview(_ image: NSImage, for index: Int) {
-        previewCache[index] = image
-        previewCacheDate[index] = Date()
-        while previewCache.count > 2,
-              let oldest = previewCacheDate.min(by: { $0.value < $1.value })?.key {
-            previewCache[oldest] = nil
-            previewCacheDate[oldest] = nil
-        }
     }
 
     /// Stale screenshots are better than none, but a timed clear keeps the
@@ -122,8 +106,6 @@ extension GlyphStripPanelController {
         previewShownAt = nil
         // Full-resolution bitmaps are tens of megabytes each; a closed preview
         // must not keep them.
-        previewCache.removeAll()
-        previewCacheDate.removeAll()
     }
 
     /// Captures this space on demand: the store is only filled while the HUD
@@ -158,7 +140,6 @@ extension GlyphStripPanelController {
                       let fresh = ThumbnailStore.shared.image(forSpace: index) else { return }
                 imageView?.image = fresh
                 label?.isHidden = true
-                self.cachePreview(fresh, for: index)
                 self.spacePreviewPollTimer?.invalidate()
                 self.spacePreviewPollTimer = nil
             }
