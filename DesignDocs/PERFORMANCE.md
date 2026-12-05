@@ -26,8 +26,8 @@ Clear `launchctl unsetenv SPACEMAP_PERF` afterwards.
 
 ## Recorded results
 
-Add a row per measurement run; do not edit old rows.
+Add a row per measurement run; do not edit old rows. HUD marks were not collected on 2026-12-05 because the permission alert left Accessibility ungranted, so only idle CPU and RSS are recorded.
 
 | Date | Build | Warm show | Cold show | Refresh | Idle CPU | RSS |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — |
+| 2026-12-05 | 2.4.0+perf | — | — | — | 0.1–0.4% | ~80 MB |

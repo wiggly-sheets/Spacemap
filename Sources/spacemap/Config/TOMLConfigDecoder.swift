@@ -25,14 +25,8 @@ enum TOMLConfigDecoder {
         // names live in the nested `names` table (written as `[spaceNames.names]`).
         var spaceNames: [String: Any] = [:]
         if let section = result.removeValue(forKey: "spaceNames") as? [String: Any] {
-            if let show = section["showSpaceNames"] {
-                result["showSpaceNames"] = show
-            }
-            if let naming = section["namingMode"] {
-                result["namingMode"] = naming
-            }
-            if let appCount = section["autoNameAppCount"] {
-                result["autoNameAppCount"] = appCount
+            for key in ["showSpaceNames", "namingMode", "autoNameAppCount"] {
+                if let value = section[key] { result[key] = value }
             }
             if let nested = section["names"] as? [String: Any] {
                 spaceNames.merge(nested) { _, new in new }
@@ -44,29 +38,13 @@ enum TOMLConfigDecoder {
         if !spaceNames.isEmpty {
             result["spaceNames"] = spaceNames
         }
-        if let hotkey = result.removeValue(forKey: "behavior.hotkey") {
-            result["hotkey"] = hotkey
-        }
-        if let pinnedHotkey = result.removeValue(forKey: "behavior.pinnedHotkey") {
-            result["pinnedHotkey"] = pinnedHotkey
-        }
-        if let glyphStripHotkey = result.removeValue(forKey: "behavior.glyphStripHotkey") {
-            result["glyphStripHotkey"] = glyphStripHotkey
-        }
-        if let hotkey = result.removeValue(forKey: "behavior.hudMoveSpaceBackHotkey") {
-            result["hudMoveSpaceBackHotkey"] = hotkey
-        }
-        if let hotkey = result.removeValue(forKey: "behavior.hudMoveSpaceForwardHotkey") {
-            result["hudMoveSpaceForwardHotkey"] = hotkey
-        }
-        if let hotkey = result.removeValue(forKey: "behavior.hudNewSpaceHotkey") {
-            result["hudNewSpaceHotkey"] = hotkey
-        }
-        if let hotkey = result.removeValue(forKey: "behavior.hudDeleteSpaceHotkey") {
-            result["hudDeleteSpaceHotkey"] = hotkey
-        }
-        if let hotkey = result.removeValue(forKey: "behavior.hudCycleLayoutHotkey") {
-            result["hudCycleLayoutHotkey"] = hotkey
+        // Table-shaped fields written under [behavior] move to the root.
+        for key in ["hotkey", "pinnedHotkey", "glyphStripHotkey", "hudMoveSpaceBackHotkey",
+                    "hudMoveSpaceForwardHotkey", "hudNewSpaceHotkey", "hudDeleteSpaceHotkey",
+                    "hudCycleLayoutHotkey"] {
+            if let value = result.removeValue(forKey: "behavior.\(key)") {
+                result[key] = value
+            }
         }
         if let hudPosition = result.removeValue(forKey: "behavior.hudPosition") {
             result["hudPosition"] = hudPosition

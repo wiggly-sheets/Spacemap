@@ -28,8 +28,14 @@ extension YabaiClientImpl {
         group.wait()
         PerfLog.mark("grid-snapshot")
         let displays = cachedDisplays()
-        let spaces = box.spaces
-        let windows = box.windows
+        var spaces = box.spaces
+        var windows = box.windows
+        if spaces.isEmpty && windows.isEmpty {
+            // Both queries failed and their caches aged out; keep the last
+            // good grid instead of publishing a blank one.
+            spaces = staleSpaceSnapshot() ?? []
+            windows = staleWindowSnapshot() ?? []
+        }
         let resolvedFocus = focusedIndex ?? spaces.first { $0.hasFocus }?.index
         return GridState(config: config, spaces: spaces, windows: windows, displayBounds: displayBounds, focusedIndex: resolvedFocus, displays: displays)
     }

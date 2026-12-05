@@ -52,6 +52,21 @@ extension YabaiClientImpl {
     // Short-lived snapshots coalesce the HUD/glyph/menubar fan-out that lands
     // within a few milliseconds of one signal. Mutating commands invalidate
     // them so a user-initiated refresh never re-reads pre-mutation state.
+
+    /// A wedged yabai must not blank the grid: display fallback uses the last
+    /// snapshot even after the stale window, because there is nothing newer.
+    func staleSpaceSnapshot() -> [YabaiSpace]? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return _spacesCache?.spaces
+    }
+
+    func staleWindowSnapshot() -> [YabaiWindow]? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return _windowsCache?.windows
+    }
+
     func cachedSpaces(retryOnGenerationMismatch: Bool = true) throws -> [YabaiSpace] {
         cacheLock.lock()
         let cached = _spacesCache
