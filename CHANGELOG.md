@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Sources are grouped into domain folders (HUD, Yabai, Config, Settings, GlyphStrip, App, System, Glass, Thumbnails) with `Sources/spacemap/ARCHITECTURE.md` describing where each kind of change belongs. The written config format is now locked by a golden round-trip test.
+- HUD panels are built during launch warmup without being shown; spaces and windows are fetched in parallel; large image caches are capped and captures eased under Low Power Mode.
 - Releases publish arm64 and x86_64 disk images only; a universal zip of the same app feeds the Sparkle appcast, so updates still reach every Mac.
 
 ## [2.4.0] - 2026-12-05
@@ -257,4 +259,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The HUD and glyph strip now notice a window moving to another space. yabai emits no signal for `window --space`, so a lightweight window-to-space fingerprint is polled twice a second and triggers a refresh on change.
 - Permission checks no longer run on the main thread. TCC can stall while Spacemap is removed from Device Control & Access; the probe times out and tears its event taps down instead of freezing every click and key. Event taps are disabled before their run-loop source is detached, and a revoked HUD tap relaunches Spacemap so the WindowServer always releases the old tap.
 - The HUD no longer swallows every key while visible. It captures only key presses it acts on, so a stale or revoked Accessibility tap cannot lock out the keyboard.
-- A glyph strip can be dragged to any screen edge again; the safe area now only decides when a tall strip wraps, not where the pointer may place it.
