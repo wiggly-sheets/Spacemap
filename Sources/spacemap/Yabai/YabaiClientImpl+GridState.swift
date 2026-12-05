@@ -9,33 +9,24 @@ extension YabaiClientImpl {
             return GridState(config: config, spaces: [], windows: [], displayBounds: displayBounds, focusedIndex: nil)
         }
         // Spaces and windows are separate yabai processes, so run them at the
-        // same time. A failed query falls back to the cached snapshot, which
-        // is only empty once that snapshot is older than the stale window.
+        // same time. Both must come from the same moment: a grid with fresh
+        // windows and no spaces would draw empty cells.
         let box = SnapshotBox()
         let group = DispatchGroup()
         group.enter()
         DispatchQueue.global(qos: .userInitiated).async {
             defer { group.leave() }
-            let spaces = (try? self.cachedSpaces()) ?? []
-            box.setSpaces(spaces)
+            box.setSpaces(Result { try self.cachedSpaces() })
         }
         group.enter()
         DispatchQueue.global(qos: .userInitiated).async {
             defer { group.leave() }
-            let windows = (try? self.cachedWindows()) ?? []
-            box.setWindows(windows)
+            box.setWindows(Result { try self.cachedWindows() })
         }
         group.wait()
         PerfLog.mark("grid-snapshot")
         let displays = cachedDisplays()
-        var spaces = box.spaces
-        var windows = box.windows
-        if spaces.isEmpty && windows.isEmpty {
-            // Both queries failed and their caches aged out; keep the last
-            // good grid instead of publishing a blank one.
-            spaces = staleSpaceSnapshot() ?? []
-            windows = staleWindowSnapshot() ?? []
-        }
+        let (spaces, windows) = resolvedSnapshot(spaces: box.spaces, windows: box.windows)
         let resolvedFocus = focusedIndex ?? spaces.first { $0.hasFocus }?.index
         return GridState(config: config, spaces: spaces, windows: windows, displayBounds: displayBounds, focusedIndex: resolvedFocus, displays: displays)
     }
@@ -65,17 +56,41 @@ extension YabaiClientImpl {
         return cachedMainBounds
     }
 
+    /// Publishes the fresh pair only when both queries succeeded; otherwise
+    /// repeats the last good pair so the HUD never mixes two snapshots.
+    private func resolvedSnapshot(
+        spaces: Result<[YabaiSpace], Error>,
+        windows: Result<[YabaiWindow], Error>
+    ) -> ([YabaiSpace], [YabaiWindow]) {
+        // A stale snapshot means a query fell back while the other moved on.
+        let spacesFresh = (spacesSnapshotAge() ?? .infinity) < snapshotCacheTTL
+        let windowsFresh = (windowsSnapshotAge() ?? .infinity) < snapshotCacheTTL
+        if case .success(let freshSpaces) = spaces,
+           case .success(let freshWindows) = windows,
+           spacesFresh, windowsFresh,
+           !freshSpaces.isEmpty || !freshWindows.isEmpty {
+            cacheLock.lock()
+            lastGoodGrid = (freshSpaces, freshWindows)
+            cacheLock.unlock()
+            return (freshSpaces, freshWindows)
+        }
+        cacheLock.lock()
+        let lastGood = lastGoodGrid
+        cacheLock.unlock()
+        if let lastGood { return (lastGood.spaces, lastGood.windows) }
+        return ((try? spaces.get()) ?? [], (try? windows.get()) ?? [])
+    }
 }
 
 /// Holds the two snapshot results written from separate threads.
 private final class SnapshotBox {
     private let lock = NSLock()
-    private var storedSpaces: [YabaiSpace] = []
-    private var storedWindows: [YabaiWindow] = []
+    private var storedSpaces: Result<[YabaiSpace], Error> = .success([])
+    private var storedWindows: Result<[YabaiWindow], Error> = .success([])
 
-    var spaces: [YabaiSpace] { lock.lock(); defer { lock.unlock() }; return storedSpaces }
-    var windows: [YabaiWindow] { lock.lock(); defer { lock.unlock() }; return storedWindows }
+    var spaces: Result<[YabaiSpace], Error> { lock.lock(); defer { lock.unlock() }; return storedSpaces }
+    var windows: Result<[YabaiWindow], Error> { lock.lock(); defer { lock.unlock() }; return storedWindows }
 
-    func setSpaces(_ spaces: [YabaiSpace]) { lock.lock(); storedSpaces = spaces; lock.unlock() }
-    func setWindows(_ windows: [YabaiWindow]) { lock.lock(); storedWindows = windows; lock.unlock() }
+    func setSpaces(_ spaces: Result<[YabaiSpace], Error>) { lock.lock(); storedSpaces = spaces; lock.unlock() }
+    func setWindows(_ windows: Result<[YabaiWindow], Error>) { lock.lock(); storedWindows = windows; lock.unlock() }
 }

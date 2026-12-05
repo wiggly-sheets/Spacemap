@@ -53,18 +53,18 @@ extension YabaiClientImpl {
     // within a few milliseconds of one signal. Mutating commands invalidate
     // them so a user-initiated refresh never re-reads pre-mutation state.
 
-    /// A wedged yabai must not blank the grid: display fallback uses the last
-    /// snapshot even after the stale window, because there is nothing newer.
-    func staleSpaceSnapshot() -> [YabaiSpace]? {
+    /// Age of the cached spaces snapshot, used to reject a pair where one
+    /// query fell back to an older snapshot than the other.
+    func spacesSnapshotAge() -> TimeInterval? {
         cacheLock.lock()
         defer { cacheLock.unlock() }
-        return _spacesCache?.spaces
+        return _spacesCache.map { currentUptime - $0.cachedAt }
     }
 
-    func staleWindowSnapshot() -> [YabaiWindow]? {
+    func windowsSnapshotAge() -> TimeInterval? {
         cacheLock.lock()
         defer { cacheLock.unlock() }
-        return _windowsCache?.windows
+        return _windowsCache.map { currentUptime - $0.cachedAt }
     }
 
     func cachedSpaces(retryOnGenerationMismatch: Bool = true) throws -> [YabaiSpace] {

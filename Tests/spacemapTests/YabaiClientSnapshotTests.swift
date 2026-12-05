@@ -26,6 +26,39 @@ final class YabaiClientSnapshotTests: YabaiClientImplTestCase {
                        "a failed refresh must not discard the last good spaces snapshot")
     }
 
+    func testBuildGridStateRejectsAHalfFreshSnapshot() {
+        var now: TimeInterval = 3_000
+        client.uptimeOverride = { now }
+        client.yabaiExecutableOverride = true
+        client.yabaiProcessCheck = { true }
+        client.commandRunnerOverride = { _, arguments, _ in
+            if arguments.contains("--spaces") { return self.spacesJSON([1, 2], focused: 1) }
+            if arguments.contains("--windows") { return self.windowsJSON([10, 20]) }
+            if arguments.contains("--displays") { return self.displaysJSON }
+            return ""
+        }
+
+        let first = client.buildGridState(config: .default)
+        XCTAssertEqual(first.spaces.map(\.index), [1, 2])
+        XCTAssertEqual(first.windows.map(\.id), [10, 20])
+
+        now += 1
+        client.commandRunnerOverride = { _, arguments, _ in
+            if arguments.contains("--spaces") {
+                throw NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "timeout"])
+            }
+            if arguments.contains("--windows") { return self.windowsJSON([30]) }
+            if arguments.contains("--displays") { return self.displaysJSON }
+            return ""
+        }
+
+        let second = client.buildGridState(config: .default)
+        XCTAssertEqual(second.spaces.map(\.index), [1, 2],
+                       "a failed spaces query must not publish an empty grid")
+        XCTAssertEqual(second.windows.map(\.id), [10, 20],
+                       "fresh windows must not pair with stale spaces")
+    }
+
     func testBuildGridStateDoesNotBlankOnTransientQueryFailure() {
         var now: TimeInterval = 2_000
         client.uptimeOverride = { now }

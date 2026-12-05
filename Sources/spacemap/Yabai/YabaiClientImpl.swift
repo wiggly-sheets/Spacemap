@@ -51,6 +51,10 @@ class YabaiClientImpl: YabaiService {
         return FileManager.default.isExecutableFile(atPath: yabaiPath)
     }
 
+    /// Last spaces/windows pair that both queried cleanly, so a partial
+    /// failure never publishes a grid stitched from two different moments.
+    var lastGoodGrid: (spaces: [YabaiSpace], windows: [YabaiWindow])?
+
     var _yabaiRunningCache: (result: Bool, checkedAt: TimeInterval)?
     let yabaiCacheTTL: TimeInterval = 5.0
     // NSCondition so snapshot single-flight can wake waiters without polling.
