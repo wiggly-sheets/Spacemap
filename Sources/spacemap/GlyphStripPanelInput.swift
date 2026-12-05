@@ -6,7 +6,9 @@ extension GlyphStripPanelController {
     // MARK: - Input
 
     func handle(_ command: GlyphStrip.Command) {
-        hideSpacePreview()
+        // A preview toggles itself. Hiding it first made every wheel event
+        // close and reopen the same card.
+        if case .previewSpace = command {} else { hideSpacePreview() }
         switch command {
         case .focusSpace(let index):
             yabaiService.focusSpaceAsync(index)

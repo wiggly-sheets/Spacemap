@@ -7,6 +7,12 @@ import AppKit
 /// usefulness.
 extension GlyphStripPanelController {
     func showSpacePreview(_ index: Int) {
+        // Wheel events after a dismiss would open the card straight back up.
+        if previewDismissedSpace == index,
+           let dismissed = previewDismissedAt,
+           Date().timeIntervalSince(dismissed) < 0.4 {
+            return
+        }
         // One gesture emits a burst of wheel events: keep the card open for
         // them, but a later scroll on the same space means "hide".
         if spacePreviewWindow != nil, previewSpaceIndex == index {
@@ -97,6 +103,10 @@ extension GlyphStripPanelController {
         spacePreviewPollTimer = nil
         spacePreviewWindow?.orderOut(nil)
         spacePreviewWindow = nil
+        if let closed = previewSpaceIndex {
+            previewDismissedSpace = closed
+            previewDismissedAt = Date()
+        }
         previewSpaceIndex = nil
         previewShownAt = nil
     }

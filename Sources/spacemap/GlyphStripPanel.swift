@@ -79,6 +79,8 @@ final class GlyphStripPanelController: NSObject {
     var spacePreviewPollTimer: Timer?
     var previewSpaceIndex: Int?
     var previewShownAt: Date?
+    var previewDismissedAt: Date?
+    var previewDismissedSpace: Int?
     var previewCache: [Int: NSImage] = [:]
     var previewCacheDate: [Int: Date] = [:]
     /// Panel lifecycle: window construction, alpha fades, drag frame math.
