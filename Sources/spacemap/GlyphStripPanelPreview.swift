@@ -92,9 +92,8 @@ extension GlyphStripPanelController {
         let requests = ThumbnailRequestBuilder.captureRequests(
             for: state,
             spaceIndices: [index],
-            thumbnailPixelSize: CGSize(
-                width: ThumbnailCache.defaultThumbnailPixelSize.width * config.glyphStrip.previewScale,
-                height: ThumbnailCache.defaultThumbnailPixelSize.height * config.glyphStrip.previewScale
+            thumbnailPixelSize: ThumbnailRequestBuilder.nativePixelSize(
+                for: state.displayBounds(forSpace: index)
             ),
             includeWallpaper: config.showThumbnailWallpaper
         )

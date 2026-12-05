@@ -1,3 +1,4 @@
+import AppKit
 import Carbon
 import CoreGraphics
 import Foundation
@@ -53,6 +54,13 @@ enum ThumbnailRequestBuilder {
                 includeWallpaper: includeWallpaper
             )
         }
+    }
+
+    /// The display's own pixel size, so a capture is never upscaled when drawn.
+    static func nativePixelSize(for displayFrame: CGRect) -> CGSize {
+        let scale = NSScreen.screens.first { $0.frame.equalTo(displayFrame) }?.backingScaleFactor
+            ?? NSScreen.main?.backingScaleFactor ?? 2
+        return CGSize(width: displayFrame.width * scale, height: displayFrame.height * scale)
     }
 
     static func shouldIncludeUnmanagedWindow(
