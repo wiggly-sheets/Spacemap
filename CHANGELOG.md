@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-05
+
 ### Added
 
 - Advanced > Configuration has Run Setup Again, which reopens first-run setup and saves its answers to the current config.
