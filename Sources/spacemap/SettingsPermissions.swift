@@ -44,6 +44,12 @@ struct SettingsPermissions: View {
             }
             .padding(.vertical, 4)
         }
+        Section(header: SettingsSectionHeader(title: "Setup", help: "Reopens the welcome flow to change the hotkey, grid columns, cell style and number-key jump.").settingsAnchor("general.setup")) {
+            Button("Run Setup Again") {
+                OnboardingWindowController.shared.showFromCurrentConfig()
+            }
+            .liquidGlassButtonStyle()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refresh()
         }

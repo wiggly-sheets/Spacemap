@@ -45,7 +45,7 @@ extension SettingsSubsection {
         case "glyphStrip.appearance", "glyphStrip.hover": return "Looks"
         case "glyphStrip.clicks": return "Actions"
         case "behavior.hotkeys", "behavior.hudKeys": return "Shortcuts"
-        case "general.permissions", "advanced.permissions": return "Permissions"
+        case "general.permissions", "general.setup", "advanced.permissions": return "Setup"
         case "advanced.diagnostics": return "Diagnostics"
         case "advanced.presets": return "Configuration"
         default: return "More"
@@ -58,6 +58,16 @@ extension SettingsView.SidebarSection {
         switch self {
         case .general:
             return [
+                SettingsSubsection(
+                    id: "general.permissions",
+                    title: "Permissions",
+                    keywords: ["accessibility", "permission", "screen recording", "trust"]
+                ),
+                SettingsSubsection(
+                    id: "general.setup",
+                    title: "Setup",
+                    keywords: ["setup", "welcome", "onboarding", "first run", "wizard", "hotkey", "grid"]
+                ),
                 SettingsSubsection(
                     id: "behavior.menuBar",
                     title: "Menu Bar",
@@ -78,11 +88,6 @@ extension SettingsView.SidebarSection {
                     title: "App Font",
                     keywords: ["font", "app font", "glyph", "sketchybar"]
                 ),
-                SettingsSubsection(
-                    id: "general.permissions",
-                    title: "Permissions",
-                    keywords: ["accessibility", "permission", "screen recording", "trust"]
-                )
             ]
         case .spaces:
             return [
