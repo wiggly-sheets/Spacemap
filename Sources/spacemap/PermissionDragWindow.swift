@@ -1,7 +1,6 @@
 import AppKit
 
-/// Small floating helper whose app icon can be dragged into the permission list
-/// in System Settings. macOS adds an app when its bundle is dropped there.
+/// Which privacy pane a drag helper points at.
 enum PermissionDragKind {
     case accessibility
     case screenRecording
@@ -15,77 +14,146 @@ enum PermissionDragKind {
         }
     }
 
-    var settingsURL: String {
+    var settingsURL: URL? {
+        let path: String
         switch self {
-        case .accessibility:
-            return "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-        case .screenRecording:
-            return "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
+        case .accessibility: path = "Privacy_Accessibility"
+        case .screenRecording: path = "Privacy_ScreenCapture"
         }
+        return URL(string: "x-apple.systempreferences:com.apple.preference.security?\(path)")
     }
 }
 
 final class PermissionDragWindowController: NSWindowController {
     static let shared = PermissionDragWindowController()
 
+    private static let cardSize = NSSize(width: 200, height: 210)
+    private let draggable = DraggableAppIconView(frame: NSRect(origin: .zero, size: cardSize))
+
     private init() {
-        let size = NSSize(width: 180, height: 190)
         let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.titled, .closable, .nonactivatingPanel],
+            contentRect: NSRect(origin: .zero, size: Self.cardSize),
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        panel.title = "Drag Spacemap"
-        panel.isFloatingPanel = true
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         super.init(window: panel)
-        panel.contentView = DraggableAppIconView(frame: NSRect(origin: .zero, size: size))
+
+        let container = NSView(frame: NSRect(origin: .zero, size: Self.cardSize))
+        let glass = Self.makeGlass()
+        glass.frame = container.bounds
+        glass.autoresizingMask = [.width, .height]
+        container.addSubview(glass)
+
+        draggable.frame = container.bounds
+        draggable.autoresizingMask = [.width, .height]
+        container.addSubview(draggable)
+
+        let close = NSButton(
+            image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Close")
+                ?? NSImage(),
+            target: self,
+            action: #selector(closeCard)
+        )
+        close.isBordered = false
+        close.contentTintColor = .secondaryLabelColor
+        close.frame = NSRect(x: Self.cardSize.width - 30, y: Self.cardSize.height - 32, width: 22, height: 22)
+        close.autoresizingMask = [.minXMargin, .minYMargin]
+        container.addSubview(close)
+
+        panel.contentView = container
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func show(_ kind: PermissionDragKind = .accessibility) {
-        (window?.contentView as? DraggableAppIconView)?.permission = kind
-        if let url = URL(string: kind.settingsURL) { NSWorkspace.shared.open(url) }
-        window?.center()
-        window?.makeKeyAndOrderFront(nil)
+        draggable.permission = kind
+        if let url = kind.settingsURL { NSWorkspace.shared.open(url) }
+        guard let window else { return }
+        window.center()
         NSApp.activate(ignoringOtherApps: true)
+        window.orderFrontRegardless()
+        // The settings app takes focus a moment later; front the card again.
+        DispatchQueue.main.async { [weak window] in
+            NSApp.activate(ignoringOtherApps: true)
+            window?.orderFrontRegardless()
+        }
+    }
+
+    @objc private func closeCard() {
+        window?.orderOut(nil)
+    }
+
+    private static func makeGlass() -> NSView {
+        if #available(macOS 26.0, *) {
+            let glass = PassThroughGlassView()
+            glass.style = .regular
+            glass.cornerRadius = 22
+            return glass
+        }
+        let glass = NSVisualEffectView()
+        glass.material = .hudWindow
+        glass.blendingMode = .behindWindow
+        glass.state = .active
+        glass.wantsLayer = true
+        glass.layer?.cornerRadius = 22
+        glass.layer?.masksToBounds = true
+        return glass
     }
 }
 
-/// Drag source for the app bundle. A plain `NSImageView` cannot start a file
-/// drag, so the icon and its label are drawn here.
-private final class DraggableAppIconView: NSView, NSDraggingSource {
-    var permission: PermissionDragKind = .accessibility { didSet { needsDisplay = true } }
-    private var icon: NSImage { NSApp.applicationIconImage ?? NSImage() }
-    private let iconSide: CGFloat = 96
+@available(macOS 26.0, *)
+private final class PassThroughGlassView: NSGlassEffectView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
 
-    private var iconRect: NSRect {
-        NSRect(x: (bounds.width - iconSide) / 2, y: 58, width: iconSide, height: iconSide)
+private final class DraggableAppIconView: NSView, NSDraggingSource {
+    var permission: PermissionDragKind = .accessibility {
+        didSet { needsDisplay = true }
     }
 
+    override var isFlipped: Bool { false }
+
     override func draw(_ dirtyRect: NSRect) {
-        icon.draw(in: iconRect)
-        let text = permission.instruction as NSString
+        let icon = NSApp.applicationIconImage ?? NSImage(named: NSImage.applicationIconName)
+        let side: CGFloat = 96
+        let rect = NSRect(x: (bounds.width - side) / 2, y: 78, width: side, height: side)
+        icon?.draw(in: rect)
+
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11, weight: .medium),
-            .foregroundColor: NSColor.secondaryLabelColor,
+            .font: NSFont.systemFont(ofSize: 12, weight: .semibold),
+            .foregroundColor: NSColor.labelColor,
+            .paragraphStyle: paragraph
         ]
-        let size = text.size(withAttributes: attributes)
+        let text = permission.instruction as NSString
         text.draw(
-            at: NSPoint(x: (bounds.width - size.width) / 2, y: 28),
+            in: NSRect(x: 12, y: 46, width: bounds.width - 24, height: 32),
             withAttributes: attributes
+        )
+
+        let hint = "then relaunch Spacemap" as NSString
+        (hint as NSString).draw(
+            in: NSRect(x: 12, y: 24, width: bounds.width - 24, height: 20),
+            withAttributes: [
+                .font: NSFont.systemFont(ofSize: 11),
+                .foregroundColor: NSColor.secondaryLabelColor,
+                .paragraphStyle: paragraph
+            ]
         )
     }
 
     override func mouseDown(with event: NSEvent) {
         let item = NSDraggingItem(pasteboardWriter: Bundle.main.bundleURL as NSURL)
-        item.setDraggingFrame(iconRect, contents: icon)
+        item.setDraggingFrame(bounds, contents: NSApp.applicationIconImage)
         beginDraggingSession(with: [item], event: event, source: self)
     }
 
@@ -96,14 +164,11 @@ private final class DraggableAppIconView: NSView, NSDraggingSource {
         .copy
     }
 
-    /// Closes the helper once the drop was accepted, so it does not linger over
-    /// System Settings after granting.
     func draggingSession(
         _ session: NSDraggingSession,
         endedAt screenPoint: NSPoint,
         operation: NSDragOperation
     ) {
-        guard !operation.isEmpty else { return }
-        window?.close()
+        if operation == .copy { window?.orderOut(nil) }
     }
 }

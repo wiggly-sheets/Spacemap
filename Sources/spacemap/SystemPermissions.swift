@@ -73,12 +73,13 @@ enum SystemPermissions {
     /// request only returns false, so the user needs the settings list.
     @discardableResult
     static func requestScreenRecordingOrOpenSettings() -> Bool {
-        if CGRequestScreenCaptureAccess() { return true }
+        let granted = CGRequestScreenCaptureAccess()
+        // The grant only takes effect after a relaunch, and macOS can approve
+        // the request without showing its own prompt, so the card is the only
+        // thing that tells the user what to drag.
         openScreenRecordingSettings()
-        // The settings list only offers the current app after a drag, so show
-        // the same draggable icon helper the Accessibility flow uses.
         PermissionDragWindowController.shared.show(.screenRecording)
-        return false
+        return granted
     }
 
     /// Whether a switch to thumbnail cells should ask for Screen Recording at
