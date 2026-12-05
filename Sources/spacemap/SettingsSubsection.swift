@@ -31,21 +31,23 @@ extension SettingsSubsection {
     var group: String {
         switch id {
         case "behavior.menuBar", "behavior.menuBarStrip": return "Menu Bar"
-        case "behavior.updates", "behavior.appFont": return "Updates and Fonts"
+        case "behavior.updates", "behavior.appFont": return "App"
         case "grid": return "Layout"
         case "spaceNames.names", "spaceNames.profiles": return "Names"
+        case "behavior.spacePins", "behavior.spaceTemplates": return "Rules"
         case "appearance.hud", "appearance.spaces", "appearance.themeEditor": return "Appearance"
-        case "behavior.hud", "behavior.navigation", "behavior.windowDrop": return "Layout"
-        case "behavior.hudClicks", "behavior.spacePins",
-             "behavior.spaceTemplates", "behavior.gestures": return "Space Actions"
+        case "behavior.hud", "behavior.navigation", "behavior.windowDrop",
+             "behavior.hudClicks", "behavior.gestures": return "Interaction"
+        case "behavior.animations": return "Motion"
+        case "behavior.search": return "Search"
         case "behavior.feedback": return "Feedback"
         case "glyphStrip.general", "glyphStrip.contents": return "Contents"
         case "glyphStrip.appearance", "glyphStrip.hover": return "Looks"
-        case "glyphStrip.clicks": return "Clicks"
+        case "glyphStrip.clicks": return "Actions"
         case "behavior.hotkeys", "behavior.hudKeys": return "Shortcuts"
         case "advanced.permissions": return "Permissions"
         case "advanced.diagnostics": return "Diagnostics"
-        case "advanced.presets": return "Config"
+        case "advanced.presets": return "Configuration"
         default: return "More"
         }
     }
@@ -63,7 +65,7 @@ extension SettingsView.SidebarSection {
                 ),
                 SettingsSubsection(
                     id: "behavior.menuBarStrip",
-                    title: "Glyph Strip Menu Bar",
+                    title: "Menu Bar Icon",
                     keywords: ["glyph strip", "menu bar item", "strip", "compact"]
                 ),
                 SettingsSubsection(
@@ -94,33 +96,43 @@ extension SettingsView.SidebarSection {
                     title: "Profiles",
                     keywords: ["profiles", "presets", "space name profiles"]
                 ),
+                SettingsSubsection(
+                    id: "behavior.spacePins",
+                    title: "Space Pins",
+                    keywords: ["pin", "app", "space", "rule", "yabai"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.spaceTemplates",
+                    title: "Space Templates",
+                    keywords: ["template", "layout", "pins", "hotkey"]
+                ),
             ]
         case .hud:
             return [
                 SettingsSubsection(
                     id: "appearance.hud",
-                    title: "Appearance",
-                    keywords: ["glass", "style", "clear", "regular", "tinted", "opacity", "tint strength", "finish", "corner radius", "theme", "background"]
+                    title: "HUD Glass",
+                    keywords: ["glass", "style", "clear", "regular", "tinted", "opacity", "tint strength", "finish", "corner radius", "background"]
                 ),
                 SettingsSubsection(
                     id: "appearance.spaces",
-                    title: "HUD Spaces",
+                    title: "Cell Style",
                     keywords: ["cells", "space cells", "glass", "tint", "opacity", "corner radius", "cell appearance"]
                 ),
                 SettingsSubsection(
                     id: "appearance.themeEditor",
-                    title: "Theme Editor",
+                    title: "Theme",
                     keywords: ["theme", "colour", "color", "hex", "editor"]
                 ),
                 SettingsSubsection(
                     id: "behavior.hud",
                     title: "Position",
-                    keywords: ["position", "placement", "hide delay", "auto hide", "screen"]
+                    keywords: ["position", "placement", "screen"]
                 ),
                 SettingsSubsection(
                     id: "behavior.navigation",
                     title: "Navigation",
-                    keywords: ["navigation", "arrows", "numbers", "wrap", "missing spaces", "create spaces", "jump", "dim"]
+                    keywords: ["navigation", "arrows", "numbers", "wrap", "missing spaces", "create spaces", "jump"]
                 ),
                 SettingsSubsection(
                     id: "behavior.windowDrop",
@@ -133,24 +145,24 @@ extension SettingsView.SidebarSection {
                     keywords: ["click", "left click", "right click", "middle click", "destroy", "merge", "float", "fullscreen"]
                 ),
                 SettingsSubsection(
-                    id: "behavior.spacePins",
-                    title: "Space Pins",
-                    keywords: ["pin", "app", "space", "rule", "yabai"]
-                ),
-                SettingsSubsection(
-                    id: "behavior.spaceTemplates",
-                    title: "Space Templates",
-                    keywords: ["template", "layout", "pins", "hotkey"]
-                ),
-                SettingsSubsection(
                     id: "behavior.gestures",
                     title: "Trackpad",
                     keywords: ["swipe", "gesture", "scroll", "modifier", "trackpad", "sensitivity"]
                 ),
                 SettingsSubsection(
+                    id: "behavior.animations",
+                    title: "Animations",
+                    keywords: ["animation", "entrance", "scale", "grow", "contract", "slide", "speed", "curve"]
+                ),
+                SettingsSubsection(
+                    id: "behavior.search",
+                    title: "Search",
+                    keywords: ["search", "windows", "titles", "space names", "auto-hide"]
+                ),
+                SettingsSubsection(
                     id: "behavior.feedback",
-                    title: "Feedback and Motion",
-                    keywords: ["animation", "entrance", "scale", "grow", "contract", "slide", "speed", "search mode", "windows", "titles", "dimming"]
+                    title: "Feedback",
+                    keywords: ["feedback", "auto-hide", "space change", "typed numbers", "messages"]
                 ),
             ]
         case .glyphStrip:
@@ -208,7 +220,7 @@ extension SettingsView.SidebarSection {
                 ),
                 SettingsSubsection(
                     id: "advanced.presets",
-                    title: "Config Presets",
+                    title: "Configuration",
                     keywords: ["preset", "config preset", "export", "import", "save"]
                 ),
             ]

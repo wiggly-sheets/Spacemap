@@ -41,7 +41,7 @@ struct SettingsAppearanceView: View {
     let themeCatalog: ThemeCatalogService
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Appearance", help: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named look; results vary by OS and wallpaper. Tint Strength sets how strongly the accent shows.\nRounds the outside edge of the whole HUD panel. Space cells keep their own shape.\nNative font panel. The size is the number base; HUD scale applies to names, badges and feedback too.\nOverrides HUD text colour. Empty follows the theme. Useful when numbers are hard to read.").settingsAnchor("appearance.hud")) {
+        Section(header: SettingsSectionHeader(title: "HUD Glass", help: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named look; results vary by OS and wallpaper. Tint Strength sets how strongly the accent shows.\nRounds the outside edge of the whole HUD panel. Space cells keep their own shape.\nNative font panel. The size is the number base; HUD scale applies to names, badges and feedback too.\nOverrides HUD text colour. Empty follows the theme. Useful when numbers are hard to read.").settingsAnchor("appearance.hud")) {
             Picker("Theme", selection: $theme) {
                 ForEach(themeStore.allNames(), id: \.self) { name in
                     Text(name.capitalized).tag(name)

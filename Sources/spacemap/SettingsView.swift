@@ -139,6 +139,7 @@ struct SettingsView: View {
                     autoNameAppCount: draft.binding(\.autoNameAppCount),
                     autoSpaceNames: autoSpaceNames
                 )
+                behaviorPane(.spacesRules)
 
             case .hud:
                 appearancePane

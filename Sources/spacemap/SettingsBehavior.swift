@@ -74,7 +74,7 @@ struct SettingsBehavior: View {
 
 
     enum Scope {
-        case general, hud, hotkeys
+        case general, spacesRules, hud, hotkeys
     }
 
     let scope: Scope
@@ -85,15 +85,19 @@ struct SettingsBehavior: View {
                 hotkeysSection
                 hudKeySection
             }
-            if scope == .hud {
+if scope == .hud {
                 hudSection
                 navigationSection
                 windowDropSection
                 hudClickSection
+                gestureSection
+                animationSection
+                searchSection
+                feedbackSection
+            }
+            if scope == .spacesRules {
                 spacePinsSection
                 spaceTemplatesSection
-                gestureSection
-                feedbackSection
             }
             if scope == .general {
                 menuBarSection
@@ -152,44 +156,6 @@ struct SettingsBehavior: View {
                 help: "A digit focuses that space. With Create Missing Spaces on, skipped numbers are created up to 16."
             )
 
-            settingsToggle(
-                "Search",
-                isOn: Binding(
-                    get: { hudSearchMode != .off },
-                    set: { on in
-                        hudSearchMode = on ? (hudSearchMode == .off ? .smart : hudSearchMode) : .off
-                    }
-                ),
-                help: "The search key opens a query. Off, the key does nothing and the options below hide."
-            )
-
-            if hudSearchMode != .off {
-                settingsToggle(
-                    "Space Names",
-                    isOn: Binding(
-                        get: { hudSearchMode.searchesSpaceNames },
-                        set: { on in
-                            fuzzySpaceJumpEnabled = true
-                            hudSearchMode = .mode(spaceNames: on, windows: hudSearchMode.searchesWindows)
-                        }
-                    ),
-                    help: "A unique space name jumps straight there and wins over window matches."
-                )
-                .disabled(!showSpaceNames)
-                .padding(.leading, 12)
-
-                settingsToggle(
-                    "Windows and Apps",
-                    isOn: Binding(
-                        get: { hudSearchMode.searchesWindows },
-                        set: { on in
-                            hudSearchMode = .mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on)
-                        }
-                    ),
-                    help: "Lists matching windows while you type."
-                )
-                .padding(.leading, 12)
-            }
 
         }
     }
@@ -210,7 +176,7 @@ struct SettingsBehavior: View {
     }
 
     private var hudSection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD", help: "Drag the HUD to reposition. Position is saved automatically.").settingsAnchor("behavior.hud")) {
+        Section(header: SettingsSectionHeader(title: "Position", help: "Drag the HUD to reposition. Position is saved automatically.").settingsAnchor("behavior.hud")) {
             GlassSegmentedPicker("HUD Position", selection: $hudPositionKind, options: [
                 (title: "Center", value: .center),
                 (title: "Top", value: .top),
@@ -221,8 +187,6 @@ struct SettingsBehavior: View {
             if case .custom = hudPositionKind {
             }
 
-            stepper("Auto-hide Timeout (s) (0 = disabled):", value: $autoHideTimeout, range: 0...60)
-            stepper("Search Auto-hide (s) (0 = until done):", value: $searchAutoHideTimeout, range: 0...60)
 
         }
     }
@@ -273,10 +237,8 @@ struct SettingsBehavior: View {
         }
     }
 
-    private var feedbackSection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD Feedback", help: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.\nNatural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.\nStretches or shortens every HUD animation. Regular is the reference length.\nWhat typed letters match: space names, window titles and app names, or the space name first when unique.").settingsAnchor("behavior.feedback")) {
-            settingsToggle("Show HUD on Space Change", isOn: $showHUDOnSpaceChange, help: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
-
+    private var animationSection: some View {
+        Section(header: SettingsSectionHeader(title: "Animations", help: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.\nNatural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.\nStretches or shortens every HUD animation. Regular is the reference length.").settingsAnchor("behavior.animations")) {
             settingsToggle("HUD Animations", isOn: $hudAnimationsEnabled, help: "Animates the HUD fade, highlights and add/delete changes. Off makes them instant.")
             if hudAnimationsEnabled {
                 Picker("Entrance", selection: $hudEntranceStyle) {
@@ -301,8 +263,60 @@ struct SettingsBehavior: View {
                 .pickerStyle(.menu)
             }
 
-            settingsToggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback, help: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
+        }
+    }
 
+    private var searchSection: some View {
+        Section(header: SettingsSectionHeader(title: "Search", help: "The search key opens a query. Off, the key does nothing. Space names win when a name is unique.").settingsAnchor("behavior.search")) {
+            settingsToggle(
+                "Search",
+                isOn: Binding(
+                    get: { hudSearchMode != .off },
+                    set: { on in
+                        hudSearchMode = on ? (hudSearchMode == .off ? .smart : hudSearchMode) : .off
+                    }
+                ),
+                help: "The search key opens a query. Off, the key does nothing and the options below hide."
+            )
+
+            if hudSearchMode != .off {
+                settingsToggle(
+                    "Space Names",
+                    isOn: Binding(
+                        get: { hudSearchMode.searchesSpaceNames },
+                        set: { on in
+                            fuzzySpaceJumpEnabled = true
+                            hudSearchMode = .mode(spaceNames: on, windows: hudSearchMode.searchesWindows)
+                        }
+                    ),
+                    help: "A unique space name jumps straight there and wins over window matches."
+                )
+                .disabled(!showSpaceNames)
+                .padding(.leading, 12)
+
+                settingsToggle(
+                    "Windows and Apps",
+                    isOn: Binding(
+                        get: { hudSearchMode.searchesWindows },
+                        set: { on in
+                            hudSearchMode = .mode(spaceNames: hudSearchMode.searchesSpaceNames, windows: on)
+                        }
+                    ),
+                    help: "Lists matching windows while you type."
+                )
+                .padding(.leading, 12)
+            }
+
+            stepper("Search Auto-hide (s) (0 = until done):", value: $searchAutoHideTimeout, range: 0...60)
+        }
+    }
+
+    private var feedbackSection: some View {
+        Section(header: SettingsSectionHeader(title: "Feedback").settingsAnchor("behavior.feedback")) {
+            settingsToggle("Show HUD on Space Change", isOn: $showHUDOnSpaceChange, help: "Shows the HUD whenever yabai changes spaces, including changes triggered by skhd.")
+
+            settingsToggle("Show HUD Feedback", isOn: $showHUDInteractionFeedback, help: "Draws typed numbers and messages over the HUD. Actions still run when hidden.")
+            stepper("Auto-hide Timeout (s) (0 = disabled):", value: $autoHideTimeout, range: 0...60)
         }
     }
 
@@ -336,7 +350,7 @@ struct SettingsBehavior: View {
     }
 
     private var menuBarStripSection: some View {
-        Section(header: SettingsSectionHeader(title: "Glyph Strip Menu Bar", help: "Turn off in Glyph Strip > General to remove it; off returns it to the floating strip.").settingsAnchor("behavior.menuBarStrip")) {
+        Section(header: SettingsSectionHeader(title: "Menu Bar Icon", help: "Turn off in Glyph Strip > General to remove it; off returns it to the floating strip.").settingsAnchor("behavior.menuBarStrip")) {
             settingsToggle("Show Glyph Strip in Menu Bar", isOn: $glyphStripMenuBarItem, help: "Makes the strip a menu-bar item. Shape, glass, free placement and vertical layouts stop applying.")
             if glyphStripMenuBarItem {
             }

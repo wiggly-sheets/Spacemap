@@ -104,7 +104,7 @@ struct SettingsAdvanced: View {
             .padding(.vertical, 4)
         }
 
-        Section(header: SettingsSectionHeader(title: "Config Presets", help: "One complete config.toml per preset in ~/.config/spacemap/presets. Applying saves current settings into the outgoing preset first.\nImport replaces the current config file. Font install state is not exported.").settingsAnchor("advanced.presets")) {
+        Section(header: SettingsSectionHeader(title: "Configuration", help: "One complete config.toml per preset in ~/.config/spacemap/presets. Applying saves current settings into the outgoing preset first.\nImport replaces the current config file. Font install state is not exported.").settingsAnchor("advanced.presets")) {
             VStack(alignment: .leading, spacing: 12) {
 
                 HStack(spacing: 8) {

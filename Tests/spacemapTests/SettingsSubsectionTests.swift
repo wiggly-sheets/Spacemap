@@ -11,15 +11,20 @@ final class SettingsSubsectionTests: XCTestCase {
         }
     }
 
-    func testHUDPaneListsEveryHUDSection() {
+    func testHUDPaneListsItsSectionsInOrder() {
         let ids = SettingsView.SidebarSection.hud.subsections.map(\.id)
-        for id in [
-            "behavior.hudClicks",
-            "behavior.spacePins",
-            "behavior.spaceTemplates",
-            "behavior.gestures"
-        ] {
-            XCTAssertTrue(ids.contains(id), id)
-        }
+        XCTAssertEqual(ids, [
+            "appearance.hud", "appearance.spaces", "appearance.themeEditor",
+            "behavior.hud", "behavior.navigation", "behavior.windowDrop",
+            "behavior.hudClicks", "behavior.gestures",
+            "behavior.animations", "behavior.search", "behavior.feedback",
+        ])
+    }
+
+    func testSpacesPaneOwnsPinsAndTemplates() {
+        let spaces = SettingsView.SidebarSection.spaces.subsections.map(\.id)
+        XCTAssertTrue(spaces.contains("behavior.spacePins"))
+        XCTAssertTrue(spaces.contains("behavior.spaceTemplates"))
+        XCTAssertFalse(SettingsView.SidebarSection.hud.subsections.map(\.id).contains("behavior.spacePins"))
     }
 }

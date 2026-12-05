@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. The Settings sidebar now labels its sections in groups (Appearance, Layout, Space Actions, Feedback) and lists Space Clicks, Space Pins, Space Templates and Trackpad, which were missing.
+- Settings > HUD > Space Pins picks an app in a Finder panel instead of a list of installed names, and each pin reads as a row with its space beside it. Settings is regrouped by purpose: Space Pins and Space Templates move to Spaces > Rules, HUD splits into Appearance, Interaction, Motion, Search and Feedback, and vague titles are renamed (Position, Cell Style, Menu Bar Icon, Configuration).
 - On macOS 27 and later the permission is called Device Control and Data Access in Settings and in the drag helper; earlier versions still say Accessibility.
 - Settings > Grid lists every shape for the Max Spaces count, including ragged ones written out in full ("4×1 + 3" for 7 spaces at 4 columns), and rows follow the real space count instead of forming a forced 7×1. A new Max Spaces value starts close to square.
 - The HUD grows rows instead of hiding spaces. `maxSpaces` still picks the default shape, but every space yabai reports is shown, up to 16: 10 spaces at 4 columns now render three rows rather than dropping spaces 9 and 10.
