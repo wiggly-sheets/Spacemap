@@ -5,16 +5,31 @@ extension YabaiClientImpl {
     func buildGridState(config: SpacemapConfig, focusedIndex: Int? = nil) -> GridState {
         // NSScreen.main is main-only: capture on main, pass in.
         let displayBounds = Self.mainDisplayBounds()
-        // Callers already run off-main (yabai queue / utility queue), so query
-        // directly instead of fanning out and blocking on group.wait.
         guard isYabaiRunning() else {
             return GridState(config: config, spaces: [], windows: [], displayBounds: displayBounds, focusedIndex: nil)
         }
-        // Cached snapshots keep the last good result when a query fails, so a
-        // transient timeout never publishes an empty grid and blanks the HUD.
-        let spaces = (try? cachedSpaces()) ?? []
+        // Spaces and windows are separate yabai processes, so run them at the
+        // same time. Cached snapshots keep the last good result when a query
+        // fails, so a transient timeout never publishes an empty grid.
+        let box = SnapshotBox()
+        let group = DispatchGroup()
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let spaces = (try? self.cachedSpaces()) ?? []
+            box.setSpaces(spaces)
+            group.leave()
+        }
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let windows = (try? self.cachedWindows()) ?? []
+            box.setWindows(windows)
+            group.leave()
+        }
+        group.wait()
+        PerfLog.mark("grid-snapshot")
         let displays = cachedDisplays()
-        let windows = (try? cachedWindows()) ?? []
+        let spaces = box.spaces
+        let windows = box.windows
         let resolvedFocus = focusedIndex ?? spaces.first { $0.hasFocus }?.index
         return GridState(config: config, spaces: spaces, windows: windows, displayBounds: displayBounds, focusedIndex: resolvedFocus, displays: displays)
     }
@@ -44,4 +59,17 @@ extension YabaiClientImpl {
         return cachedMainBounds
     }
 
+}
+
+/// Holds the two snapshot results written from separate threads.
+private final class SnapshotBox {
+    private let lock = NSLock()
+    private var storedSpaces: [YabaiSpace] = []
+    private var storedWindows: [YabaiWindow] = []
+
+    var spaces: [YabaiSpace] { lock.lock(); defer { lock.unlock() }; return storedSpaces }
+    var windows: [YabaiWindow] { lock.lock(); defer { lock.unlock() }; return storedWindows }
+
+    func setSpaces(_ spaces: [YabaiSpace]) { lock.lock(); storedSpaces = spaces; lock.unlock() }
+    func setWindows(_ windows: [YabaiWindow]) { lock.lock(); storedWindows = windows; lock.unlock() }
 }
