@@ -8,6 +8,7 @@ extension HUDDisplay {
     /// Fades the panel in only on a fresh presentation, so repeated state
     /// renders do not re-animate it. Respects the global animation switch.
     func present(_ panel: NSPanel) {
+        PerfLog.mark("hud-present")
         guard !panel.isVisible else {
             panel.orderFrontRegardless()
             return

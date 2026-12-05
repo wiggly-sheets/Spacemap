@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Opt-in performance marks (`SPACEMAP_PERF=1`) around HUD render, frames and present, with `scripts/perf.sh` and `DesignDocs/PERFORMANCE.md` recording the budgets.
 - Advanced > Configuration has Run Setup Again, which reopens first-run setup and saves its answers to the current config.
 - First launch opens a four step setup: permissions, HUD hotkey, grid columns and cell style, and number-key jumps. Accessibility must be granted to continue; Screen Recording is optional and can be granted later from thumbnails or a space preview. "Set Up Later" skips the rest.
 - HUD space cells take configurable mouse actions: left click (default Focus Space), right click and middle click can each be None, Focus Space, Destroy Space, Move Focused Window Here, Merge Windows, Toggle Fullscreen, Float Window or Balance Windows. Settings > HUD > Space Clicks sets them.
@@ -257,4 +258,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Permission checks no longer run on the main thread. TCC can stall while Spacemap is removed from Device Control & Access; the probe times out and tears its event taps down instead of freezing every click and key. Event taps are disabled before their run-loop source is detached, and a revoked HUD tap relaunches Spacemap so the WindowServer always releases the old tap.
 - The HUD no longer swallows every key while visible. It captures only key presses it acts on, so a stale or revoked Accessibility tap cannot lock out the keyboard.
 - A glyph strip can be dragged to any screen edge again; the safe area now only decides when a tall strip wraps, not where the pointer may place it.
-- Auto-resize stops at an 8pt glyph floor instead of collapsing, so a short Maximum Length cannot make the strip unreadable.

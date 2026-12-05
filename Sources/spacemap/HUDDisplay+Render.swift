@@ -3,6 +3,7 @@ import SwiftUI
 
 extension HUDDisplay {
     func render(state: GridState) {
+        PerfLog.mark("hud-render")
         currentConfig = state.config
         renderedState = state
         fullRenderCount += 1
@@ -13,6 +14,7 @@ extension HUDDisplay {
             renderSeparateStates(state)
         }
         updateCellFrames(state: state)
+        PerfLog.mark("hud-frames")
     }
 
     func computeCellFrames(state: GridState) -> [(spaceIndex: Int, frame: CGRect)] {
