@@ -33,6 +33,9 @@ struct SettingsBehavior: View {
     @Binding var hudSwipeInverted: Bool
     @Binding var hudSwipeSensitivity: HUDGestureSensitivity
     @Binding var hudCreatesMissingSpaces: Bool
+    @Binding var hudLeftClickAction: GlyphStripAction
+    @Binding var hudRightClickAction: GlyphStripAction
+    @Binding var hudMiddleClickAction: GlyphStripAction
     @Binding var hudEntranceStyle: HUDEntranceStyle
     @Binding var spacePins: [String: Int]
     @Binding var spaceTemplates: [String: SpaceTemplate]
@@ -86,6 +89,7 @@ struct SettingsBehavior: View {
                 hudSection
                 navigationSection
                 windowDropSection
+                hudClickSection
                 feedbackSection
                 spacePinsSection
                 spaceTemplatesSection
@@ -258,6 +262,14 @@ struct SettingsBehavior: View {
                 }
                 .pickerStyle(.menu)
             }
+        }
+    }
+
+    private var hudClickSection: some View {
+        Section(header: SettingsSectionHeader(title: "Space Clicks", help: "What clicking a space cell in the HUD does. Destroy has no confirmation.").settingsAnchor("behavior.hudClicks")) {
+            SpaceActionPicker(label: "Left Click", selection: $hudLeftClickAction, actions: SpaceActionPicker.hudActions)
+            SpaceActionPicker(label: "Right Click", selection: $hudRightClickAction, actions: SpaceActionPicker.hudActions)
+            SpaceActionPicker(label: "Middle Click", selection: $hudMiddleClickAction, actions: SpaceActionPicker.hudActions)
         }
     }
 

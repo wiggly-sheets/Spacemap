@@ -112,6 +112,24 @@ extension ConfigSchema {
             encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
         ).erased,
         Field(
+            key: "hudLeftClickAction", section: "behavior",
+            keyPath: \.hudLeftClickAction,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
+            key: "hudRightClickAction", section: "behavior",
+            keyPath: \.hudRightClickAction,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
+            key: "hudMiddleClickAction", section: "behavior",
+            keyPath: \.hudMiddleClickAction,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudSearchMode", section: "behavior",
             keyPath: \.hudSearchMode,
             decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },

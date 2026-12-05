@@ -196,6 +196,9 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "hudSwipeInverted = false\n",
             "hudSwipeSensitivity = \"medium\"\n",
             "hudCreatesMissingSpaces = false\n",
+            "hudLeftClickAction = \"focusSpace\"\n",
+            "hudRightClickAction = \"none\"\n",
+            "hudMiddleClickAction = \"none\"\n",
             "searchAutoHideTimeout = 0\n",
             "gridGrowsPastMaxSpaces = true\n",
             "hudEntranceStyle = \"fade\"\n"
@@ -215,6 +218,9 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.hudSwipeInverted, SpacemapConfig.default.hudSwipeInverted)
         XCTAssertEqual(config.hudSwipeSensitivity, SpacemapConfig.default.hudSwipeSensitivity)
         XCTAssertEqual(config.hudCreatesMissingSpaces, SpacemapConfig.default.hudCreatesMissingSpaces)
+        XCTAssertEqual(config.hudLeftClickAction, .focusSpace)
+        XCTAssertEqual(config.hudRightClickAction, .none)
+        XCTAssertEqual(config.hudMiddleClickAction, .none)
         XCTAssertEqual(config.searchAutoHideTimeout, SpacemapConfig.default.searchAutoHideTimeout)
         XCTAssertEqual(config.gridGrowsPastMaxSpaces, SpacemapConfig.default.gridGrowsPastMaxSpaces)
         XCTAssertEqual(config.hudEntranceStyle, SpacemapConfig.default.hudEntranceStyle)
@@ -230,6 +236,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         config.hudSwipeInverted = true
         config.hudSwipeSensitivity = .high
         config.hudCreatesMissingSpaces = true
+        config.hudRightClickAction = .destroySpace
+        config.hudMiddleClickAction = .mergeWindows
         config.searchAutoHideTimeout = 12
         config.gridGrowsPastMaxSpaces = false
         config.hudEntranceStyle = .contract
@@ -254,6 +262,8 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertTrue(reread.hudSwipeInverted)
         XCTAssertEqual(reread.hudSwipeSensitivity, .high)
         XCTAssertTrue(reread.hudCreatesMissingSpaces)
+        XCTAssertEqual(reread.hudRightClickAction, .destroySpace)
+        XCTAssertEqual(reread.hudMiddleClickAction, .mergeWindows)
         XCTAssertEqual(reread.searchAutoHideTimeout, 12)
         XCTAssertFalse(reread.gridGrowsPastMaxSpaces)
         XCTAssertEqual(reread.hudEntranceStyle, .contract)

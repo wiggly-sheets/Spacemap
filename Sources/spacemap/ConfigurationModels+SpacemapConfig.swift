@@ -188,6 +188,11 @@ struct SpacemapConfig: Equatable {
     var hudAnimationStyle: HUDAnimationStyle = .natural
     var hudAnimationSpeed: HUDAnimationSpeed = .regular
     /// What typed letters match: space names, window titles, or both.
+    /// What clicking a space cell runs. Right and middle default to nothing.
+    var hudLeftClickAction: GlyphStripAction = .focusSpace
+    var hudRightClickAction: GlyphStripAction = .none
+    var hudMiddleClickAction: GlyphStripAction = .none
+
     var hudSearchMode: HUDSearchMode = .smart
     /// Trackpad launch. Off unless the user opts in, because a bare swipe can
     /// collide with system gestures.
@@ -268,6 +273,7 @@ struct SpacemapConfig: Equatable {
         hudAnimationsEnabled: true,
         hudAnimationStyle: .natural,
         hudAnimationSpeed: .regular,
+        hudLeftClickAction: .focusSpace, hudRightClickAction: .none, hudMiddleClickAction: .none,
         hudSearchMode: .smart,
         hudSwipeLaunch: .off,
         hudSwipeModifier: .option,

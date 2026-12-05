@@ -169,13 +169,8 @@ extension HUDDisplay {
     ) -> GridView {
         GridView(state: state, hoveredCell: hoveredCell, hoverState: hoverState, numberState: numberState, noticeState: noticeState, onSelect: { [weak self] index in
             guard let self else { return }
-            let exists = state.spaces.contains { $0.index == index }
-            if !exists, self.currentConfig.hudCreatesMissingSpaces, SpaceLimits.maximum.contains(index) {
-                let last = state.spaces.map(\.index).max() ?? 0
-                if index > last { self.yabaiService.createSpaces(index - last) }
-            }
-            self.yabaiService.focusSpaceAsync(index)
-            self.delegate?.hide()
+            self.startCellClickMonitor()
+            self.handleCellClick(index, action: self.currentConfig.hudLeftClickAction)
         }, uiScale: currentConfig.uiScale, theme: currentConfig.theme,
            resolvedTheme: themeStore.named(currentConfig.theme), spaceIndices: spaceIndices,
            usesNativeGlass: Self.nativeGlassAvailable && currentConfig.backgroundStyle == .glass,

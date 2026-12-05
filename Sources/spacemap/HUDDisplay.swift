@@ -57,6 +57,8 @@ final class HUDDisplay {
     /// The HUD stays up while the keys navigate spaces, so it has to follow
     /// every switch instead of only the one it was presented on.
     private var spaceObserver: NSObjectProtocol?
+    /// Local monitor for right and middle clicks on a space cell.
+    var cellClickMonitor: Any?
 
     init(yabaiService: YabaiService, themeStore: ThemeStore) {
         self.yabaiService = yabaiService
@@ -73,6 +75,9 @@ final class HUDDisplay {
     deinit {
         if let spaceObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver)
+        }
+        if let cellClickMonitor {
+            NSEvent.removeMonitor(cellClickMonitor)
         }
     }
 

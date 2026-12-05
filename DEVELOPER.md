@@ -103,6 +103,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |
 | `hudSwipeInverted` | Bool | `false` | | Reverse the system scrolling direction for HUD swipes |
 | `hudCreatesMissingSpaces` | Bool | `false` | | Jumps past the last space create the gap first |
+| `hudLeftClickAction` / `hudRightClickAction` / `hudMiddleClickAction` | String | `focusSpace` / `none` / `none` | `GlyphStripAction` | Mouse actions on HUD space cells |
 | `gridGrowsPastMaxSpaces` | Bool | `true` | | Spaces above Max Spaces add rows instead of being hidden |
 | `hudSwipeSensitivity` | Enum | `medium` | `low` / `high` | Swipe travel needed before a step: low 90 pt, medium 55 pt, high 28 pt |
 | `showThumbnailWallpaper` | Bool | true | — | Draw the desktop wallpaper behind thumbnail cells |
