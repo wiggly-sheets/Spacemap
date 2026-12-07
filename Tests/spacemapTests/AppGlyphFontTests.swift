@@ -54,11 +54,23 @@ final class AppGlyphFontTests: XCTestCase {
         XCTAssertTrue(finder.contains("Finder"))
         XCTAssertTrue(finder.contains("访达"))
         XCTAssertTrue(finder.contains("FlowFinder"))
-        XCTAssertEqual(font.appNames(forLigature: ":alacritty:"), ["Alacritty"])
-        XCTAssertEqual(
-            font.appNames(forLigature: ":google_chrome:"),
-            ["Chromium", "Google Chrome", "Google Chrome Canary"]
-        )
+        // New font releases add aliases (Thorium joined Chrome, for one), so
+        // assert the known names resolve instead of pinning the whole list.
+        XCTAssertTrue(font.appNames(forLigature: ":alacritty:")?.contains("Alacritty") == true)
+        let chrome = font.appNames(forLigature: ":google_chrome:") ?? []
+        for name in ["Chromium", "Google Chrome", "Google Chrome Canary"] {
+            XCTAssertTrue(chrome.contains(name), "\(name) missing from \(chrome)")
+        }
+
+        // Extras are allowed, but the parsed entry must stay coherent: no
+        // duplicate aliases, and every alias points at the same glyph.
+        for ligature in [":finder:", ":alacritty:", ":google_chrome:"] {
+            let names = font.appNames(forLigature: ligature) ?? []
+            XCTAssertFalse(names.isEmpty, "\(ligature) has no app names")
+            XCTAssertEqual(Set(names).count, names.count, "\(ligature) repeats an alias")
+            let glyphs = Set(names.filter { !$0.hasSuffix("*") }.map { font.glyph(forApp: $0) })
+            XCTAssertEqual(glyphs.count, 1, "\(ligature) aliases resolve to \(glyphs.count) glyphs")
+        }
     }
 
     func testDefaultGlyphIsNonEmptyAndUsedForUnknownApps() throws {
