@@ -1,33 +1,563 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>spacemap</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; background: #1a1a1a; color: #fff; }
-    h1 { color: #5ac8fa; }
-    a { color: #5ac8fa; }
-    .version { background: #2d2d2d; padding: 20px; border-radius: 8px; margin: 20px 0; }
-    code { background: #333; padding: 2px 6px; border-radius: 4px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacemap — see your spaces, move through them</title>
+<meta name="description" content="A native macOS workspace map for yabai. Open a floating glass grid, see every space and window, search it, and jump straight there.">
+<meta name="theme-color" content="#07090e">
+<meta property="og:title" content="Spacemap — see your spaces, move through them">
+<meta property="og:description" content="A native macOS workspace map for yabai. A floating glass grid of every space, searchable and clickable.">
+<meta property="og:image" content="images/spacemap-hud.jpg">
+<link rel="icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090e;
+    --bg-soft: #0b0f16;
+    --panel: rgba(255,255,255,.045);
+    --panel-strong: rgba(255,255,255,.075);
+    --line: rgba(255,255,255,.1);
+    --line-soft: rgba(255,255,255,.06);
+    --text: #f2f5f8;
+    --muted: #9aa6b5;
+    --faint: #6b7787;
+    --accent: #6fd3ff;
+    --accent-2: #8b9dff;
+    --warm: #ffb27a;
+    --green: #8ee6a8;
+    --radius: 18px;
+    --max: 1120px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 600px at 18% -8%, rgba(56,130,190,.30), transparent 62%),
+      radial-gradient(760px 520px at 88% 4%, rgba(126,86,190,.22), transparent 60%),
+      radial-gradient(900px 700px at 62% 58%, rgba(255,138,86,.10), transparent 62%),
+      var(--bg);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .35;
+    background-image: radial-gradient(rgba(255,255,255,.22) .6px, transparent .6px);
+    background-size: 3px 3px;
+    mask-image: radial-gradient(1000px 700px at 50% 0%, #000 0%, transparent 75%);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: #a7e6ff; }
+  img { max-width: 100%; display: block; }
+  .wrap { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    background: rgba(7,9,14,.72);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nav-inner {
+    display: flex; align-items: center; gap: 28px;
+    height: 64px;
+    width: min(var(--max), calc(100% - 48px)); margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.02em; color: var(--text); font-size: 17px; }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; }
+  .nav-links { display: flex; align-items: center; gap: 22px; margin-left: auto; }
+  .nav-links a { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; color: #0a0d12 !important;
+    padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+  }
+  .nav-cta:hover { background: #e8f6ff; color: #0a0d12; }
+  @media (max-width: 780px) { .nav-links a:not(.nav-cta) { display: none; } }
+
+  /* hero */
+  .hero { padding: 86px 0 0; text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 13px 6px 8px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    color: var(--muted); font-size: 12.5px; font-weight: 500; letter-spacing: .01em;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(142,230,168,.8); }
+  h1 {
+    margin: 26px auto 0; max-width: 900px;
+    font-size: clamp(44px, 7.4vw, 86px); line-height: .98;
+    letter-spacing: -.045em; font-weight: 650;
+  }
+  h1 em { color: #9fe6ff; font-style: normal; background: linear-gradient(92deg, #9fe6ff 0%, #8b9dff 55%, #ffb27a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .lede { margin: 24px auto 0; max-width: 660px; font-size: clamp(17px, 2vw, 20px); color: var(--muted); line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 32px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 20px; border-radius: 12px;
+    font-weight: 600; font-size: 15px; border: 1px solid transparent;
+    transition: transform .16s ease, background .16s ease, border-color .16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: #fff; color: #080b10; }
+  .btn-primary:hover { background: #e9f7ff; color: #080b10; }
+  .btn-ghost { border-color: var(--line); background: rgba(255,255,255,.03); color: var(--text); }
+  .btn-ghost:hover { background: rgba(255,255,255,.07); color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 26px 0 0; }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .01em;
+    color: var(--muted); border: 1px solid var(--line-soft);
+    background: rgba(255,255,255,.025); border-radius: 999px; padding: 5px 11px;
+  }
+  .chip strong { color: var(--text); font-weight: 500; }
+
+  .shot { position: relative; margin: 54px auto 0; max-width: 1040px; }
+  .shot::before {
+    content: ""; position: absolute; inset: -12% -6% -18%;
+    background: radial-gradient(closest-side, rgba(94,190,255,.22), transparent 72%);
+    filter: blur(28px); z-index: -1;
+  }
+  .shot-frame {
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+    background: #0a0d12;
+  }
+  .shot-bar {
+    display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px;
+    background: rgba(13,17,24,.94); border-bottom: 1px solid var(--line-soft);
+  }
+  .shot-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a323d; display: block; }
+  .shot-bar i:first-child { background: #ff5f57; } .shot-bar i:nth-child(2) { background: #febc2e; } .shot-bar i:nth-child(3) { background: #28c840; }
+  .shot-bar span { margin-left: 12px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+  /* ticker */
+  .ticker { margin-top: 64px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); overflow: hidden; padding: 15px 0; }
+  .ticker-track { display: flex; gap: 34px; width: max-content; animation: slide 42s linear infinite; }
+  .ticker span { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .ticker span::after { content: "·"; margin-left: 34px; color: rgba(255,255,255,.18); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+  /* sections */
+  section { padding: 96px 0 0; }
+  .section-head { max-width: 700px; }
+  .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  h2 { margin: 12px 0 0; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.04; letter-spacing: -.035em; font-weight: 640; }
+  .section-head p { margin: 16px 0 0; color: var(--muted); font-size: 17px; max-width: 600px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 48px; }
+  .split.rev .copy { order: 2; } .split.rev .visual { order: 1; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 32px; } .split.rev .copy { order: 1; } .split.rev .visual { order: 2; } }
+  .copy h3 { margin: 0; font-size: 25px; letter-spacing: -.025em; font-weight: 620; }
+  .copy p { color: var(--muted); margin: 12px 0 0; }
+  .ticks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+  .ticks li { display: flex; gap: 11px; align-items: flex-start; color: #cfd8e2; font-size: 15px; }
+  .ticks svg { flex: none; margin-top: 4px; color: var(--accent); }
+  .visual-frame {
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    background: #0a0d12; box-shadow: 0 24px 70px rgba(0,0,0,.45);
+  }
+  .visual-frame img { width: 100%; }
+
+  /* search mock */
+  .mock {
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+    background: linear-gradient(180deg, rgba(20,27,38,.9), rgba(11,15,21,.92));
+    box-shadow: 0 24px 70px rgba(0,0,0,.45);
+  }
+  .mock-search { display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 11px; background: rgba(0,0,0,.35); padding: 11px 13px; font-family: var(--mono); font-size: 13px; }
+  .mock-search .slash { color: var(--accent); }
+  .mock-caret { width: 1px; height: 15px; background: var(--accent); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .mock-list { margin-top: 12px; display: grid; gap: 4px; }
+  .mock-row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px; font-family: var(--mono); font-size: 12.5px; color: #c3ccd7; }
+  .mock-row.sel { background: rgba(111,211,255,.12); border: 1px solid rgba(111,211,255,.28); color: #fff; }
+  .mock-row small { margin-left: auto; color: var(--faint); font-size: 10.5px; }
+  .key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); font-family: var(--mono); font-size: 11px; color: #dfe7ef; }
+
+  /* feature grid */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    border: 1px solid var(--line-soft); border-radius: 16px; padding: 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  }
+  .card:hover { border-color: rgba(255,255,255,.18); }
+  .card .icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: rgba(111,211,255,.1); color: var(--accent); border: 1px solid rgba(111,211,255,.18); }
+  .card h4 { margin: 15px 0 0; font-size: 16px; letter-spacing: -.01em; font-weight: 600; }
+  .card p { margin: 7px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+  /* glass swatches */
+  .glass-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .glass-row { grid-template-columns: 1fr 1fr; } }
+  .swatch { border-radius: 12px; border: 1px solid rgba(255,255,255,.14); height: 92px; position: relative; overflow: hidden; }
+  .swatch b { position: absolute; left: 11px; bottom: 9px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .02em; }
+  .sw1 { background: linear-gradient(140deg, rgba(255,255,255,.20), rgba(255,255,255,.04)); }
+  .sw2 { background: linear-gradient(140deg, rgba(190,220,255,.24), rgba(120,150,190,.06)); backdrop-filter: blur(2px); }
+  .sw3 { background: linear-gradient(140deg, rgba(90,180,255,.35), rgba(40,90,180,.14)); }
+  .sw4 { background: linear-gradient(140deg, rgba(255,170,110,.32), rgba(120,50,40,.12)); }
+
+  .themes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+  .theme-pill { font-family: var(--mono); font-size: 10.5px; color: var(--muted); border: 1px solid var(--line-soft); border-radius: 999px; padding: 4px 9px; }
+
+  /* terminal */
+  .install-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; margin-top: 44px; align-items: start; }
+  @media (max-width: 860px) { .install-grid { grid-template-columns: 1fr; } }
+  .terminal { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #080b10; }
+  .terminal-head { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--line-soft); background: rgba(255,255,255,.03); }
+  .terminal-head i { width: 9px; height: 9px; border-radius: 50%; background: #2a323d; }
+  .terminal-head i:first-child { background: #ff5f57; } .terminal-head i:nth-child(2) { background: #febc2e; } .terminal-head i:nth-child(3) { background: #28c840; }
+  .terminal-head span { margin-left: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  pre { margin: 0; padding: 18px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.85; color: #d7e0ea; }
+  pre .p { color: var(--accent); user-select: none; }
+  pre .c { color: var(--faint); }
+  .install-note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .install-note strong { color: var(--text); font-weight: 600; }
+  .install-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+  /* faq */
+  .faq { margin-top: 40px; border-top: 1px solid var(--line-soft); }
+  details { border-bottom: 1px solid var(--line-soft); padding: 18px 2px; }
+  summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; font-weight: 560; font-size: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; margin-left: auto; color: var(--faint); font-family: var(--mono); font-size: 18px; }
+  details[open] summary::after { content: "−"; }
+  details p { color: var(--muted); font-size: 14.5px; margin: 10px 0 0 0; max-width: 760px; }
+
+  footer { margin-top: 100px; border-top: 1px solid var(--line-soft); padding: 36px 0 56px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; color: var(--faint); font-size: 13px; }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot a { color: var(--muted); }
+  .foot a:hover { color: var(--text); }
+</style>
 </head>
 <body>
-  <h1>spacemap</h1>
-  <p>A native macOS utility that visualizes yabai workspaces in a floating 2D grid overlay.</p>
-  
-  <div class="version">
-    <h2>Latest Version</h2>
-    <p>Updates via Sparkle: <a href="appcast.xml">appcast.xml</a></p>
-    <p>Download from <a href="https://github.com/wiggly-sheets/Spacemap/releases/latest">GitHub Releases</a></p>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><img src="images/icon.png" alt=""> Spacemap</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#glass">Glass</a>
+      <a href="#power">Under the hood</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="https://github.com/wiggly-sheets/Spacemap/releases/latest">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <span class="eyebrow"><span class="dot"></span> Native macOS workspace map for yabai</span>
+    <h1>See your spaces.<br><em>Move through them.</em></h1>
+    <p class="lede">Press one shortcut and every space is in front of you — names, windows, glass, all of it. Search it, click it, drag a window into place.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/wiggly-sheets/Spacemap/releases/latest">
+        <svg width="15" height="18" viewBox="0 0 15 18" fill="currentColor" aria-hidden="true"><path d="M12.2 9.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.5-.4 6.1 1 8.1.7 1 1.5 2.1 2.6 2 1-.1 1.4-.7 2.6-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.3 1.1-2.3s-2.4-.9-2.4-3.1zM10.2 3.2c.6-.7.9-1.7.8-2.7-.8.1-1.9.6-2.5 1.3-.5.6-1 1.6-.8 2.6.9.1 1.8-.5 2.5-1.2z"/></svg>
+        Download for Mac
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/wiggly-sheets/Spacemap">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+    </div>
+    <div class="chips">
+      <span class="chip"><strong id="version">2.4</strong> release</span>
+      <span class="chip">macOS <strong>13+</strong></span>
+      <span class="chip">Apple Silicon &amp; Intel</span>
+      <span class="chip"><strong>MIT</strong> licensed</span>
+      <span class="chip">Swift · AppKit</span>
+    </div>
   </div>
 
-  <h2>Quick Start</h2>
-  <pre><code>brew tap wiggly-sheets/homebrew-tap
-brew trust wiggly-sheets/homebrew-tap
-brew install --cask spacemap</code></pre>
-  
-  <h2>Configuration</h2>
-  <p>Edit <code>~/.config/spacemap/config.toml</code></p>
+  <div class="wrap">
+    <div class="shot">
+      <div class="shot-frame">
+        <div class="shot-bar"><i></i><i></i><i></i><span>spacemap — eight spaces, one grid</span></div>
+        <img src="images/spacemap-hud.jpg" width="2000" height="875" alt="The Spacemap HUD: a glass grid of eight macOS spaces over a nebula wallpaper, with app icons in each occupied space.">
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Glass finishes</span><span>Window search</span><span>Space pins</span><span>Templates</span><span>Trackpad swipes</span><span>Shortcuts actions</span><span>20 themes</span><span>Drag and drop</span><span>Multi-monitor</span><span>CLI and URL scheme</span>
+      <span>Glass finishes</span><span>Window search</span><span>Space pins</span><span>Templates</span><span>Trackpad swipes</span><span>Shortcuts actions</span><span>20 themes</span><span>Drag and drop</span><span>Multi-monitor</span><span>CLI and URL scheme</span>
+    </div>
+  </div>
+
+  <section id="features" class="wrap">
+    <div class="section-head">
+      <div class="kicker">The map</div>
+      <h2>Every space, where you expect it.</h2>
+      <p>Spacemap mirrors your real yabai layout instead of a generic strip. Focus changes live. Empty spaces stay visible. Rows grow when you add more spaces.</p>
+    </div>
+
+    <div class="split">
+      <div class="visual">
+        <div class="visual-frame"><img src="images/spacemap-names.jpg" width="1600" height="605" alt="Spacemap cells showing space numbers with app names such as Safari, Bloom, OpenChamber and Rex."></div>
+      </div>
+      <div class="copy">
+        <h3>Named spaces, real windows</h3>
+        <p>Name spaces yourself, let Spacemap name them from what is open, or keep only the numbers. Each cell shows its apps, its layout, and whether it is focused.</p>
+        <ul class="ticks">
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Unified grid or one HUD per display</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Ragged rows stay navigable — arrows follow the cells you can see</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Thumbnails, icons, hybrid, rectangles or a clean simple style</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split rev" style="margin-top:72px">
+      <div class="visual">
+        <div class="mock">
+          <div class="mock-search"><span class="slash">/</span><span>open</span><span class="mock-caret"></span></div>
+          <div class="mock-list">
+            <div class="mock-row sel"><span>›</span><span>OpenChamber</span><small>space 3</small></div>
+            <div class="mock-row"><span>&nbsp;</span><span>OpenChamber — spacemap | OpenChamber</span><small>space 3</small></div>
+            <div class="mock-row"><span>&nbsp;</span><span>Rex — drifting-reef</span><small>space 4</small></div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px; align-items:center; color:var(--faint); font-size:11.5px; font-family:var(--mono)">
+            <span class="key">↑</span><span class="key">↓</span> step
+            <span class="key" style="margin-left:8px">↵</span> focus
+            <span class="key" style="margin-left:8px">esc</span> close
+          </div>
+        </div>
+      </div>
+      <div class="copy">
+        <h3>Search windows, not just spaces</h3>
+        <p>Press <span class="key">/</span> or <span class="key">⌘F</span> and type. Spacemap searches space names, app names and window titles, ranks the best match first, and dims everything that misses.</p>
+        <ul class="ticks">
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Press Return to focus the window, arrows to step matches</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> A unique space name wins, so familiar names stay one keystroke</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Search keeps the HUD open while you type, then gets out of the way</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <div class="kicker">Interaction</div>
+      <h2>Spaces that do something.</h2>
+      <p>The grid is not a picture. Bind left, right and middle click to the actions you use, drag real windows between cells, and let a missed space create itself.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2v9.5l3-2.5 2 4 2-1-2-3.8h4z"/></svg></div>
+        <h4>Clicks your way</h4>
+        <p>Focus, destroy, move the focused window here, merge, toggle fullscreen, float or balance — per mouse button.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/><path d="M7 4.5h4.5V9"/></svg></div>
+        <h4>Drag a window there</h4>
+        <p>Drop a real window on any cell. Spacemap moves it through yabai and can follow the window or stay put.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5 3.5 6H6v4h4V6h2.5z"/><path d="M3 13h10"/></svg></div>
+        <h4>Pins and templates</h4>
+        <p>Pin an app to a space and it opens there. Save a layout plus pins as a template and apply it by key, link or CLI.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 2v9M2 9l2 3 2-3"/><path d="M9 14V5m-2 3 2-3 2 3"/></svg></div>
+        <h4>Trackpad, if you want it</h4>
+        <p>Hold a modifier and swipe to open the HUD. Scroll sideways to step spaces, up and down to step rows.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2 6h12M6 6v8"/></svg></div>
+        <h4>No dead ends</h4>
+        <p>Jump past the last space and Spacemap creates the gap, then lands on the one you picked.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg></div>
+        <h4>Out of the way</h4>
+        <p>Auto-hide on your schedule, pin it open, or give search its own longer timeout. The HUD is a tool, not a window.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="glass" class="wrap">
+    <div class="split">
+      <div class="copy">
+        <div class="kicker">Appearance</div>
+        <h2 style="margin-top:12px">Glass that belongs here.</h2>
+        <p class="muted" style="font-size:17px">Real <code style="font-family:var(--mono);font-size:13px">NSGlassEffectView</code> material, tuned per style. Clear, regular, or tinted by your theme accent, with a named finish and its own strength.</p>
+        <ul class="ticks">
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Separate looks for the HUD backing and the space cells</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> Corner radius, opacity, shadow, font and UI scale</li>
+          <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.5 6 12l8-8"/></svg> 20 bundled iTerm2 themes plus file-based themes</li>
+        </ul>
+        <div class="themes" aria-label="Example bundled themes">
+          <span class="theme-pill">Tokyo Night</span><span class="theme-pill">Catppuccin Mocha</span><span class="theme-pill">Gruvbox Dark</span><span class="theme-pill">Nord</span><span class="theme-pill">Dracula</span><span class="theme-pill">Solarized</span><span class="theme-pill">+14 more</span>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="mock">
+          <div style="font-family:var(--mono); font-size:11px; color:var(--faint); letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px">Finish</div>
+          <div class="glass-row">
+            <div class="swatch sw1"><b>Frosted</b></div>
+            <div class="swatch sw2"><b>Sheer</b></div>
+            <div class="swatch sw3"><b>Tinted</b></div>
+            <div class="swatch sw4"><b>Warm</b></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--faint)">
+            <span>Clear</span><span>Regular</span><span>Tint · Light / Medium / Full</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="power" class="wrap">
+    <div class="section-head">
+      <div class="kicker">Under the hood</div>
+      <h2>Native, scriptable, quiet.</h2>
+      <p>A small Swift app that talks to yabai, not a web page in a trench coat. Drive it from the menu bar, the keyboard, Shortcuts, a URL, or the terminal.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h4>Runtime yabai rules</h4>
+        <p>Space pins become <span class="mono" style="font-size:12px">yabai -m rule --add</span> calls while the app runs. Spacemap never edits your <span class="mono" style="font-size:12px">.yabairc</span>.</p>
+      </div>
+      <div class="card">
+        <h4>Shortcuts, links and CLI</h4>
+        <p>Nine Shortcuts actions, a <span class="mono" style="font-size:12px">spacemap://</span> URL for each action, and <span class="mono" style="font-size:12px">--status --json</span> for scripts.</p>
+      </div>
+      <div class="card">
+        <h4>Fast where it counts</h4>
+        <p>Warm HUD opens in about a millisecond. Snapshots are cached and coalesced; thumbnails are captured off the main thread and released on hide.</p>
+      </div>
+      <div class="card">
+        <h4>Multi-monitor native</h4>
+        <p>One unified grid across displays or a separate HUD per screen, with navigation wrap within or between displays.</p>
+      </div>
+      <div class="card">
+        <h4>Movie-preview aware</h4>
+        <p>The HUD stands down while Mission Control is open, follows you across spaces, and does not fight the system for the keyboard.</p>
+      </div>
+      <div class="card">
+        <h4>Made to be changed</h4>
+        <p>Every setting lives in one TOML file, with presets, profiles and a golden round-trip test that keeps the written format stable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="wrap">
+    <div class="section-head">
+      <div class="kicker">Install</div>
+      <h2>Three commands and a hotkey.</h2>
+      <p>Spacemap is a normal macOS app. It does not require disabling SIP, and it runs alongside yabai.</p>
+    </div>
+    <div class="install-grid">
+      <div>
+        <div class="terminal">
+          <div class="terminal-head"><i></i><i></i><i></i><span>zsh</span></div>
+          <pre><span class="p">$</span> brew tap wiggly-sheets/homebrew-tap
+<span class="p">$</span> brew trust wiggly-sheets/homebrew-tap
+<span class="p">$</span> brew install --cask spacemap
+
+<span class="c"># launch, then press ⌃Space</span>
+<span class="p">$</span> open -a Spacemap</pre>
+        </div>
+        <div class="install-actions">
+          <a class="btn btn-primary" href="https://github.com/wiggly-sheets/Spacemap/releases/latest">Download .dmg</a>
+          <a class="btn btn-ghost" href="https://github.com/wiggly-sheets/Spacemap#installation">Install guide</a>
+        </div>
+      </div>
+      <div class="install-note">
+        <p><strong>Permissions.</strong> Spacemap asks for Accessibility to read your hotkey and move windows. Screen Recording is optional and only needed for thumbnail cells and glyph strip previews.</p>
+        <p><strong>Requirements.</strong> macOS 13 or later, <a href="https://github.com/koekeishiya/yabai">yabai</a>, and a hotkey you like. Apple Silicon and Intel builds are published separately; Sparkle keeps them current.</p>
+        <p><strong>Config.</strong> Everything lives in <span class="mono" style="font-size:12.5px">~/.config/spacemap/config.toml</span>. Settings writes it for you, and <span class="mono" style="font-size:12.5px">spacemap --print-config</span> shows what the app resolved.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap">
+    <div class="section-head">
+      <div class="kicker">Questions</div>
+      <h2>The short answers.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Do I need yabai?</summary>
+        <p>Yes. Spacemap is a front end for yabai's spaces and windows, not a window manager of its own. It works with yabai running as a normal user or as a service.</p>
+      </details>
+      <details>
+        <summary>Does it modify my yabai config?</summary>
+        <p>No. Space pins are applied as runtime rules with <span class="mono">yabai -m rule --add</span> and re-applied after a yabai restart. Your <span class="mono">.yabairc</span> is never touched.</p>
+      </details>
+      <details>
+        <summary>Why does it ask for Screen Recording?</summary>
+        <p>Only preview features need it: thumbnail cells and the glyph strip's space preview. Skip it and everything else still works.</p>
+      </details>
+      <details>
+        <summary>Does it work with multiple displays?</summary>
+        <p>Yes. Choose a single unified grid or one HUD per display, and choose whether navigation wraps inside a display or across them.</p>
+      </details>
+      <details>
+        <summary>Can I drive it from scripts?</summary>
+        <p>Yes. There is a command line interface, a URL scheme, nine Shortcuts actions, and a JSON status output for dashboards and automation.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>Nothing. Spacemap is MIT licensed and the source is on GitHub.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>Spacemap · built for yabai on macOS. MIT licensed.</div>
+    <div class="foot-links">
+      <a href="https://github.com/wiggly-sheets/Spacemap">GitHub</a>
+      <a href="https://github.com/wiggly-sheets/Spacemap/releases">Releases</a>
+      <a href="appcast.xml">Appcast</a>
+      <a href="https://github.com/wiggly-sheets/Spacemap/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/wiggly-sheets/Spacemap/issues">Issues</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (async () => {
+    try {
+      const res = await fetch('appcast.xml', { cache: 'no-cache' });
+      const text = await res.text();
+      const doc = new DOMParser().parseFromString(text, 'application/xml');
+      const item = doc.querySelector('item');
+      const short = item && item.getElementsByTagName('sparkle:shortVersionString')[0];
+      const version = short ? short.textContent.trim() : null;
+      if (version) document.getElementById('version').textContent = version;
+    } catch (_) { /* static fallback stays */ }
+  })();
+</script>
 </body>
 </html>
