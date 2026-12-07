@@ -161,7 +161,7 @@ if scope == .hud {
     }
 
     private var hudKeySection: some View {
-        Section(header: SettingsSectionHeader(title: "HUD Keys", help: "Defaults are vim keys and arrows. Clear a shortcut to unbind it.").settingsAnchor("behavior.hudKeys")) {
+        Section(header: SettingsSectionHeader(title: "HUD Keys", help: "Defaults are vim keys and arrows. Click a shortcut and press any combination, including ⌘, ⌥, ⌃ or ⇧. Add Shortcut allows more than one; clear one to unbind it.").settingsAnchor("behavior.hudKeys")) {
             ForEach(HUDCommand.allCases, id: \.rawValue) { command in
                 HUDKeyBindingEditor(
                     label: command.label,

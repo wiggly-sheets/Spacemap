@@ -162,6 +162,35 @@ final class HUDInputKeyBindingTests: HUDInputTestCase {
                        "settings needs the command modifier")
     }
 
+    func testModifiedHUDKeysBeatDigitJumpsAndBareDefaults() throws {
+        let input = HUDInput(panel: nil)
+        var keys = HUDKeyBindings.default
+        keys[.deleteSpace] = [
+            try XCTUnwrap(Hotkey.parseHotkey("w")),
+            try XCTUnwrap(Hotkey.parseHotkey("cmd+w")),
+        ]
+        keys[.close] = [
+            try XCTUnwrap(Hotkey.parseHotkey("escape")),
+            try XCTUnwrap(Hotkey.parseHotkey("cmd+1")),
+        ]
+        input.updateConfig(hudKeys: keys, jumpToSpaceEnabled: true)
+        func event(_ key: CGKeyCode, flags: CGEventFlags = []) -> CGEvent {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: true)!
+            event.flags = flags
+            return event
+        }
+
+        XCTAssertEqual(input.handleHUDKeyDown(event(13)), .command(.deleteSpace))
+        XCTAssertEqual(input.handleHUDKeyDown(event(13, flags: .maskCommand)), .command(.deleteSpace),
+                       "a modified binding reaches the table instead of a digit jump")
+        XCTAssertEqual(input.handleHUDKeyDown(event(18, flags: .maskCommand)), .command(.close),
+                       "modifier plus a digit is a HUD shortcut, not a space jump")
+        XCTAssertEqual(input.handleHUDKeyDown(event(18)), .number(1),
+                       "the bare digit still jumps")
+        XCTAssertEqual(input.handleHUDKeyDown(event(13, flags: [.maskCommand, .maskShift])), HUDKeyPress.none,
+                       "flags must match the binding exactly")
+    }
+
     func testNumberJumpSitsBetweenLegacyAndTableBindings() {
         let input = HUDInput(panel: nil)
         var keys = HUDKeyBindings.default
