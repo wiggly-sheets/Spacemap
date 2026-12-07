@@ -97,8 +97,9 @@ final class GlyphStripPanelController: NSObject {
     /// Session-only visibility flag driven by the show/hide hotkey. Never
     /// persisted: every launch starts with the strip visible.
     var hiddenByHotkey = false
-    /// Session-only visibility flag for native fullscreen. Recomputed by a
-    /// timer: entering or leaving fullscreen need not produce a yabai signal.
+    /// Session-only visibility flag for native fullscreen or a window covering
+    /// the strip. Recomputed by a timer: entering or leaving fullscreen need not
+    /// produce a yabai signal.
     var hiddenByFullscreen = false
     /// Session-only visibility flag for Mission Control. Recomputed by the
     /// same timer: the window server sends no Mission Control notification.

@@ -298,6 +298,10 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
     func testHideInFullscreenDefaultsOffAndDecodes() {
         XCTAssertEqual(GlyphStripConfig.default.hideInFullscreen, false)
         XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\nhideInFullscreen = true")?.hideInFullscreen, true)
+        XCTAssertEqual(GlyphStripConfig.default.hideBehindWindows, false)
+        XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\nhideBehindWindows = true")?.hideBehindWindows, true)
+        XCTAssertEqual(GlyphStripConfig.default.revealOnTopEdge, false)
+        XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\nrevealOnTopEdge = true")?.revealOnTopEdge, true)
     }
 
     func testPaddingLocksByDefaultAndDecodesDisplayMode() {

@@ -51,6 +51,8 @@ extension ConfigLoader {
         lines += [
             "enabled = \(glyphStrip.enabled)",
             "hideInFullscreen = \(glyphStrip.hideInFullscreen)",
+            "hideBehindWindows = \(glyphStrip.hideBehindWindows)",
+            "revealOnTopEdge = \(glyphStrip.revealOnTopEdge)",
             "theme = \(tomlString(glyphStrip.theme))",
             "showSpaceNumbers = \(glyphStrip.showSpaceNumbers)",
             "spaceLabelStyle = \(tomlString(glyphStrip.spaceLabelStyle.rawValue))",

@@ -161,6 +161,8 @@ kind = "center"
 [glyphStrip]
 enabled = false
 hideInFullscreen = false
+hideBehindWindows = false
+revealOnTopEdge = false
 theme = ""
 showSpaceNumbers = true
 spaceLabelStyle = "numbers"

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The GitHub Pages site is now a product page: feature tour, glass and theme notes, install steps and FAQ, illustrated with HUD screenshots.
+- Glyph strip `hideBehindWindows` (default `false`): hides the strip while another app's window covers it, so apps that fill the display without native fullscreen, such as menu-bar-hiding maximise utilities, are not overlaid. Settings > Glyph Strip > Hide Behind Windows turns it on.
+- Glyph strip `revealOnTopEdge` (default `false`): with Hide Behind Windows on, resting the pointer against the top edge of the screen shows the strip again, the way an auto-hidden menu bar returns. Settings > Glyph Strip > Reveal at Screen Top turns it on.
+
 ### Changed
 
 - Sources are grouped into domain folders (HUD, Yabai, Config, Settings, GlyphStrip, App, System, Glass, Thumbnails) with `Sources/spacemap/ARCHITECTURE.md` describing where each kind of change belongs. The written config format is now locked by a golden round-trip test.

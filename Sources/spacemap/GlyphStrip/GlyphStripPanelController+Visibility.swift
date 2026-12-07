@@ -21,19 +21,40 @@ extension GlyphStripPanelController {
         statusView?.cancelGesture()
     }
 
-    /// Hides the strip while another app owns a native fullscreen window or
-    /// Mission Control is up, and brings it back afterwards. Polled because
-    /// the window server gives no notification for either; yabai signals alone
-    /// miss the green-button case.
+    /// Hides the strip while another app owns a native fullscreen window, a
+    /// window covers the strip, or Mission Control is up, and brings it back
+    /// afterwards. Polled because the window server gives no notification for
+    /// either; yabai signals alone miss the green-button case.
     func reconcileOverlayVisibility() {
         // Mission Control copies every visible window into each space
         // thumbnail, so the strip hides there regardless of the fullscreen
         // setting.
         applyMissionControlVisibility(ScreenContext.isMissionControlActive())
-        guard config.glyphStrip.enabled, config.glyphStrip.hideInFullscreen else {
+        let strip = config.glyphStrip
+        guard strip.enabled, strip.hideInFullscreen || strip.hideBehindWindows else {
             guard hiddenByFullscreen else { return }
             hiddenByFullscreen = false
             update(config: config)
+            return
+        }
+        // An app can fill the display without the native fullscreen flag, so a
+        // plain geometry test against the strip's own frame runs first. A
+        // hidden panel keeps its frame, so the check still sees the strip's
+        // last position and can bring it back when the window moves away.
+        if strip.hideBehindWindows, let frame = panel?.frame,
+           ScreenContext.windowCovers(frame) {
+            // Pointer at the top edge asks for the strip back, the way it
+            // reveals an auto-hidden menu bar. Only this hide honours it: a
+            // native fullscreen window keeps its clean screen.
+            let screenFrame = ScreenContext.screen(containing: frame)?.frame
+                ?? ScreenContext.mainScreenFrame()
+            let revealing = strip.revealOnTopEdge
+                && ScreenContext.pointerRevealsStrip(screenFrame: screenFrame)
+            applyFullscreenVisibility(!revealing)
+            return
+        }
+        guard strip.hideInFullscreen else {
+            applyFullscreenVisibility(false)
             return
         }
         if let yabaiAnswer = fullscreenWindowOnFocusedSpace() {

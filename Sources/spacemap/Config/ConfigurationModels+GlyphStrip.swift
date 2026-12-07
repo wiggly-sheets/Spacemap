@@ -112,6 +112,14 @@ struct GlyphStripConfig: Equatable {
     /// Hide the strip while another app is in native fullscreen, so the strip
     /// never floats over a fullscreen window or its menu bar reveal.
     var hideInFullscreen: Bool = false
+    /// Hide the strip while another app's window covers it. Covers apps that
+    /// fill the display without native fullscreen, such as menu-bar-hiding
+    /// "maximise" utilities, where `hideInFullscreen` never fires.
+    var hideBehindWindows: Bool = false
+    /// Shows the strip again while the pointer rests against the top edge of
+    /// its screen, the gesture that reveals an auto-hidden menu bar. Only
+    /// applies to the `hideBehindWindows` hide.
+    var revealOnTopEdge: Bool = false
     var showSpaceNumbers: Bool = true
     var spaceLabelStyle: GlyphStripSpaceLabelStyle = .numbers
     var showLayoutSuffix: Bool = true

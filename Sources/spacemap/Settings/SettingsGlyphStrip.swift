@@ -28,6 +28,10 @@ struct SettingsGlyphStrip: View {
         Section(header: SettingsSectionHeader(title: "Glyph Strip", help: "To show the strip as a compact menu-bar item, use General > Glyph Strip Menu Bar.\nPosition is stored per display type; a no-notch screen keeps its own.\nBeside Numbers keeps one row. Under Numbers stacks icons below the number.\nOne space per row for edge strips. Drag to place; position and display are saved per screen type.").settingsAnchor("glyphStrip.general")) {
             settingsToggle("Enabled", isOn: $glyphStrip.enabled, help: "Each space shows its index plus a glyph per window.")
             settingsToggle("Hide in Fullscreen", isOn: $glyphStrip.hideInFullscreen, help: "Hides the strip while another app is in native fullscreen.")
+            settingsToggle("Hide Behind Windows", isOn: $glyphStrip.hideBehindWindows, help: "Hides the strip while another app's window covers it, such as an app that hides the menu bar to fill the screen.")
+            if glyphStrip.hideBehindWindows {
+                settingsToggle("Reveal on Top Hover", isOn: $glyphStrip.revealOnTopEdge, help: "Shows the strip while the pointer rests against the top edge of the screen, the way it reveals an auto-hidden menu bar.")
+            }
 
             if glyphStrip.displayMode == .floating {
             Picker("Position on Notched Screen", selection: $glyphStrip.position) {
