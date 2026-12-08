@@ -19,7 +19,9 @@ struct SettingsPermissions: View {
                     },
                     openSettings: {
                         SystemPermissions.openAccessibilitySettings()
-                        PermissionDragWindowController.shared.show()
+                        if !hasAccessibility {
+                            PermissionDragWindowController.shared.show()
+                        }
                     }
                 )
 
@@ -33,7 +35,9 @@ struct SettingsPermissions: View {
                     },
                     openSettings: {
                         SystemPermissions.openScreenRecordingSettings()
-                        PermissionDragWindowController.shared.show(.screenRecording)
+                        if !hasScreenRecording {
+                            PermissionDragWindowController.shared.show(.screenRecording)
+                        }
                     }
                 )
 

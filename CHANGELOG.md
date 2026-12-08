@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sources are grouped into domain folders (HUD, Yabai, Config, Settings, GlyphStrip, App, System, Glass, Thumbnails) with `Sources/spacemap/ARCHITECTURE.md` describing where each kind of change belongs. The written config format is now locked by a golden round-trip test.
 - HUD panels are built during launch warmup without being shown; spaces and windows are fetched in parallel; large image caches are capped and captures eased under Low Power Mode.
 - Releases publish arm64 and x86_64 disk images only; a universal zip of the same app feeds the Sparkle appcast, so updates still reach every Mac.
+- Launching without Accessibility still asks macOS to trust the app, opens the privacy pane, and on a normal launch shows the draggable app card for when the app is missing from the list. A launch that follows the app replacing its own process after revocation skips the card, so granting access again is just the toggle. In Settings, the card appears only while a permission is not granted.
+
+### Fixed
+
+- Taking Accessibility away from a running instance now releases its event taps instead of leaving them to swallow clicks and keys. The tap paths check permission against a real Accessibility call, treat a tap macOS disables after the user revokes access as a revocation instead of re-enabling it, and replace the process when a revoked tap cannot be released in place. A transient AX error, or a stalled check on its own, still leaves the app running as before; only a tap macOS disables after the user revokes access can replace the process without a confirmed answer.
 
 ## [2.4.0] - 2026-12-05
 

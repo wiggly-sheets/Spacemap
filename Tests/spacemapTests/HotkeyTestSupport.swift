@@ -7,7 +7,8 @@ class HotkeyTestCase: XCTestCase {
         HotkeyTapRouter(
             tapFactory: { _, _, _, _, _, _ in nil },
             trustProvider: { true },
-            promptProvider: { _ in true }
+            promptProvider: { _ in true },
+            usabilityProvider: { true }
         )
     }
 

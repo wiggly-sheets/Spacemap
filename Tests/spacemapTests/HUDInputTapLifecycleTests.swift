@@ -183,6 +183,7 @@ final class HUDInputTapLifecycleTests: HUDInputTestCase {
         let input = HUDInput(panel: nil)
         input.updateVisibility(true)
         input.accessibilityTrustProvider = { false }
+        input.accessibilityUsabilityProvider = { false }
         let revoked = expectation(description: "accessibility revocation reported")
         input.onAccessibilityRevoked = { revoked.fulfill() }
 
@@ -191,6 +192,46 @@ final class HUDInputTapLifecycleTests: HUDInputTestCase {
         wait(for: [revoked], timeout: 1)
         XCTAssertFalse(input.cachedAccessibilityTrusted,
             "the tap-disabled path must refresh the cached trust value")
+    }
+
+    func testUserDisabledTapReplacesProcessAfterReleasingCapture() {
+        let relaunched = expectation(description: "process replacement requested")
+        let input = HUDInput(
+            panel: nil,
+            tapFactory: { _, _, _, _, _, _ in makeFakeEventTapPort() },
+            relaunch: { relaunched.fulfill() }
+        )
+        input.accessibilityTrustProvider = { true }
+        input.accessibilityUsabilityProvider = { false }
+        input.reconcileSettingsKeyMonitor()
+        XCTAssertTrue(input.isKeyboardTapInstalled)
+
+        input.handleDisabledKeyboardTap(reason: .tapDisabledByUserInput)
+
+        XCTAssertFalse(input.isKeyboardTapInstalled, "capture must be released before the probe")
+        wait(for: [relaunched], timeout: 2)
+    }
+
+    func testVerifiedRevocationBlocksReinstallWhileCheapTrustStaysTrue() {
+        var attempts = 0
+        let input = HUDInput(
+            panel: nil,
+            tapFactory: { _, _, _, _, _, _ in
+                attempts += 1
+                return makeFakeEventTapPort()
+            },
+            relaunch: {}
+        )
+        input.accessibilityTrustProvider = { true }
+        input.reconcileSettingsKeyMonitor()
+        XCTAssertEqual(attempts, 1)
+
+        input.handleAccessibilityState(isTrusted: false)
+        XCTAssertFalse(input.isKeyboardTapInstalled)
+
+        input.startSettingsKeyMonitor()
+        XCTAssertEqual(attempts, 1, "no rebuild until a real usability check passes")
+        XCTAssertFalse(input.isKeyboardTapInstalled)
     }
 
     func testKeyboardTapUsesInjectedFactory() throws {

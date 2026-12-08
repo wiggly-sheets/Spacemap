@@ -109,6 +109,14 @@ final class HUDInput {
     /// Trust source used by reconciliation and the rare tap-disabled path.
     /// Overridable in tests; production reads the AX API.
     var accessibilityTrustProvider: () -> Bool = { AXIsProcessTrusted() }
+    /// Real usability source: a removed permission can leave the trust bit
+    /// true. Used by the watchdog and tap-disabled recovery.
+    var accessibilityUsabilityProvider: () -> Bool = {
+        SystemPermissions.accessibilityIsUsable()
+    }
+    /// Set when verification says Accessibility is unavailable. Blocks a new
+    /// keyboard tap until a probe proves it works again.
+    var accessibilityVerifiedUnavailable = false
 
     var isKeyboardTapInstalled: Bool { eventTapHost.isEventTapInstalled }
     var tapCreationAttempts: Int { eventTapHost.tapCreationAttempts }

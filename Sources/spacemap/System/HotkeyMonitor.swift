@@ -132,24 +132,6 @@ final class HotkeyMonitor {
         )
     }
 
-    static func mediaKeyDecision(
-        eventHotkey: HotkeyConfig,
-        targetKey: HotkeyKey,
-        targetModifiers: CGEventFlags
-    ) -> KeyEventDecision {
-        guard case .mediaKey = eventHotkey.key, case .mediaKey = targetKey else {
-            return .passThrough
-        }
-        guard eventHotkey.key == targetKey, eventHotkey.modifiers == targetModifiers else {
-            return .passThrough
-        }
-        return KeyEventDecision(shouldConsume: true, shouldTrigger: true)
-    }
-
-    static func mediaKeyHotkey(from event: CGEvent) -> HotkeyConfig? {
-        guard let nsEvent = NSEvent(cgEvent: event) else { return nil }
-        return Hotkey.parseHotkeyFromMediaKeyEvent(nsEvent)
-    }
 }
 
 /// One session-level event tap serving every hotkey binding. The tap runs on a
@@ -185,12 +167,18 @@ final class HotkeyTapRouter {
 
     private let trustProvider: () -> Bool
     private let promptProvider: (Bool) -> Bool
+    private let usabilityProvider: () -> Bool
+    private let relaunch: () -> Void
     private let stateLock = NSLock()
     private let eventTapHost: EventTapHost
 
     private var bindings: [UUID: Binding] = [:]
     private var cachedTrust = false
     private var lastTrustState: Bool?
+    /// Set when a real AX check says Accessibility is gone. A cheap trust
+    /// read cannot clear it; only a proven usable check can.
+    private var verifiedUnavailable = false
+    private var didRequestRelaunch = false
 
     init(
         tapFactory: @escaping EventTapFactory = defaultEventTapFactory,
@@ -200,10 +188,14 @@ final class HotkeyTapRouter {
                 kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: !isRestarting
             ] as CFDictionary
             return AXIsProcessTrustedWithOptions(options)
-        }
+        },
+        usabilityProvider: @escaping () -> Bool = { SystemPermissions.accessibilityIsUsable() },
+        relaunch: @escaping () -> Void = { SystemPermissions.relaunch() }
     ) {
         self.trustProvider = trustProvider
         self.promptProvider = promptProvider
+        self.usabilityProvider = usabilityProvider
+        self.relaunch = relaunch
         self.eventTapHost = EventTapHost(
             logName: "Spacemap/Hotkey",
             tapFactory: tapFactory
@@ -255,21 +247,46 @@ final class HotkeyTapRouter {
     /// Timer path: ask TCC off the main thread so a revocation cannot block
     /// the event stream, then apply the answer here.
     private func probeTrustAndReconcile() {
-        let provider = trustProvider
+        let provider = usabilityProvider
         PermissionProbe.shared.check(provider: provider) { [weak self] isTrusted in
             guard let self else { return }
-            self.setTrustState(isTrusted)
-            if self.lastTrustState != isTrusted {
-                NSLog(isTrusted
-                    ? "Spacemap/Hotkey: accessibility granted"
-                    : "Spacemap/Hotkey: accessibility unavailable; waiting for permission")
-                self.lastTrustState = isTrusted
-            }
+            self.applyProbeResult(isTrusted)
             guard isTrusted else {
                 self.eventTapHost.tearDown()
                 return
             }
             self.reconcileEventTap()
+        }
+    }
+
+    private func applyProbeResult(_ isTrusted: Bool) {
+        setTrustState(isTrusted)
+        stateLock.lock()
+        verifiedUnavailable = !isTrusted
+        stateLock.unlock()
+        if lastTrustState != isTrusted {
+            NSLog(isTrusted
+                ? "Spacemap/Hotkey: accessibility granted"
+                : "Spacemap/Hotkey: accessibility unavailable; waiting for permission")
+            lastTrustState = isTrusted
+        }
+    }
+
+    private func trustIsVerifiedUnavailable() -> Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return verifiedUnavailable
+    }
+
+    private func requestRelaunch() {
+        stateLock.lock()
+        let alreadyRequested = didRequestRelaunch
+        didRequestRelaunch = true
+        stateLock.unlock()
+        guard !alreadyRequested else { return }
+        NSLog("Spacemap/Hotkey: capture cannot be verified; relaunching to release event taps")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [relaunch] in
+            relaunch()
         }
     }
 
@@ -295,7 +312,7 @@ final class HotkeyTapRouter {
             lastTrustState = isTrusted
         }
 
-        guard isTrusted else {
+        guard isTrusted, !trustIsVerifiedUnavailable() else {
             eventTapHost.tearDown()
             return
         }
@@ -339,6 +356,25 @@ final class HotkeyTapRouter {
         }
     }
 
+    private func recoverDisabledTap(reason: CGEventType, wasInstalled: Bool) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        let provider = usabilityProvider
+        PermissionProbe.shared.check(provider: provider) { [weak self] isTrusted in
+            guard let self else { return }
+            self.applyProbeResult(isTrusted)
+            guard isTrusted else {
+                self.eventTapHost.tearDown()
+                // A user-disabled tap can stay registered with WindowServer
+                // even after invalidation. Replace the process to release it.
+                if wasInstalled, reason == .tapDisabledByUserInput {
+                    self.requestRelaunch()
+                }
+                return
+            }
+            self.reconcileEventTap()
+        }
+    }
+
     private func reconcileEventTap() {
         guard hasBindings else {
             eventTapHost.tearDown()
@@ -350,17 +386,22 @@ final class HotkeyTapRouter {
     /// Internal so routing decisions can be tested without a real tap.
     func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            // Stop consuming immediately. Rebuilding on a cheap trust read can
+            // leave WindowServer waiting on a tap this process cannot service.
+            let wasInstalled = eventTapHost.isEventTapInstalled
+            eventTapHost.disableTap()
+            let reason = type
             DispatchQueue.main.async { [weak self] in
-                self?.reconcile(promptIfNeeded: false)
+                self?.recoverDisabledTap(reason: reason, wasInstalled: wasInstalled)
             }
             return Unmanaged.passUnretained(event)
         }
 
         guard currentTrustState() else {
-            // Trust is refreshed by the 1s reconciliation pass; do not query
-            // TCC from the event stream.
+            // Verify off the event stream; the cheap trust bit can stay true
+            // after the permission was removed.
             DispatchQueue.main.async { [weak self] in
-                self?.reconcile(promptIfNeeded: false)
+                self?.probeTrustAndReconcile()
             }
             return Unmanaged.passUnretained(event)
         }

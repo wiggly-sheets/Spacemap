@@ -32,6 +32,12 @@ extension HUDInput {
 
 
     func startSettingsKeyMonitor() {
+        // A cheap trust read can stay true after the permission was removed.
+        // Wait for a real usability check before rebuilding capture.
+        guard !accessibilityVerifiedUnavailable else {
+            stopSettingsKeyMonitor()
+            return
+        }
         let trusted = accessibilityTrustProvider()
         cachedAccessibilityTrusted = trusted
         guard trusted else {

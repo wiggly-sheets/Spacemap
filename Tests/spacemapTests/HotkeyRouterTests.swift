@@ -140,7 +140,8 @@ final class HotkeyRouterTests: HotkeyTestCase {
         let router = HotkeyTapRouter(
             tapFactory: { _, _, _, _, _, _ in nil },
             trustProvider: { true },
-            promptProvider: { _ in true }
+            promptProvider: { _ in true },
+            usabilityProvider: { true }
         )
         router.addBinding(id: UUID(), key: .keyCode(40), modifiers: [.maskCommand]) {}
 
@@ -164,7 +165,8 @@ final class HotkeyRouterTests: HotkeyTestCase {
                 return nil
             },
             trustProvider: { isTrusted },
-            promptProvider: { _ in isTrusted }
+            promptProvider: { _ in isTrusted },
+            usabilityProvider: { isTrusted }
         )
         router.addBinding(id: UUID(), key: .keyCode(40), modifiers: [.maskCommand]) {}
 
@@ -183,7 +185,8 @@ final class HotkeyRouterTests: HotkeyTestCase {
                 return nil
             },
             trustProvider: { true },
-            promptProvider: { _ in true }
+            promptProvider: { _ in true },
+            usabilityProvider: { true }
         )
 
         router.addBinding(id: UUID(), key: .keyCode(40), modifiers: [.maskCommand]) {}
@@ -196,11 +199,38 @@ final class HotkeyRouterTests: HotkeyTestCase {
         router.stop()
     }
 
+    func testUserDisabledTapIsNotRebuiltWhenUsabilityFails() {
+        let relaunched = expectation(description: "process replacement requested")
+        let router = HotkeyTapRouter(
+            tapFactory: { _, _, _, _, _, _ in makeFakeEventTapPort() },
+            trustProvider: { true },
+            promptProvider: { _ in true },
+            usabilityProvider: { false },
+            relaunch: { relaunched.fulfill() }
+        )
+        router.addBinding(id: UUID(), key: .keyCode(40), modifiers: [.maskCommand]) {}
+        XCTAssertTrue(router.isEventTapInstalled)
+
+        let event = makeKeyEvent(keyCode: 40, flags: [.maskCommand])
+        XCTAssertNotNil(router.handle(type: .tapDisabledByUserInput, event: event))
+
+        wait(for: [relaunched], timeout: 2)
+        XCTAssertFalse(router.isEventTapInstalled)
+
+        router.reconcile(promptIfNeeded: false)
+        XCTAssertFalse(
+            router.isEventTapInstalled,
+            "a cheap trust read must not rebuild a tap the system disabled"
+        )
+        router.stop()
+    }
+
     func testRouterRemovesBindingsAndDeallocates() {
         var router: HotkeyTapRouter? = HotkeyTapRouter(
             tapFactory: { _, _, _, _, _, _ in nil },
             trustProvider: { true },
-            promptProvider: { _ in true }
+            promptProvider: { _ in true },
+            usabilityProvider: { true }
         )
         weak var weakRouter = router
         let id = UUID()
@@ -219,7 +249,8 @@ final class HotkeyRouterTests: HotkeyTestCase {
         let router = HotkeyTapRouter(
             tapFactory: { _, _, _, _, _, _ in nil },
             trustProvider: { true },
-            promptProvider: { _ in true }
+            promptProvider: { _ in true },
+            usabilityProvider: { true }
         )
         let monitor = HotkeyMonitor(
             config: HotkeyConfig(key: .keyCode(40), modifiers: [.maskCommand]),

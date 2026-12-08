@@ -73,7 +73,7 @@ A living list of planned features, known bugs, and future improvements for the p
 - **CLI and Man Page Symlinks**: Automatically verifies and safely creates `/usr/local/bin/spacemap` and `/usr/local/share/man/man1/spacemap.1` at launch
 - **Yabai Mandatory Check**: Prevents launch if yabai is not running; shows critical alert
 - **MRU Spaces Detection**: Warns user and offers to disable macOS MRU spaces
-- **Accessibility Permission Recovery**: Monitors permission and event-tap health, releases HUD keyboard capture on revocation, and restores input handling after re-grant
+- **Accessibility Permission Recovery**: Monitors permission and event-tap health with a real Accessibility call, releases keyboard and hotkey capture on revocation, replaces the process when a revoked tap cannot be released in place, and restores input handling after re-grant
 - **Dynamic yabai Path**: Auto-detects ARM (`/opt/homebrew/bin/yabai`) or Intel (`/usr/local/bin/yabai`) via FileManager
 - **Menubar Improvements**: Hotkey symbols shown, Cmd+R restart, Screen Recording permissions link
 - **Command Hardening**: 10s yabai timeout (SIGTERM then SIGKILL) with async pipe drains; signal socket mode 0600 with non-blocking clients
