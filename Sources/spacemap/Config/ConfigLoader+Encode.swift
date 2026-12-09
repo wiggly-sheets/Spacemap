@@ -53,6 +53,7 @@ extension ConfigLoader {
             "hideInFullscreen = \(glyphStrip.hideInFullscreen)",
             "hideBehindWindows = \(glyphStrip.hideBehindWindows)",
             "revealOnTopEdge = \(glyphStrip.revealOnTopEdge)",
+            "drawOverMenuBarItems = \(glyphStrip.drawOverMenuBarItems)",
             "theme = \(tomlString(glyphStrip.theme))",
             "showSpaceNumbers = \(glyphStrip.showSpaceNumbers)",
             "spaceLabelStyle = \(tomlString(glyphStrip.spaceLabelStyle.rawValue))",

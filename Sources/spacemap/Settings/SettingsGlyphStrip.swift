@@ -71,6 +71,7 @@ struct SettingsGlyphStrip: View {
             if glyphStrip.plainPosition == .leftOfNotch || glyphStrip.plainPosition == .rightOfNotch {
                 stepper("Edge Margin", value: $glyphStrip.plainMargin, range: 0...40, step: 1, help: "Gap between the strip and the screen edge on a display without a notch.")
             }
+            settingsToggle("Draw Over Menu Bar Items", isOn: $glyphStrip.drawOverMenuBarItems, help: "Paints the strip over menu bar items instead of stopping before them. Items under the strip stop responding to clicks while it is visible.")
             }
 
             Toggle("Same Padding on All Sides", isOn: $glyphStrip.lockPadding)

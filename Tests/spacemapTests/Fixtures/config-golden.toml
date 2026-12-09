@@ -163,6 +163,7 @@ enabled = false
 hideInFullscreen = false
 hideBehindWindows = false
 revealOnTopEdge = false
+drawOverMenuBarItems = false
 theme = ""
 showSpaceNumbers = true
 spaceLabelStyle = "numbers"

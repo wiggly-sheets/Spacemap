@@ -53,6 +53,10 @@ extension GlyphStripPanelController {
                 animated: PanelPresenter.canAnimate(config.hudAnimationsEnabled)
             )
         }
+        // The window only has a number once it is on screen, so the sample
+        // taken by the frame pass above can be missing on the first present.
+        refreshBackdropSample()
+        glyphs?.needsDisplay = true
         if let glyphs {
             NSAccessibility.post(element: glyphs, notification: .layoutChanged)
         }
@@ -115,10 +119,6 @@ extension GlyphStripPanelController {
         let availableHeight = placement.position == .custom
             ? ScreenContext.safeScreenFrame(on: screen).height
             : row.height
-        // A transparent strip draws no backdrop, so its only opaque pixels are
-        // the glyphs and the window server would cast their outline as a black
-        // shadow. Only shadow a surface that actually paints a shape.
-        panel.hasShadow = strip.resolvedBackgroundMaterial(hud: config) != .none
         let obstructions = menuBarObstructions(
             screen: screen,
             row: row,
@@ -145,18 +145,68 @@ extension GlyphStripPanelController {
         // window covers anything below it, so raise the strip above the bar
         // there while keeping free placement below it everywhere else.
         // Anchored placements always need the status-bar level.
-        panel.level = GlyphStrip.usesMenuBarLevel(
+        let usesMenuBarLevel = GlyphStrip.usesMenuBarLevel(
             position: placement.position,
             frame: frame,
             menuBarRow: row
-        ) ? .statusBar : .floating
+        )
+        // Drawing over items means beating the level-25 windows other apps put
+        // their status items in, and re-ordering front because those apps raise
+        // their own windows whenever they update an item.
+        let overItems = usesMenuBarLevel && strip.drawOverMenuBarItems
+        drawsOverMenuBarItems = overItems
+        // A transparent strip draws no backdrop, so its only opaque pixels are
+        // the glyphs and the window server would cast their outline as a black
+        // shadow. Only shadow a surface that actually paints a shape.
+        panel.hasShadow = strip.resolvedBackgroundMaterial(hud: config) != .none
+        panel.level = overItems
+            ? GlyphStrip.overMenuBarLevel
+            : (usesMenuBarLevel ? .statusBar : .floating)
+        if overItems {
+            panel.orderFrontRegardless()
+        }
         // Only move the window when the frame changed, but always repaint:
         // content can change (new glyphs, focus, theme) at an identical frame.
         if panel.frame != frame {
             panel.setFrame(frame, display: true)
         }
+        refreshBackdropSample()
         contentRepaintCount += 1
         glyphs?.needsDisplay = true
+    }
+
+    /// Bar pixels under the strip, captured while it draws over items with no
+    /// backdrop of its own. Painting them hides the covered items and keeps the
+    /// strip reading as part of the bar.
+    func refreshBackdropSample(force: Bool = false) {
+        guard let panel,
+              drawsOverMenuBarItems,
+              config.glyphStrip.resolvedBackgroundMaterial(hud: config) == .none,
+              panel.isVisible,
+              panel.windowNumber > 0
+        else {
+            sampledBackdrop = nil
+            sampledBackdropRect = .null
+            return
+        }
+        guard GlyphStripBackdropSample.isPermitted else {
+            GlyphStripBackdropSample.requestPermission()
+            sampledBackdrop = nil
+            sampledBackdropRect = .null
+            return
+        }
+        let rect = GlyphStripBackdropSample.quartzRect(
+            appKitFrame: panel.frame,
+            quartzTop: ScreenContext.mainScreenFrame().maxY
+        )
+        // A drag applies a frame per mouse event; the bar under an unchanged
+        // frame cannot have changed either.
+        guard force || rect != sampledBackdropRect || sampledBackdrop == nil else { return }
+        sampledBackdrop = GlyphStripBackdropSample.image(
+            rect: rect,
+            belowWindow: panel.windowNumber
+        )
+        sampledBackdropRect = rect
     }
 
     /// Row stretch left free by the front app's menus and by other apps'
@@ -169,7 +219,10 @@ extension GlyphStripPanelController {
         position: GlyphStripPosition,
         margin: CGFloat
     ) -> ClosedRange<CGFloat>? {
-        guard measuresMenuBarObstructions, position != .custom else { return nil }
+        guard measuresMenuBarObstructions,
+              !config.glyphStrip.drawOverMenuBarItems,
+              position != .custom
+        else { return nil }
         let frame = ScreenContext.screenFrame(on: screen)
         let rightArea = screen?.auxiliaryTopRightArea
         let now = Date()

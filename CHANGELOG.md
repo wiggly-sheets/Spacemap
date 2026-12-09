@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The GitHub Pages site is now a product page: feature tour, glass and theme notes, install steps and FAQ, illustrated with HUD screenshots.
 - Glyph strip `hideBehindWindows` (default `false`): hides the strip while another app's window covers it, so apps that fill the display without native fullscreen, such as menu-bar-hiding maximise utilities, are not overlaid. Settings > Glyph Strip > Hide Behind Windows turns it on.
+- Glyph strip `drawOverMenuBarItems` (default `false`): paints the strip over menu bar items instead of clipping it into the free stretch before them, so a long strip stays whole. With no strip background configured, the strip paints a softened capture of the bar underneath, so covered items disappear and the strip keeps the bar's own colour. Covered items stop responding to clicks while it is visible. Settings > Glyph Strip > Draw Over Menu Bar Items turns it on.
 - Glyph strip `revealOnTopEdge` (default `false`): with Hide Behind Windows on, resting the pointer against the top edge of the screen shows the strip again, the way an auto-hidden menu bar returns. Settings > Glyph Strip > Reveal at Screen Top turns it on.
 
 ### Changed

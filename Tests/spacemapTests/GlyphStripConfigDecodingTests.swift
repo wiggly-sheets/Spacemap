@@ -349,9 +349,15 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
         XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\nborderEnabled = \"yes\"")?.borderEnabled, true)
     }
 
+    func testDrawOverMenuBarItemsDecodesAndRejectsNonBools() {
+        XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\ndrawOverMenuBarItems = true")?.drawOverMenuBarItems, true)
+        XCTAssertEqual(decodeGlyphStrip("[glyphStrip]\ndrawOverMenuBarItems = \"yes\"")?.drawOverMenuBarItems, false)
+    }
+
     func testRoundTripThroughTheConfigStringPreservesEveryKey() {
         var original = GlyphStripConfig.default
         original.enabled = true
+        original.drawOverMenuBarItems = true
         original.showSpaceNumbers = false
         original.spaceLabelStyle = .both
         original.showLayoutSuffix = false

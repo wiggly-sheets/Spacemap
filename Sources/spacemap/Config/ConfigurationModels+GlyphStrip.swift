@@ -120,6 +120,9 @@ struct GlyphStripConfig: Equatable {
     /// its screen, the gesture that reveals an auto-hidden menu bar. Only
     /// applies to the `hideBehindWindows` hide.
     var revealOnTopEdge: Bool = false
+    /// Paint the strip over menu bar items instead of stopping before them.
+    /// Items under the strip stop responding to clicks while it is there.
+    var drawOverMenuBarItems: Bool = false
     var showSpaceNumbers: Bool = true
     var spaceLabelStyle: GlyphStripSpaceLabelStyle = .numbers
     var showLayoutSuffix: Bool = true

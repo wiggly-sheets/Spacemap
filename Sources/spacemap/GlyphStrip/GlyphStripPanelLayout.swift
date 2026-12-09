@@ -147,7 +147,12 @@ extension GlyphStripPanelController {
         return config.glyphStrip.isPositionLocked(hasNotch: screen.map(Self.hasNotch) ?? false)
     }
     fileprivate var backgroundMaterial: GlyphStripBackgroundMaterial {
-        config.glyphStrip.resolvedBackgroundMaterial(hud: config)
+        let resolved = config.glyphStrip.resolvedBackgroundMaterial(hud: config)
+        // Covering items without a captured bar (no Screen Recording yet)
+        // needs an opaque surface, or those items read through the glyphs.
+        guard resolved == .none, drawsOverMenuBarItems, sampledBackdrop == nil
+        else { return resolved }
+        return .solid
     }
     var glassStyle: HUDGlassStyle {
         config.glyphStrip.resolvedGlassStyle(hud: config)
@@ -159,7 +164,11 @@ extension GlyphStripPanelController {
         config.glyphStrip.resolvedGlassTintedMaterial(hud: config)
     }
     var backgroundOpacity: CGFloat {
-        CGFloat(config.glyphStrip.resolvedBackgroundOpacity(hud: config))
+        let resolved = CGFloat(config.glyphStrip.resolvedBackgroundOpacity(hud: config))
+        guard drawsOverMenuBarItems, sampledBackdrop == nil, usesSolid,
+              config.glyphStrip.resolvedBackgroundMaterial(hud: config) == .none
+        else { return resolved }
+        return max(resolved, 0.9)
     }
     fileprivate var cornerRadius: CGFloat { CGFloat(config.glyphStrip.cornerRadius) }
     var hoverPadding: CGFloat { CGFloat(config.glyphStrip.hoverPadding) }

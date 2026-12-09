@@ -116,6 +116,11 @@ extension GlyphStrip {
         position != .custom || frame.intersects(menuBarRow)
     }
 
+    /// One step above `.statusBar`, where other apps' status item windows sit.
+    static let overMenuBarLevel = NSWindow.Level(
+        rawValue: NSWindow.Level.statusBar.rawValue + 1
+    )
+
     /// Vertical placement rects, laid out top-down inside `bounds` from the
     /// height of each segment. The first height owns the top slot, so a
     /// vertical strip reads in space order from the top edge.

@@ -283,6 +283,16 @@ final class GlyphStripView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let controller else { return }
+        // The bar as it looked under the strip: covered items vanish, and the
+        // glyphs read against the bar instead of against those items.
+        if let sample = controller.sampledBackdrop {
+            NSImage(cgImage: sample, size: bounds.size).draw(
+                in: bounds,
+                from: .zero,
+                operation: .sourceOver,
+                fraction: 1
+            )
+        }
         // `.liquidGlass` paints only its edge here. The view's alpha carries the
         // opacity, so there is no fill to wash out the material.
         if controller.usesGlass, let backdrop = controller.backdrop(in: bounds) {

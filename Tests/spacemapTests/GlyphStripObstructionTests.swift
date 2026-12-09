@@ -190,4 +190,12 @@ final class GlyphStripObstructionTests: GlyphStripTestCase {
         let windows = [window(pid: 6, layer: 24, x: 1500, y: 60)]
         XCTAssertNil(startX(windows))
     }
+
+    func testBackdropSampleRectFlipsIntoWindowListCoordinates() {
+        let rect = GlyphStripBackdropSample.quartzRect(
+            appKitFrame: CGRect(x: 100, y: 1000, width: 200, height: 38),
+            quartzTop: 1112
+        )
+        XCTAssertEqual(rect, CGRect(x: 100, y: 74, width: 200, height: 38))
+    }
 }

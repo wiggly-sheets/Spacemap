@@ -133,6 +133,14 @@ final class GlyphStripPanelController: NSObject {
     var menuBarObstructionScreen = CGRect.zero
     /// Tests switch this off so a real menu bar cannot squeeze the panel.
     var measuresMenuBarObstructions = true
+    /// Set on every frame pass: the strip is painting over menu bar items.
+    var drawsOverMenuBarItems = false
+    /// Bar pixels captured under the strip, painted behind the glyphs so the
+    /// covered items disappear and the strip keeps the bar's own backdrop.
+    var sampledBackdrop: CGImage?
+    /// The capture rect behind `sampledBackdrop`, so an unchanged frame skips
+    /// the window server round trip.
+    var sampledBackdropRect = CGRect.null
     var menuBarObstructionDate = Date.distantPast
 
     /// Memory-only native icons, parallel to `segments` runs (nil for
@@ -170,6 +178,9 @@ final class GlyphStripPanelController: NSObject {
         // 0.25s keeps the Mission Control hide ahead of its snapshot animation.
         let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             self?.reconcileOverlayVisibility()
+            // The bar's tint follows the front app and the wallpaper, and no
+            // frame pass fires for either, so the sampled backdrop follows it.
+            self?.refreshBackdropSample(force: true)
         }
         RunLoop.main.add(timer, forMode: .common)
         overlayTimer = timer

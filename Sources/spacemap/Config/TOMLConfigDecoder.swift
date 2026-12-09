@@ -172,6 +172,7 @@ enum TOMLConfigDecoder {
         if let value = table["hideInFullscreen"] as? Bool { config.hideInFullscreen = value }
         if let value = table["hideBehindWindows"] as? Bool { config.hideBehindWindows = value }
         if let value = table["revealOnTopEdge"] as? Bool { config.revealOnTopEdge = value }
+        if let value = table["drawOverMenuBarItems"] as? Bool { config.drawOverMenuBarItems = value }
         if let value = table["showSpaceNumbers"] as? Bool { config.showSpaceNumbers = value }
         if let name = table["spaceLabelStyle"] as? String {
             config.spaceLabelStyle = parsedEnum(from: name) ?? GlyphStripConfig.default.spaceLabelStyle
