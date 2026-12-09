@@ -126,6 +126,12 @@ final class GlyphStripPanelController: NSObject {
     var cachedStatusLayoutBounds = CGRect.zero
     /// Test seam: counts panel renders built instead of served from the cache.
     var layoutBuildCount = 0
+    /// Menu bar furniture measured for the strip's screen, so a drag or a
+    /// repaint does not read Accessibility and the window list every frame.
+    var menuBarMenuEndX: CGFloat?
+    var menuBarStatusItemsX: CGFloat?
+    var menuBarObstructionScreen = CGRect.zero
+    var menuBarObstructionDate = Date.distantPast
 
     /// Memory-only native icons, parallel to `segments` runs (nil for
     /// non-native runs and cache misses). One array drives measuring and

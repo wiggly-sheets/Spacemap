@@ -119,6 +119,12 @@ extension GlyphStripPanelController {
         // the glyphs and the window server would cast their outline as a black
         // shadow. Only shadow a surface that actually paints a shape.
         panel.hasShadow = strip.resolvedBackgroundMaterial(hud: config) != .none
+        let obstructions = menuBarObstructions(
+            screen: screen,
+            row: row,
+            position: placement.position,
+            margin: placement.margin
+        )
         let frame = GlyphStrip.frame(
             contentSize: stripContentSize(
                 rowHeight: row.height,
@@ -132,7 +138,8 @@ extension GlyphStripPanelController {
             position: placement.position,
             margin: placement.margin,
             xFraction: custom.x,
-            yFraction: custom.y
+            yFraction: custom.y,
+            obstructions: obstructions
         )
         // A custom strip can be dragged into the menu bar row. The menu bar
         // window covers anything below it, so raise the strip above the bar
@@ -150,6 +157,41 @@ extension GlyphStripPanelController {
         }
         contentRepaintCount += 1
         glyphs?.needsDisplay = true
+    }
+
+    /// Row stretch left free by the front app's menus and by other apps'
+    /// status items. Nil for free placement, on a display without the menu
+    /// bar, and when nothing could be measured. Measurements are shared for
+    /// half a second: dragging the strip applies a frame per mouse event.
+    private func menuBarObstructions(
+        screen: NSScreen?,
+        row: CGRect,
+        position: GlyphStripPosition,
+        margin: CGFloat
+    ) -> ClosedRange<CGFloat>? {
+        guard position != .custom else { return nil }
+        let frame = ScreenContext.screenFrame(on: screen)
+        let now = Date()
+        if frame != menuBarObstructionScreen || now.timeIntervalSince(menuBarObstructionDate) >= 0.5 {
+            menuBarObstructionScreen = frame
+            menuBarObstructionDate = now
+            // Accessibility reports one menu bar, in desktop coordinates, so
+            // its x only lines up with the display that starts at the origin.
+            menuBarMenuEndX = frame.origin == .zero ? ScreenContext.menuBarMenuEndX() : nil
+            menuBarStatusItemsX = ScreenContext.menuBarStatusItemsStartX(
+                screenFrame: frame,
+                barHeight: row.height
+            )
+        }
+        return GlyphStrip.obstructionInterval(
+            menuBarRow: row,
+            leftNotchArea: screen?.auxiliaryTopLeftArea,
+            rightNotchArea: screen?.auxiliaryTopRightArea,
+            position: position,
+            margin: margin,
+            menuEndX: menuBarMenuEndX,
+            statusItemsX: menuBarStatusItemsX
+        )
     }
 
     /// Slot size for the panel: one horizontal row in the menu bar, or one

@@ -34,6 +34,10 @@ extension GlyphStrip {
     /// Overflow: content wider than the row shrinks to the row width,
     /// left-aligned at `menuBarRow.minX`. Clamping x alone would hang the
     /// excess off the right edge.
+    ///
+    /// `obstructions` is the stretch of row other menu bar UI leaves free. The
+    /// strip clips into it, keeping its anchored edge and cutting the far end,
+    /// so a long strip shows its first spaces instead of covering the menus.
     static func frame(
         contentSize: CGSize,
         menuBarRow: CGRect,
@@ -43,14 +47,18 @@ extension GlyphStrip {
         position: GlyphStripPosition,
         margin: CGFloat,
         xFraction: Double = 0.5,
-        yFraction: Double = 0.5
+        yFraction: Double = 0.5,
+        obstructions: ClosedRange<CGFloat>? = nil
     ) -> CGRect {
         // `.custom` may sit anywhere on the display, so it uses the whole
         // screen and measures in fractions of it. Anchored positions stay in
         // the menu bar row.
         let area = position == .custom ? (screenFrame ?? menuBarRow) : menuBarRow
         let height = position == .custom ? min(contentSize.height, area.height) : min(contentSize.height, menuBarRow.height)
-        let width = min(max(contentSize.width, 0), area.width)
+        var width = min(max(contentSize.width, 0), area.width)
+        if let obstructions {
+            width = min(width, max(obstructions.upperBound - obstructions.lowerBound, 0))
+        }
         let x: CGFloat
         switch position {
         case .leftOfNotch:
@@ -76,8 +84,15 @@ extension GlyphStrip {
             let spare = max(area.width - width, 0)
             x = area.minX + spare * CGFloat(xFraction)
         }
-        // Never let the strip hang off the side of its area.
-        let clampedX = min(max(x, area.minX), max(area.minX, area.maxX - width))
+        // Never let the strip hang off the side of its area, nor into other
+        // menu bar UI.
+        var clampedX = min(max(x, area.minX), max(area.minX, area.maxX - width))
+        if let obstructions {
+            clampedX = min(
+                max(clampedX, obstructions.lowerBound),
+                max(obstructions.lowerBound, obstructions.upperBound - width)
+            )
+        }
         let y: CGFloat
         if position == .custom {
             let spare = max(area.height - height, 0)
@@ -202,6 +217,56 @@ extension GlyphStrip {
         if hudTarget != nil { return true }
         guard let targetSpace, let sourceSpace else { return false }
         return targetSpace != sourceSpace
+    }
+
+    /// Gap kept between the strip and another app's menu bar UI.
+    static let obstructionGap: CGFloat = 4
+
+    /// The stretch of menu bar row available to `position`, once the front
+    /// app's menu titles and other apps' status items are excluded. Nil when
+    /// nothing was measured (Accessibility refused, or no window server data),
+    /// so the strip keeps its full width instead of guessing.
+    ///
+    /// Only anchored positions use this. A free-placed strip goes where the
+    /// user dragged it.
+    static func obstructionInterval(
+        menuBarRow: CGRect,
+        leftNotchArea: CGRect?,
+        rightNotchArea: CGRect?,
+        position: GlyphStripPosition,
+        margin: CGFloat,
+        menuEndX: CGFloat?,
+        statusItemsX: CGFloat?
+    ) -> ClosedRange<CGFloat>? {
+        guard menuEndX != nil || statusItemsX != nil else { return nil }
+        let notched = hasNotch(leftNotchArea: leftNotchArea, rightNotchArea: rightNotchArea)
+        let area = notchArea(left: leftNotchArea, right: rightNotchArea, menuBarRow: menuBarRow)
+        let menusStop = menuEndX.map { $0 + obstructionGap }
+        let itemsStop = statusItemsX.map { $0 - obstructionGap }
+        let low: CGFloat
+        let high: CGFloat
+        switch position {
+        case .custom:
+            return nil
+        case .leftOfNotch:
+            // Hugging the notch leaves the menus as the only left limit; with
+            // no notch the strip starts at the row's left edge instead.
+            low = menusStop ?? (notched ? leftNotchArea?.minX ?? area.minX : menuBarRow.minX + margin)
+            high = notched
+                ? leftNotchArea.map { $0.maxX - margin } ?? area.maxX
+                : min(itemsStop ?? menuBarRow.maxX, menuBarRow.maxX)
+        case .rightOfNotch:
+            low = notched
+                ? rightNotchArea.map { $0.minX + margin } ?? area.minX
+                : menusStop ?? menuBarRow.minX
+            high = notched
+                ? min(itemsStop ?? menuBarRow.maxX, menuBarRow.maxX)
+                : itemsStop ?? menuBarRow.maxX - margin
+        case .center:
+            low = max(area.minX, menusStop ?? area.minX)
+            high = min(area.maxX, itemsStop ?? area.maxX)
+        }
+        return low...max(low, high)
     }
 
     /// True when the display has a camera housing: AppKit reports both

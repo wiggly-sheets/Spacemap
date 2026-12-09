@@ -65,7 +65,8 @@ class GlyphStripTestCase: XCTestCase {
         margin: CGFloat = 6,
         notched: Bool = true,
         xFraction: Double = 0.5,
-        yFraction: Double = 0.5
+        yFraction: Double = 0.5,
+        obstructions: ClosedRange<CGFloat>? = nil
     ) -> CGRect {
         GlyphStrip.frame(
             contentSize: CGSize(width: width, height: row.height),
@@ -75,7 +76,8 @@ class GlyphStripTestCase: XCTestCase {
             position: position,
             margin: margin,
             xFraction: xFraction,
-            yFraction: yFraction
+            yFraction: yFraction,
+            obstructions: obstructions
         )
     }
 

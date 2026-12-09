@@ -1,0 +1,175 @@
+import XCTest
+import AppKit
+import CoreGraphics
+@testable import spacemap
+
+/// The strip clips its width into the row left free by other menu bar UI, so a
+/// long strip shows a partial one instead of covering the menus or the status
+/// items.
+final class GlyphStripObstructionTests: GlyphStripTestCase {
+
+    private func interval(
+        position: GlyphStripPosition,
+        menuEndX: CGFloat? = nil,
+        statusItemsX: CGFloat? = nil,
+        notched: Bool = true,
+        margin: CGFloat = 6
+    ) -> ClosedRange<CGFloat>? {
+        GlyphStrip.obstructionInterval(
+            menuBarRow: row,
+            leftNotchArea: notched ? leftArea : nil,
+            rightNotchArea: notched ? rightArea : nil,
+            position: position,
+            margin: margin,
+            menuEndX: menuEndX,
+            statusItemsX: statusItemsX
+        )
+    }
+
+    // MARK: - Interval
+
+    func testIntervalIsNilWithoutMeasurements() {
+        XCTAssertNil(interval(position: .leftOfNotch))
+        XCTAssertNil(interval(position: .rightOfNotch))
+        XCTAssertNil(interval(position: .center))
+    }
+
+    func testFreePlacementIgnoresObstructions() {
+        XCTAssertNil(interval(position: .custom, menuEndX: 400, statusItemsX: 1500))
+    }
+
+    func testLeftOfNotchStopsAtMenusAndNotch() {
+        let range = interval(position: .leftOfNotch, menuEndX: 400)
+        XCTAssertEqual(range?.lowerBound, 404) // menus end + gap
+        XCTAssertEqual(range?.upperBound, 714) // notch left edge - margin
+    }
+
+    func testRightOfNotchStopsAtStatusItems() {
+        let range = interval(position: .rightOfNotch, statusItemsX: 1500)
+        XCTAssertEqual(range?.lowerBound, 1014) // notch right edge + margin
+        XCTAssertEqual(range?.upperBound, 1496) // first status item - gap
+    }
+
+    func testCenterIsBoundedByBothSides() {
+        let range = interval(position: .center, menuEndX: 400, statusItemsX: 1500, notched: false)
+        XCTAssertEqual(range?.lowerBound, 404)
+        XCTAssertEqual(range?.upperBound, 1496)
+    }
+
+    func testCenterInsideNotchGapIgnoresMenusAndItems() {
+        let range = interval(position: .center, menuEndX: 400, statusItemsX: 1500)
+        XCTAssertEqual(range?.lowerBound, 720)
+        XCTAssertEqual(range?.upperBound, 1008)
+    }
+
+    // MARK: - Frame
+
+    func testWideStripClipsFromTheMenusAndKeepsItsNotchEdge() {
+        let frame = placed(
+            width: 1000,
+            position: .leftOfNotch,
+            obstructions: interval(position: .leftOfNotch, menuEndX: 400)
+        )
+        XCTAssertEqual(frame.maxX, leftArea.maxX - 6)
+        XCTAssertEqual(frame.minX, 404)
+        XCTAssertEqual(frame.width, 310)
+    }
+
+    func testStripThatAlreadyFitsIsNotMoved() {
+        let frame = placed(
+            width: 100,
+            position: .leftOfNotch,
+            obstructions: interval(position: .leftOfNotch, menuEndX: 400)
+        )
+        XCTAssertEqual(frame.maxX, leftArea.maxX - 6)
+        XCTAssertEqual(frame.width, 100)
+    }
+
+    func testWideRightOfNotchStripClipsBeforeStatusItems() {
+        let frame = placed(
+            width: 1000,
+            position: .rightOfNotch,
+            obstructions: interval(position: .rightOfNotch, statusItemsX: 1500)
+        )
+        XCTAssertEqual(frame.minX, rightArea.minX + 6)
+        XCTAssertEqual(frame.maxX, 1496)
+        XCTAssertEqual(frame.width, 482)
+    }
+
+    func testPlainDisplayRightAnchorSlidesOffStatusItems() {
+        let frame = placed(
+            width: 1000,
+            position: .rightOfNotch,
+            notched: false,
+            obstructions: interval(position: .rightOfNotch, statusItemsX: 1500, notched: false)
+        )
+        XCTAssertEqual(frame.maxX, 1496)
+        XCTAssertEqual(frame.width, 1000)
+    }
+
+    func testWideCenterStripClipsSymmetric() {
+        let obstructions = interval(position: .center, menuEndX: 400, statusItemsX: 1500, notched: false)
+        let frame = placed(width: 2000, position: .center, notched: false, obstructions: obstructions)
+        XCTAssertEqual(frame, CGRect(x: 404, y: row.minY, width: 1092, height: row.height))
+    }
+
+    func testNoRoomLeavesAnEmptyStrip() {
+        let frame = placed(
+            width: 400,
+            position: .leftOfNotch,
+            obstructions: interval(position: .leftOfNotch, menuEndX: 716)
+        )
+        // Nothing fits, so the strip paints no glyphs rather than covering the
+        // menus.
+        XCTAssertEqual(frame.width, 0)
+    }
+
+    // MARK: - Window measurement
+
+    private func window(
+        pid: Int,
+        layer: Int,
+        x: Double,
+        y: Double = 0,
+        width: Double = 60,
+        height: Double = 24
+    ) -> [String: Any] {
+        [
+            kCGWindowOwnerPID as String: pid,
+            kCGWindowLayer as String: layer,
+            kCGWindowBounds as String: ["X": x, "Y": y, "Width": width, "Height": height],
+        ]
+    }
+
+    private let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+
+    private func startX(_ windows: [[String: Any]], ownPID: Int = 42) -> CGFloat? {
+        ScreenContext.statusItemsStartX(
+            windows: windows,
+            exclusionPID: ownPID,
+            screenFrame: screen,
+            barHeight: 32,
+            quartzTop: 0
+        )
+    }
+
+    func testStatusItemsStartAtTheLeftmostBarWindow() {
+        let windows = [window(pid: 1, layer: 24, x: 1600), window(pid: 2, layer: 25, x: 1500)]
+        XCTAssertEqual(startX(windows), 1500)
+    }
+
+    func testStatusItemsIgnoreOwnWindowsAppWindowsAndFullWidthOverlays() {
+        let windows = [
+            window(pid: 42, layer: 25, x: 1200), // Spacemap's own strip
+            window(pid: 3, layer: 0, x: 900), // normal app window
+            window(pid: 4, layer: 24, x: 100, width: 1600, height: 24), // spans the bar
+            window(pid: 5, layer: 24, x: 700, height: 200), // too tall for the bar
+        ]
+        XCTAssertNil(startX(windows))
+    }
+
+    func testStatusItemsIgnoreWindowsBelowTheBar() {
+        let windows = [window(pid: 6, layer: 24, x: 1500, y: 60)]
+        XCTAssertNil(startX(windows))
+    }
+}
