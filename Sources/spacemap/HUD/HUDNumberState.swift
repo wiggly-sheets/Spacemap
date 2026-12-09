@@ -66,47 +66,44 @@ final class HUDNumberState: ObservableObject {
 
 /// Large typed-number readout. Exists draws in the theme text colour; a space
 /// that does not exist draws in the drop-target colour with a strike so the
-/// miss is obvious. Typed letters for a fuzzy jump reuse this overlay, smaller.
+/// miss is obvious. Typed letters for a fuzzy jump reuse this overlay as the
+/// compact card the window search draws, so a resolved jump reads as one more
+/// search row instead of a headline over the grid.
 struct HUDNumberOverlay: View {
     @ObservedObject var state: HUDNumberState
     let theme: AppTheme
     var fontName: String = ""
     var overrideColor: Color? = nil
 
+    private var baseColor: Color { overrideColor ?? Color(hex: theme.text) }
+    private var missColor: Color { Color(hex: theme.dropTarget) }
+
     var body: some View {
-        if let typed = state.typedText, !typed.lines.isEmpty {
+        if let typed = state.typedText {
             VStack(alignment: .leading, spacing: 2) {
-                ForEach(Array(typed.lines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(.system(size: 13, design: .monospaced))
+                if typed.lines.isEmpty {
+                    Text(typed.text)
+                        .foregroundStyle(typed.matches ? baseColor : missColor)
+                        .strikethrough(!typed.matches, color: missColor)
                         .lineLimit(1)
+                } else {
+                    ForEach(Array(typed.lines.enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .lineLimit(1)
+                    }
                 }
             }
-            .foregroundStyle(overrideColor ?? Color(hex: theme.text))
+            .font(.system(size: 13, design: .monospaced))
+            .foregroundStyle(baseColor)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .allowsHitTesting(false)
-        } else if let typed = state.typedText {
-            Text(typed.text)
-                .font(HUDFont.font(name: fontName, size: 44, weight: .semibold))
-                .foregroundStyle(
-                    (typed.matches ? (overrideColor ?? Color(hex: theme.text)) : Color(hex: theme.dropTarget))
-                        .opacity(typed.matches ? 0.9 : 0.8)
-                )
-                .strikethrough(!typed.matches, color: Color(hex: theme.dropTarget))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 6)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .allowsHitTesting(false)
         } else if let feedback = state.feedback {
             Text("\(feedback.number)")
                 .font(HUDFont.font(name: fontName, size: 96, weight: .bold))
-                .foregroundStyle(
-                    (feedback.exists ? (overrideColor ?? Color(hex: theme.text)) : Color(hex: theme.dropTarget))
-                        .opacity(feedback.exists ? 0.9 : 0.8)
-                )
-                .strikethrough(!feedback.exists, color: Color(hex: theme.dropTarget))
+                .foregroundStyle((feedback.exists ? baseColor : missColor).opacity(feedback.exists ? 0.9 : 0.8))
+                .strikethrough(!feedback.exists, color: missColor)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 4)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
