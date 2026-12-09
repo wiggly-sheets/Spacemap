@@ -131,6 +131,8 @@ final class GlyphStripPanelController: NSObject {
     var menuBarMenuEndX: CGFloat?
     var menuBarStatusItemsX: CGFloat?
     var menuBarObstructionScreen = CGRect.zero
+    /// Tests switch this off so a real menu bar cannot squeeze the panel.
+    var measuresMenuBarObstructions = true
     var menuBarObstructionDate = Date.distantPast
 
     /// Memory-only native icons, parallel to `segments` runs (nil for

@@ -19,6 +19,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: MockYabaiService(),
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.present()
 
@@ -60,6 +61,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: yabai,
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         var config = enabledConfig()
         config.glyphStrip.padding = 4
         controller.update(config: config)
@@ -98,6 +100,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: MockYabaiService(),
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.present()
 
@@ -120,6 +123,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: MockYabaiService(),
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.present()
 
@@ -185,6 +189,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: MockYabaiService(),
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.pendingRefresh?.cancel()
         controller.markRefreshWedgedForTesting()
@@ -219,6 +224,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: yabai,
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.present()
 
@@ -271,6 +277,7 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
             yabaiService: yabai,
             themeStore: makeTemporaryThemeStore()
         )
+        controller.measuresMenuBarObstructions = false
         controller.update(config: enabledConfig())
         controller.present()
 

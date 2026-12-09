@@ -50,6 +50,12 @@ final class GlyphStripObstructionTests: GlyphStripTestCase {
         XCTAssertEqual(range?.upperBound, 1496) // first status item - gap
     }
 
+    func testLeftOfNotchStopsAtAnOverlayPastTheMenus() {
+        let range = interval(position: .leftOfNotch, menuEndX: 400, statusItemsX: 500)
+        XCTAssertEqual(range?.lowerBound, 404)
+        XCTAssertEqual(range?.upperBound, 496)
+    }
+
     func testCenterIsBoundedByBothSides() {
         let range = interval(position: .center, menuEndX: 400, statusItemsX: 1500, notched: false)
         XCTAssertEqual(range?.lowerBound, 404)
@@ -143,13 +149,18 @@ final class GlyphStripObstructionTests: GlyphStripTestCase {
 
     private let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
 
-    private func startX(_ windows: [[String: Any]], ownPID: Int = 42) -> CGFloat? {
+    private func startX(
+        _ windows: [[String: Any]],
+        ownPID: Int = 42,
+        afterX: CGFloat = 0
+    ) -> CGFloat? {
         ScreenContext.statusItemsStartX(
             windows: windows,
             exclusionPID: ownPID,
             screenFrame: screen,
             barHeight: 32,
-            quartzTop: 0
+            quartzTop: 0,
+            afterX: afterX
         )
     }
 
@@ -166,6 +177,13 @@ final class GlyphStripObstructionTests: GlyphStripTestCase {
             window(pid: 5, layer: 24, x: 700, height: 200), // too tall for the bar
         ]
         XCTAssertNil(startX(windows))
+    }
+
+    func testStatusItemsIgnoreWindowsOnTheStripsOwnSide() {
+        // Another overlay parked left of the notch is not in the space a
+        // right-of-notch strip grows into.
+        let windows = [window(pid: 7, layer: 25, x: 432, width: 319), window(pid: 8, layer: 25, x: 1600)]
+        XCTAssertEqual(startX(windows, afterX: 720), 1600)
     }
 
     func testStatusItemsIgnoreWindowsBelowTheBar() {

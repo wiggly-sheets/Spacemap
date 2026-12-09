@@ -27,11 +27,11 @@ extension ScreenContext {
             &childrenRef
         ) == .success,
         let children = childrenRef as? [AXUIElement] else { return nil }
-        let endX = children.compactMap(menuItemMaxX).max() ?? 0
+        let endX = children.compactMap(menuItemFrame).map(\.maxX).max() ?? 0
         return endX > 1 ? endX : nil
     }
 
-    private static func menuItemMaxX(_ item: AXUIElement) -> CGFloat? {
+    private static func menuItemFrame(_ item: AXUIElement) -> CGRect? {
         var positionRef: CFTypeRef?
         var sizeRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(item, kAXPositionAttribute as CFString, &positionRef) == .success,
@@ -43,14 +43,17 @@ extension ScreenContext {
         var size = CGSize.zero
         guard AXValueGetValue(unsafeDowncast(positionRef, to: AXValue.self), .cgPoint, &origin),
               AXValueGetValue(unsafeDowncast(sizeRef, to: AXValue.self), .cgSize, &size) else { return nil }
-        return origin.x + size.width
+        return CGRect(origin: origin, size: size)
     }
 
-    /// Left edge of the leftmost menu-bar-level window on `screenFrame` — where
-    /// the status items begin. Nil when the bar is empty.
+    /// Left edge of the leftmost menu-bar-level window on `screenFrame` that
+    /// starts right of `afterX` — where the free bar stretch ends. Nil when no
+    /// such window is there. Windows left of `afterX` are the strip's own side
+    /// of the bar, so another overlay parked there is not an obstruction.
     static func menuBarStatusItemsStartX(
         screenFrame: CGRect,
         barHeight: CGFloat,
+        afterX: CGFloat,
         windows: [[String: Any]]? = nil
     ) -> CGFloat? {
         guard !screenFrame.isEmpty else { return nil }
@@ -58,13 +61,57 @@ extension ScreenContext {
             [.optionOnScreenOnly, .excludeDesktopElements],
             kCGNullWindowID
         ) as? [[String: Any]] ?? [])
-        return statusItemsStartX(
+        let windowStart = statusItemsStartX(
             windows: list,
             exclusionPID: Int(ProcessInfo.processInfo.processIdentifier),
             screenFrame: screenFrame,
             barHeight: barHeight,
-            quartzTop: mainScreenFrame().maxY - screenFrame.maxY
+            quartzTop: mainScreenFrame().maxY - screenFrame.maxY,
+            afterX: afterX
         )
+        let itemStart = menuBarStatusItemsAXStartX(afterX: afterX)
+        switch (windowStart, itemStart) {
+        case let (window?, item?): return min(window, item)
+        case let (window?, nil): return window
+        case let (nil, item?): return item
+        case (nil, nil): return nil
+        }
+    }
+
+    /// Left edge of the leftmost status item owned by another menu bar app.
+    /// macOS draws the system's own items inside the window server's bar, so
+    /// they are not separate windows; each owning app exposes its items through
+    /// its extras menu bar, which is the only readable position. Nil when
+    /// Accessibility is not granted.
+    static func menuBarStatusItemsAXStartX(
+        afterX: CGFloat,
+        ownPID: pid_t = ProcessInfo.processInfo.processIdentifier
+    ) -> CGFloat? {
+        guard SystemPermissions.hasAccessibility else { return nil }
+        var leftmost: CGFloat?
+        for app in NSWorkspace.shared.runningApplications {
+            // Only menu bar apps carry an extras bar; touching every app would
+            // pay an Accessibility round trip for nothing.
+            guard app.processIdentifier != ownPID, app.activationPolicy == .accessory else { continue }
+            let element = AXUIElementCreateApplication(app.processIdentifier)
+            // A busy app must not stall the strip's frame update.
+            AXUIElementSetMessagingTimeout(element, 0.05)
+            var barRef: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(element, kAXExtrasMenuBarAttribute as CFString, &barRef) == .success,
+                  let barRef, CFGetTypeID(barRef) == AXUIElementGetTypeID() else { continue }
+            var childrenRef: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(
+                unsafeDowncast(barRef, to: AXUIElement.self),
+                kAXChildrenAttribute as CFString,
+                &childrenRef
+            ) == .success,
+            let children = childrenRef as? [AXUIElement] else { continue }
+            for child in children {
+                guard let frame = menuItemFrame(child), frame.minX > afterX else { continue }
+                leftmost = min(leftmost ?? frame.minX, frame.minX)
+            }
+        }
+        return leftmost
     }
 
     /// Pure filter over a window list. Status items are the small windows that
@@ -76,7 +123,8 @@ extension ScreenContext {
         exclusionPID: Int,
         screenFrame: CGRect,
         barHeight: CGFloat,
-        quartzTop: CGFloat
+        quartzTop: CGFloat,
+        afterX: CGFloat
     ) -> CGFloat? {
         var leftmost: CGFloat?
         for window in windows {
@@ -88,6 +136,7 @@ extension ScreenContext {
                   bounds.width < screenFrame.width * 0.9,
                   bounds.height <= barHeight + 8,
                   abs(bounds.minY - quartzTop) <= 4,
+                  bounds.minX > afterX,
                   bounds.minX >= screenFrame.minX - 2,
                   bounds.maxX <= screenFrame.maxX + 2 else { continue }
             leftmost = min(leftmost ?? bounds.minX, bounds.minX)

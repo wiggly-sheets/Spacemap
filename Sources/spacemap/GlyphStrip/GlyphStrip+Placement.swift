@@ -251,10 +251,11 @@ extension GlyphStrip {
         case .leftOfNotch:
             // Hugging the notch leaves the menus as the only left limit; with
             // no notch the strip starts at the row's left edge instead.
-            low = menusStop ?? (notched ? leftNotchArea?.minX ?? area.minX : menuBarRow.minX + margin)
-            high = notched
+            let edge = notched
                 ? leftNotchArea.map { $0.maxX - margin } ?? area.maxX
-                : min(itemsStop ?? menuBarRow.maxX, menuBarRow.maxX)
+                : menuBarRow.maxX
+            low = menusStop ?? (notched ? leftNotchArea?.minX ?? area.minX : menuBarRow.minX + margin)
+            high = min(edge, itemsStop ?? edge)
         case .rightOfNotch:
             low = notched
                 ? rightNotchArea.map { $0.minX + margin } ?? area.minX

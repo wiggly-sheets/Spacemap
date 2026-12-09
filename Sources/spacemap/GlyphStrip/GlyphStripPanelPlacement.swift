@@ -169,8 +169,9 @@ extension GlyphStripPanelController {
         position: GlyphStripPosition,
         margin: CGFloat
     ) -> ClosedRange<CGFloat>? {
-        guard position != .custom else { return nil }
+        guard measuresMenuBarObstructions, position != .custom else { return nil }
         let frame = ScreenContext.screenFrame(on: screen)
+        let rightArea = screen?.auxiliaryTopRightArea
         let now = Date()
         if frame != menuBarObstructionScreen || now.timeIntervalSince(menuBarObstructionDate) >= 0.5 {
             menuBarObstructionScreen = frame
@@ -178,9 +179,25 @@ extension GlyphStripPanelController {
             // Accessibility reports one menu bar, in desktop coordinates, so
             // its x only lines up with the display that starts at the origin.
             menuBarMenuEndX = frame.origin == .zero ? ScreenContext.menuBarMenuEndX() : nil
+            // Only windows past the strip's own side of the bar can obstruct
+            // it: the space left of the notch starts after the app menus, the
+            // space right of it starts at the notch itself.
+            let menusStart = menuBarMenuEndX.map { $0 + GlyphStrip.obstructionGap }
+            let afterX: CGFloat
+            switch position {
+            case .leftOfNotch:
+                afterX = menusStart ?? row.minX
+            case .rightOfNotch:
+                afterX = rightArea.map(\.minX) ?? menusStart ?? row.minX
+            case .center:
+                afterX = (screen?.auxiliaryTopLeftArea).map(\.minX) ?? menusStart ?? row.minX
+            case .custom:
+                afterX = row.minX
+            }
             menuBarStatusItemsX = ScreenContext.menuBarStatusItemsStartX(
                 screenFrame: frame,
-                barHeight: row.height
+                barHeight: row.height,
+                afterX: afterX
             )
         }
         return GlyphStrip.obstructionInterval(
