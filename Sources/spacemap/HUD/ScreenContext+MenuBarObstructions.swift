@@ -108,10 +108,32 @@ extension ScreenContext {
             let children = childrenRef as? [AXUIElement] else { continue }
             for child in children {
                 guard let frame = menuItemFrame(child), frame.minX > afterX else { continue }
-                leftmost = min(leftmost ?? frame.minX, frame.minX)
+                // Only a nearer candidate can improve on what we have.
+                guard frame.minX < leftmost ?? .greatestFiniteMagnitude else { continue }
+                guard statusItemIsDrawn(frame, ownerPID: app.processIdentifier, ownPID: ownPID) else { continue }
+                leftmost = frame.minX
             }
         }
         return leftmost
+    }
+
+    /// A hidden status item keeps a stale position in its app's extras bar, so
+    /// a frame alone can point at empty bar and clip the strip short. Asking the
+    /// window server which element sits at the item's centre keeps only items
+    /// that are really drawn. A hit on Spacemap itself means the strip already
+    /// covers that point, so the item stays a blocker.
+    private static func statusItemIsDrawn(_ frame: CGRect, ownerPID: pid_t, ownPID: pid_t) -> Bool {
+        var hitRef: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(
+            AXUIElementCreateSystemWide(),
+            Float(frame.midX),
+            Float(frame.midY),
+            &hitRef
+        ) == .success,
+        let hitRef else { return false }
+        var hitPID: pid_t = 0
+        guard AXUIElementGetPid(hitRef, &hitPID) == .success else { return false }
+        return hitPID == ownerPID || hitPID == ownPID
     }
 
     /// Pure filter over a window list. Status items are the small windows that
