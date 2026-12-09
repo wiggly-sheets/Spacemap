@@ -207,6 +207,28 @@ extension GlyphStripPanelController {
             belowWindow: panel.windowNumber
         )
         sampledBackdropRect = rect
+        // The overlay timer's forced captures land here with no frame pass
+        // behind them, so paint the fresh sample instead of the stale one.
+        glyphs?.needsDisplay = true
+    }
+
+    /// Front-app switches change the menu titles the strip clips against, so
+    /// the next measurement must not reuse the previous app's cache.
+    func invalidateMenuBarObstructions() {
+        menuBarObstructionDate = .distantPast
+    }
+
+    /// Obstruction measurements only refresh on frame passes, so a stale clip
+    /// (a status item that appeared or vanished while idle) would stick until
+    /// the next yabai signal. The overlay timer re-applies the frame once the
+    /// cache is over a second old; the measurement itself stays cached.
+    func reapplyFrameIfObstructionsStale() {
+        guard panel?.isVisible == true,
+              !drawsOverMenuBarItems,
+              measuresMenuBarObstructions,
+              Date().timeIntervalSince(menuBarObstructionDate) >= 1
+        else { return }
+        applyFrame()
     }
 
     /// Row stretch left free by the front app's menus and by other apps'
@@ -235,18 +257,13 @@ extension GlyphStripPanelController {
             // Only windows past the strip's own side of the bar can obstruct
             // it: the space left of the notch starts after the app menus, the
             // space right of it starts at the notch itself.
-            let menusStart = menuBarMenuEndX.map { $0 + GlyphStrip.obstructionGap }
-            let afterX: CGFloat
-            switch position {
-            case .leftOfNotch:
-                afterX = menusStart ?? row.minX
-            case .rightOfNotch:
-                afterX = rightArea.map(\.minX) ?? menusStart ?? row.minX
-            case .center:
-                afterX = (screen?.auxiliaryTopLeftArea).map(\.minX) ?? menusStart ?? row.minX
-            case .custom:
-                afterX = row.minX
-            }
+            let afterX = GlyphStrip.obstructionSearchStartX(
+                menuBarRow: row,
+                leftNotchArea: screen?.auxiliaryTopLeftArea,
+                rightNotchArea: rightArea,
+                position: position,
+                menuEndX: menuBarMenuEndX
+            )
             menuBarStatusItemsX = ScreenContext.menuBarStatusItemsStartX(
                 screenFrame: frame,
                 barHeight: row.height,

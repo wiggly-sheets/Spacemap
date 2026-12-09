@@ -59,6 +59,26 @@ extension GlyphStrip {
         if let obstructions {
             width = min(width, max(obstructions.upperBound - obstructions.lowerBound, 0))
         }
+        // A too-long anchored strip clips at its own side of the notch instead
+        // of sliding under the camera housing, where glyphs would paint into
+        // the cutout and vanish. `.center` is capped by the gap itself.
+        switch position {
+        case .leftOfNotch:
+            if let left = leftNotchArea, !left.isEmpty {
+                width = min(width, max(left.maxX - margin - menuBarRow.minX, 0))
+            }
+        case .rightOfNotch:
+            if let right = rightNotchArea, !right.isEmpty {
+                width = min(width, max(menuBarRow.maxX - right.minX - margin, 0))
+            }
+        case .center:
+            width = min(
+                width,
+                notchArea(left: leftNotchArea, right: rightNotchArea, menuBarRow: menuBarRow).width
+            )
+        case .custom:
+            break
+        }
         let x: CGFloat
         switch position {
         case .leftOfNotch:
@@ -227,6 +247,42 @@ extension GlyphStrip {
     /// Gap kept between the strip and another app's menu bar UI.
     static let obstructionGap: CGFloat = 4
 
+    /// Narrowest stretch the strip will clip into. A measurement that leaves
+    /// less room than this (an item tucked right at the anchor edge) still
+    /// shows a partial first segment instead of hiding every space.
+    static let minimumVisibleWidth: CGFloat = 24
+
+    /// Where status-item measurement starts looking, per position. Only
+    /// windows past this x can obstruct the strip: for `.center` inside the
+    /// notch gap that is the gap's left edge, so overlays and items on the
+    /// menus' side never count against it.
+    static func obstructionSearchStartX(
+        menuBarRow: CGRect,
+        leftNotchArea: CGRect?,
+        rightNotchArea: CGRect?,
+        position: GlyphStripPosition,
+        menuEndX: CGFloat?
+    ) -> CGFloat {
+        let menusStart = menuEndX.map { $0 + obstructionGap }
+        switch position {
+        case .leftOfNotch:
+            return menusStart ?? menuBarRow.minX
+        case .rightOfNotch:
+            if let right = rightNotchArea, !right.isEmpty {
+                return right.minX
+            }
+            return menusStart ?? menuBarRow.minX
+        case .center:
+            if hasNotch(leftNotchArea: leftNotchArea, rightNotchArea: rightNotchArea),
+               let left = leftNotchArea {
+                return left.maxX
+            }
+            return menusStart ?? menuBarRow.minX
+        case .custom:
+            return menuBarRow.minX
+        }
+    }
+
     /// The stretch of menu bar row available to `position`, once the front
     /// app's menu titles and other apps' status items are excluded. Nil when
     /// nothing was measured (Accessibility refused, or no window server data),
@@ -250,6 +306,9 @@ extension GlyphStrip {
         let itemsStop = statusItemsX.map { $0 - obstructionGap }
         let low: CGFloat
         let high: CGFloat
+        // The floor never reaches past this x: into the notch for a left
+        // strip, past the row end for a right one, past the gap for `.center`.
+        let floorCap: CGFloat
         switch position {
         case .custom:
             return nil
@@ -261,6 +320,7 @@ extension GlyphStrip {
                 : menuBarRow.maxX
             low = menusStop ?? (notched ? leftNotchArea?.minX ?? area.minX : menuBarRow.minX + margin)
             high = min(edge, itemsStop ?? edge)
+            floorCap = edge
         case .rightOfNotch:
             low = notched
                 ? rightNotchArea.map { $0.minX + margin } ?? area.minX
@@ -268,11 +328,14 @@ extension GlyphStrip {
             high = notched
                 ? min(itemsStop ?? menuBarRow.maxX, menuBarRow.maxX)
                 : itemsStop ?? menuBarRow.maxX - margin
+            floorCap = menuBarRow.maxX
         case .center:
             low = max(area.minX, menusStop ?? area.minX)
             high = min(area.maxX, itemsStop ?? area.maxX)
+            floorCap = area.maxX
         }
-        return low...max(low, high)
+        let flooredHigh = max(high, min(low + minimumVisibleWidth, floorCap))
+        return low...max(low, flooredHigh)
     }
 
     /// True when the display has a camera housing: AppKit reports both

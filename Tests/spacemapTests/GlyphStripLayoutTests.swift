@@ -408,8 +408,9 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
     }
 
     /// The notch cutout on this display is only 208pt wide, so `.center` cannot
-    /// hold a full strip. Documented ceiling rather than a silent clamp.
-    func testCenterOnTheRealDisplayIsWiderThanTheNotchGap() {
+    /// hold a full strip: it clips to the gap instead of painting glyphs
+    /// under the camera housing.
+    func testCenterOnTheRealDisplayClipsToTheNotchGap() {
         let realRow = CGRect(x: 0, y: 1074.5, width: 1710, height: 37.5)
         let realLeft = CGRect(x: 0, y: 1074.5, width: 751, height: 37.5)
         let realRight = CGRect(x: 959, y: 1074.5, width: 751, height: 37.5)
@@ -425,9 +426,6 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
             margin: 0
         )
         XCTAssertEqual(frame.midX, 855, accuracy: 0.001)
-        XCTAssertGreaterThan(
-            frame.width, notchGap,
-            "known limitation: a full strip cannot fit the notch gap, so .center is partly occluded"
-        )
+        XCTAssertEqual(frame.width, notchGap)
     }
 }

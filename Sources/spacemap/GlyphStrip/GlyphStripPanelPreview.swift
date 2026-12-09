@@ -10,7 +10,6 @@ final class SpacePreviewController {
     private var dismissTimer: Timer?
     private var pollTimer: Timer?
     private var spaceIndex: Int?
-    private var shownAt: Date?
     private var dismissedAt: Date?
     private var dismissedSpace: Int?
 
@@ -25,14 +24,11 @@ final class SpacePreviewController {
            Date().timeIntervalSince(dismissed) < 0.4 {
             return
         }
-        // One gesture emits a burst of wheel events: keep the card open for
-        // them, but a later scroll on the same space means "hide".
+        // Re-scrolling the space already previewed keeps its card open and
+        // restarts the dismiss clock. A swipe is "show this", never a toggle:
+        // toggling off on the next swipe read as the preview hiding early.
         if window != nil, spaceIndex == index {
-            if let shown = shownAt, Date().timeIntervalSince(shown) < 0.35 {
-                scheduleDismiss()
-            } else {
-                hide()
-            }
+            scheduleDismiss()
             return
         }
         hide()
@@ -40,7 +36,6 @@ final class SpacePreviewController {
               let screen = owner.panel?.screen ?? NSScreen.main,
               let strip = owner.panel?.frame else { return }
         spaceIndex = index
-        shownAt = Date()
 
         let image = MainActor.assumeIsolated {
             ThumbnailStore.shared.image(forSpace: index)
@@ -59,7 +54,7 @@ final class SpacePreviewController {
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         panel.ignoresMouseEvents = true
 
         let content = NSView(frame: NSRect(origin: .zero, size: size))
@@ -107,7 +102,6 @@ final class SpacePreviewController {
             dismissedAt = Date()
         }
         spaceIndex = nil
-        shownAt = nil
     }
 
     private func scheduleDismiss() {

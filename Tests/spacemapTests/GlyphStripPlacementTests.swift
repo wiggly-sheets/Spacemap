@@ -125,6 +125,26 @@ final class GlyphStripPlacementTests: GlyphStripTestCase {
         }
     }
 
+    /// A strip longer than its side of the notch clips its trailing glyphs
+    /// instead of sliding under the camera housing, where they would vanish.
+    func testTooLongNotchedStripClipsAtItsSideInsteadOfSlidingUnderTheCamera() {
+        let gap = CGRect(x: leftArea.maxX, y: row.minY, width: rightArea.minX - leftArea.maxX, height: row.height)
+
+        let left = placed(width: 900, position: .leftOfNotch, margin: 6)
+        XCTAssertEqual(left.minX, row.minX)
+        XCTAssertEqual(left.maxX, leftArea.maxX - 6)
+        XCTAssertFalse(left.intersects(gap))
+
+        let right = placed(width: 900, position: .rightOfNotch, margin: 6)
+        XCTAssertEqual(right.minX, rightArea.minX + 6)
+        XCTAssertEqual(right.maxX, row.maxX)
+        XCTAssertFalse(right.intersects(gap))
+
+        let center = placed(width: 900, position: .center, margin: 6)
+        XCTAssertEqual(center.width, gap.width)
+        XCTAssertEqual(center.midX, gap.midX)
+    }
+
     // MARK: - Custom placement
 
     func testCustomPositionUsesFractionsOfTheSpareArea() {

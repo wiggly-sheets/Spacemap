@@ -181,6 +181,9 @@ final class GlyphStripPanelController: NSObject {
             // The bar's tint follows the front app and the wallpaper, and no
             // frame pass fires for either, so the sampled backdrop follows it.
             self?.refreshBackdropSample(force: true)
+            // A clip measured against bar furniture that has since moved
+            // only heals on a frame pass; re-apply once the cache is stale.
+            self?.reapplyFrameIfObstructionsStale()
         }
         RunLoop.main.add(timer, forMode: .common)
         overlayTimer = timer
@@ -204,6 +207,9 @@ final class GlyphStripPanelController: NSObject {
                 object: nil,
                 queue: .main
             ) { [weak self] note in
+                if note.name == NSWorkspace.didActivateApplicationNotification {
+                    self?.invalidateMenuBarObstructions()
+                }
                 self?.reconcileOverlayVisibility()
                 if note.name == NSWorkspace.activeSpaceDidChangeNotification {
                     self?.reattachPanelToActiveSpace()

@@ -6,8 +6,8 @@ extension GlyphStripPanelController {
     // MARK: - Input
 
     func handle(_ command: GlyphStrip.Command) {
-        // A preview toggles itself. Hiding it first made every wheel event
-        // close and reopen the same card.
+        // Re-scrolling the space already previewed keeps its card open;
+        // anything else closes the preview first.
         if case .previewSpace = command {} else { hideSpacePreview() }
         switch command {
         case .focusSpace(let index):

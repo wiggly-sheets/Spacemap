@@ -69,7 +69,7 @@ extension ScreenContext {
             quartzTop: mainScreenFrame().maxY - screenFrame.maxY,
             afterX: afterX
         )
-        let itemStart = menuBarStatusItemsAXStartX(afterX: afterX)
+        let itemStart = menuBarStatusItemsAXStartX(afterX: afterX, screenFrame: screenFrame)
         switch (windowStart, itemStart) {
         case let (window?, item?): return min(window, item)
         case let (window?, nil): return window
@@ -85,6 +85,7 @@ extension ScreenContext {
     /// Accessibility is not granted.
     static func menuBarStatusItemsAXStartX(
         afterX: CGFloat,
+        screenFrame: CGRect,
         ownPID: pid_t = ProcessInfo.processInfo.processIdentifier
     ) -> CGFloat? {
         guard SystemPermissions.hasAccessibility else { return nil }
@@ -107,7 +108,11 @@ extension ScreenContext {
             ) == .success,
             let children = childrenRef as? [AXUIElement] else { continue }
             for child in children {
-                guard let frame = menuItemFrame(child), frame.minX > afterX else { continue }
+                // Accessibility coordinates are global, so an item on another
+                // display must not clip this display's strip.
+                guard let frame = menuItemFrame(child), frame.minX > afterX,
+                      frame.minX >= screenFrame.minX - 2, frame.minX < screenFrame.maxX
+                else { continue }
                 // Only a nearer candidate can improve on what we have.
                 guard frame.minX < leftmost ?? .greatestFiniteMagnitude else { continue }
                 guard statusItemIsDrawn(frame, ownerPID: app.processIdentifier, ownPID: ownPID) else { continue }

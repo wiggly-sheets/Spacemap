@@ -48,8 +48,13 @@ extension GlyphStripPanelController {
             // native fullscreen window keeps its clean screen.
             let screenFrame = ScreenContext.screen(containing: frame)?.frame
                 ?? ScreenContext.mainScreenFrame()
+            // The glyphs sit well below the 5pt top-edge zone, so a pointer
+            // resting on the strip itself (swiping to preview, say) also
+            // counts as asking for it: moving onto a glyph must not hide
+            // the strip mid-gesture.
             let revealing = strip.revealOnTopEdge
-                && ScreenContext.pointerRevealsStrip(screenFrame: screenFrame)
+                && (frame.contains(NSEvent.mouseLocation)
+                    || ScreenContext.pointerRevealsStrip(screenFrame: screenFrame))
             applyFullscreenVisibility(!revealing)
             return
         }

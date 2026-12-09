@@ -68,6 +68,33 @@ final class GlyphStripObstructionTests: GlyphStripTestCase {
         XCTAssertEqual(range?.upperBound, 1008)
     }
 
+    func testRightOfNotchShowsAMinimumWhenAnItemTucksAtTheNotch() {
+        // The item starts 16pt past the anchor, leaving 12pt after the gap:
+        // a partial first segment still shows instead of every space hiding.
+        let range = interval(position: .rightOfNotch, statusItemsX: 1030)
+        XCTAssertEqual(range?.lowerBound, 1014)
+        XCTAssertEqual(range?.upperBound, 1014 + GlyphStrip.minimumVisibleWidth)
+    }
+
+    func testSearchStartsPastEachPositionsOwnSide() {
+        func start(_ position: GlyphStripPosition, menuEndX: CGFloat? = 400, notched: Bool = true) -> CGFloat {
+            GlyphStrip.obstructionSearchStartX(
+                menuBarRow: row,
+                leftNotchArea: notched ? leftArea : nil,
+                rightNotchArea: notched ? rightArea : nil,
+                position: position,
+                menuEndX: menuEndX
+            )
+        }
+        XCTAssertEqual(start(.leftOfNotch), 404)
+        XCTAssertEqual(start(.rightOfNotch), rightArea.minX)
+        // `.center` inside the notch gap must not count overlays parked on
+        // the menus' side of the bar.
+        XCTAssertEqual(start(.center), leftArea.maxX)
+        XCTAssertEqual(start(.center, notched: false), 404)
+        XCTAssertEqual(start(.rightOfNotch, menuEndX: nil, notched: false), row.minX)
+    }
+
     // MARK: - Frame
 
     func testWideStripClipsFromTheMenusAndKeepsItsNotchEdge() {
