@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Opening the HUD after a while no longer flashes the grid from its last fetch: the first paint waits for the show fetch, and a running app's icon is resolved before that paint, so cells do not start on stale apps or fill in a moment later. A fetch that stalls past 0.25s falls back to the cached grid so the HUD still opens.
 - The HUD no longer repeats the last non-empty grid once yabai reports no spaces: an empty result is shown as empty. A refresh that follows a mutation also stops falling back to the grid from before it; a fresh pair is used even when a generation bump kept it out of the cache.
 - Taking Accessibility away from a running instance now releases its event taps instead of leaving them to swallow clicks and keys. The tap paths check permission against a real Accessibility call, treat a tap macOS disables after the user revokes access as a revocation instead of re-enabling it, and replace the process when a revoked tap cannot be released in place. A transient AX error, or a stalled check on its own, still leaves the app running as before; only a tap macOS disables after the user revokes access can replace the process without a confirmed answer.
 

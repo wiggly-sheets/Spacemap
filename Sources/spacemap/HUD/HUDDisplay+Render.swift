@@ -49,6 +49,23 @@ extension HUDDisplay {
         delegate?.updateCellFrames(state: state)
     }
 
+    /// Synchronous warm-up for a presentation's first paint: a running app
+    /// resolves from its bundle path without Spotlight, so the grid opens with
+    /// icons in place instead of blanks that fill in a moment later. Apps that
+    /// are neither cached nor running still resolve in the background.
+    func primeIcons(for state: GridState) {
+        guard Self.shouldPreloadIcons(config: state.config) else { return }
+        let visibleWindows = state.windows.filter {
+            $0.shouldDisplay(showExtraWindows: state.config.showExtraWindows)
+        }
+        for window in visibleWindows {
+            _ = IconCache.shared.icon(
+                for: window.app,
+                pid: window.pid.flatMap { Int32(exactly: $0) }
+            )
+        }
+    }
+
     func preloadIcons(for state: GridState) {
         guard Self.shouldPreloadIcons(config: currentConfig) else { return }
         iconPreloadCount += 1

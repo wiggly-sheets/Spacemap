@@ -9,6 +9,7 @@ final class HUDPresenterTests: XCTestCase {
         let display: HUDDisplay
         let input: HUDInput
         let yabai: MockYabaiService
+        let coordinator: GridStateCoordinator
     }
 
     private func makeRig() -> Rig {
@@ -25,7 +26,13 @@ final class HUDPresenterTests: XCTestCase {
         )
         // A real Mission Control shield is not this test's subject.
         presenter.isMissionControlActive = { false }
-        return Rig(presenter: presenter, display: display, input: input, yabai: yabai)
+        return Rig(
+            presenter: presenter,
+            display: display,
+            input: input,
+            yabai: yabai,
+            coordinator: coordinator
+        )
     }
 
     func testShowRendersAndHideClearsThePresentation() {
@@ -43,6 +50,62 @@ final class HUDPresenterTests: XCTestCase {
         XCTAssertFalse(rig.presenter.isVisible)
         XCTAssertNil(rig.presenter.state)
         XCTAssertNil(rig.display.renderedState, "hide must drop the rendered state")
+    }
+
+    private func gridState(focusedIndex: Int) -> GridState {
+        GridState(
+            config: .default,
+            spaces: [
+                YabaiSpace(
+                    id: focusedIndex, index: focusedIndex, display: 1,
+                    hasFocus: true, isVisible: true, label: nil
+                )
+            ],
+            windows: [],
+            displayBounds: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            focusedIndex: focusedIndex
+        )
+    }
+
+    func testShowPaintsTheFetchResultNotTheCachedGrid() {
+        let rig = makeRig()
+        rig.yabai.buildGridStateResult = gridState(focusedIndex: 1)
+        let cached = expectation(description: "cached state")
+        rig.coordinator.fetch { cached.fulfill() }
+        wait(for: [cached], timeout: 2)
+        XCTAssertEqual(rig.coordinator.state?.focusedIndex, 1)
+
+        // Hold the show fetch so the cached grid is the only state available
+        // at the moment show() runs.
+        rig.yabai.runsYabaiQueueImmediately = false
+        rig.yabai.buildGridStateResult = gridState(focusedIndex: 3)
+        rig.presenter.show(config: .default)
+        defer { rig.presenter.hide() }
+
+        XCTAssertNil(rig.display.renderedState,
+            "show must not paint the cached grid before the fetch lands")
+
+        rig.yabai.performPendingYabaiQueueBlocks()
+        waitUntil("fresh grid painted") {
+            rig.display.renderedState?.focusedIndex == 3
+        }
+    }
+
+    func testShowFallsBackToTheCachedGridWhenTheFetchStalls() {
+        let rig = makeRig()
+        rig.yabai.buildGridStateResult = gridState(focusedIndex: 1)
+        let cached = expectation(description: "cached state")
+        rig.coordinator.fetch { cached.fulfill() }
+        wait(for: [cached], timeout: 2)
+
+        rig.presenter.firstPaintFallbackDelay = 0.01
+        rig.yabai.runsYabaiQueueImmediately = false
+        rig.presenter.show(config: .default)
+        defer { rig.presenter.hide() }
+
+        waitUntil("fallback paint") {
+            rig.display.renderedState?.focusedIndex == 1
+        }
     }
 
     func testMissionControlBlocksShowAndHidesAVisibleHUD() {

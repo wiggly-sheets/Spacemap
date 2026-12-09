@@ -15,6 +15,10 @@ final class HUDPresenter {
     private let yabaiService: YabaiService
 
     private var generation = 0
+    /// First paint waits for the show fetch so a stale grid never flashes;
+    /// this bounds that wait when yabai stalls. Overridable in tests.
+    var firstPaintFallbackDelay: TimeInterval = 0.25
+    private var firstPaintFallback: DispatchWorkItem?
     private(set) var isVisible = false
     /// Last state pushed to the display; nil while hidden.
     private(set) var state: GridState?
@@ -95,10 +99,12 @@ final class HUDPresenter {
         generation += 1
         isVisible = true
         input.updateVisibility(true)
+        // Seed the input without painting: a cached grid can be minutes old,
+        // and painting it flashes apps and icons that already moved. The
+        // first paint is the fetch result below, so nothing half-stale draws.
+        let seed: GridState
         if let current = coordinator.state {
-            display.updateState(current)
-            input.currentState = current
-            input.lastFocusedSpaceIndex = current.focusedIndex
+            seed = current
         } else {
             // Fail-usable placeholder: empty grid still paints cells and
             // seeds input state, so navigation works once fetch lands.
@@ -106,24 +112,26 @@ final class HUDPresenter {
             // nothing (GridLayout filters on active indices).
             var placeholderConfig = config
             placeholderConfig.showMode = .all
-            let placeholder = GridState(
+            seed = GridState(
                 config: placeholderConfig,
                 spaces: [],
                 windows: [],
                 displayBounds: NSScreen.main?.frame ?? CGRect(x: 0, y: 0, width: 2560, height: 1440),
                 focusedIndex: nil
             )
-            display.updateState(placeholder)
-            input.currentState = placeholder
-            input.lastFocusedSpaceIndex = placeholder.focusedIndex
         }
+        input.currentState = seed
+        input.lastFocusedSpaceIndex = seed.focusedIndex
+        scheduleFirstPaintFallback(seed)
         autoHideTimeout = TimeInterval(config.autoHideTimeout)
         searchAutoHideTimeout = TimeInterval(config.searchAutoHideTimeout)
         resetAutoHideTimer()
         input.startPollTimer()
         input.start()
         startMissionControlPoll()
-        coordinator.fetch { [weak self] in self?.renderRefreshedState(force: false, refreshFocusedWindow: true) }
+        coordinator.fetch { [weak self] in
+            self?.renderRefreshedState(force: false, refreshFocusedWindow: true, primeIcons: true)
+        }
     }
 
     func hide() {
@@ -132,6 +140,8 @@ final class HUDPresenter {
         isVisible = false
         input.updateVisibility(false)
         isPinned = false
+        firstPaintFallback?.cancel()
+        firstPaintFallback = nil
         // Hide the display first: hudInput.stop() clears number entry, whose
         // callback triggers updateDisplayNumber → a full render if the display
         // still considers itself rendered. Ordering avoids a transient re-show.
@@ -180,10 +190,37 @@ final class HUDPresenter {
         }
     }
 
-    private func renderRefreshedState(force: Bool, refreshFocusedWindow: Bool = false) {
+    private func scheduleFirstPaintFallback(_ seed: GridState) {
+        firstPaintFallback?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.isVisible, self.state == nil else { return }
+            self.firstPaintFallback = nil
+            self.paint(seed, force: false, primeIcons: true)
+        }
+        firstPaintFallback = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + firstPaintFallbackDelay, execute: work)
+    }
+
+    private func renderRefreshedState(
+        force: Bool,
+        refreshFocusedWindow: Bool = false,
+        primeIcons: Bool = false
+    ) {
         guard isVisible, let state = coordinator.state else { return }
+        paint(state, force: force, refreshFocusedWindow: refreshFocusedWindow, primeIcons: primeIcons)
+    }
+
+    private func paint(
+        _ state: GridState,
+        force: Bool,
+        refreshFocusedWindow: Bool = false,
+        primeIcons: Bool = false
+    ) {
+        firstPaintFallback?.cancel()
+        firstPaintFallback = nil
         self.state = state
         input.currentState = state
+        if primeIcons { display.primeIcons(for: state) }
         display.refreshAndRender(state: state, force: force)
         input.lastFocusedSpaceIndex = state.focusedIndex
         onRendered?(state)
