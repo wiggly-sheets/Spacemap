@@ -325,7 +325,7 @@ The release notes are the section of `CHANGELOG.md` for the released version. A 
 | `make dmg` | Build the arm64 and the x86_64 DMG |
 | `make dmg-arm` | Build ARM64 DMG |
 | `make dmg-intel` | Build Intel DMG |
-| `make dmg-universal` | Build universal DMG |
+| `make sparkle-archive` | Build the universal zip for the Sparkle appcast |
 | `make build-arm64` | Build for Apple Silicon only |
 | `make build-x86_64` | Build for Intel only |
 | `make build-universal` | Build universal binary |

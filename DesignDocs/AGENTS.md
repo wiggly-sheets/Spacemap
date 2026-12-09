@@ -183,7 +183,7 @@ make archive     # Build signed archive for release
 make dmg         # Build the arm64 and the x86_64 DMG
 make dmg-arm     # Build ARM64 DMG
 make dmg-intel   # Build Intel DMG
-make dmg-universal # Build universal DMG
+make sparkle-archive # Zip the universal bundle for Sparkle
 make release-artifacts # Build the DMGs and write checksums.txt
 make release VERSION=x.y.z  # Bump version, commit, tag locally, print the push command (no push)
 ```

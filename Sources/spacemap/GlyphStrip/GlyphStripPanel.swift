@@ -76,8 +76,6 @@ final class GlyphStripPanelController: NSObject {
     var panel: NSPanel?
     /// Owns the floating screenshot, its timers and reopen policy.
     lazy var spacePreview = SpacePreviewController(owner: self)
-    var previewCache: [Int: NSImage] = [:]
-    var previewCacheDate: [Int: Date] = [:]
     /// Panel lifecycle: window construction, alpha fades, drag frame math.
     let presenter = PanelPresenter(factory: { mask in
         GlyphStripPanel(

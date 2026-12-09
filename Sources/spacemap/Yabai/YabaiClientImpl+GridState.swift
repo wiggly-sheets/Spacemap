@@ -68,15 +68,20 @@ extension YabaiClientImpl {
         windows: Result<[YabaiWindow], Error>
     ) -> ([YabaiSpace], [YabaiWindow]) {
         // A stale snapshot means a query fell back while the other moved on.
-        let spacesFresh = (spacesSnapshotAge() ?? .infinity) < snapshotCacheTTL
-        let windowsFresh = (windowsSnapshotAge() ?? .infinity) < snapshotCacheTTL
+        // No cached age means the value came straight from a query, so it is
+        // fresh: a generation bump during the query skips the cache write.
+        let spacesFresh = (spacesSnapshotAge() ?? 0) < snapshotCacheTTL
+        let windowsFresh = (windowsSnapshotAge() ?? 0) < snapshotCacheTTL
         if case .success(let freshSpaces) = spaces,
            case .success(let freshWindows) = windows,
-           spacesFresh, windowsFresh,
-           !freshSpaces.isEmpty || !freshWindows.isEmpty {
-            cacheLock.lock()
-            lastGoodGrid = (freshSpaces, freshWindows)
-            cacheLock.unlock()
+           spacesFresh, windowsFresh {
+            // A fresh empty pair is the real state (yabai reports no spaces);
+            // keep the older grid only as a fallback for failing queries.
+            if !freshSpaces.isEmpty || !freshWindows.isEmpty {
+                cacheLock.lock()
+                lastGoodGrid = (freshSpaces, freshWindows)
+                cacheLock.unlock()
+            }
             return (freshSpaces, freshWindows)
         }
         cacheLock.lock()

@@ -19,9 +19,9 @@ struct SettingsPermissions: View {
                     },
                     openSettings: {
                         SystemPermissions.openAccessibilitySettings()
-                        if !hasAccessibility {
-                            PermissionDragWindowController.shared.show()
-                        }
+                        // Not gated on the badge: the trust bit stays true after
+                        // a revocation, and the card is what helps a missing app.
+                        PermissionDragWindowController.shared.show()
                     }
                 )
 
@@ -35,9 +35,7 @@ struct SettingsPermissions: View {
                     },
                     openSettings: {
                         SystemPermissions.openScreenRecordingSettings()
-                        if !hasScreenRecording {
-                            PermissionDragWindowController.shared.show(.screenRecording)
-                        }
+                        PermissionDragWindowController.shared.show(.screenRecording)
                     }
                 )
 

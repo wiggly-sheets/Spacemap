@@ -18,10 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sources are grouped into domain folders (HUD, Yabai, Config, Settings, GlyphStrip, App, System, Glass, Thumbnails) with `Sources/spacemap/ARCHITECTURE.md` describing where each kind of change belongs. The written config format is now locked by a golden round-trip test.
 - HUD panels are built during launch warmup without being shown; spaces and windows are fetched in parallel; large image caches are capped and captures eased under Low Power Mode.
 - Releases publish arm64 and x86_64 disk images only; a universal zip of the same app feeds the Sparkle appcast, so updates still reach every Mac.
-- Launching without Accessibility still asks macOS to trust the app, opens the privacy pane, and on a normal launch shows the draggable app card for when the app is missing from the list. A launch that follows the app replacing its own process after revocation skips the card, so granting access again is just the toggle. In Settings, the card appears only while a permission is not granted.
+- Launching without Accessibility still asks macOS to trust the app, opens the privacy pane, and on a normal launch shows the draggable app card for when the app is missing from the list. A launch that follows the app replacing its own process after revocation skips the card, so granting access again is just the toggle. In Settings, the card appears whenever Open System Settings is used, because the trust bit can stay true after a revocation.
 
 ### Fixed
 
+- The HUD no longer repeats the last non-empty grid once yabai reports no spaces: an empty result is shown as empty. A refresh that follows a mutation also stops falling back to the grid from before it; a fresh pair is used even when a generation bump kept it out of the cache.
 - Taking Accessibility away from a running instance now releases its event taps instead of leaving them to swallow clicks and keys. The tap paths check permission against a real Accessibility call, treat a tap macOS disables after the user revokes access as a revocation instead of re-enabling it, and replace the process when a revoked tap cannot be released in place. A transient AX error, or a stalled check on its own, still leaves the app running as before; only a tap macOS disables after the user revokes access can replace the process without a confirmed answer.
 
 ## [2.4.0] - 2026-12-05
@@ -270,3 +271,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clicking the menu-bar glyph strip targets the visibly hovered segment, even if the status item reflows before release. A drag that moves past the threshold is no longer treated as a click, so it cannot focus the wrong space on mouse-up.
 - Dragging from the menu-bar glyph strip now survives the status item's own early mouse-up. The gesture finishes on the real release, so space reorders and app moves reach their destination.
 - After a sketchybar-app-font update, Spacemap restarts when the strip had already loaded a face. CoreText pins the old face by PostScript name, so an in-place swap drew the previous release's glyph shapes.
+- The HUD and glyph strip now notice a window moving to another space. yabai emits no signal for `window --space`, so a lightweight window-to-space fingerprint is polled twice a second and triggers a refresh on change.
+- Permission checks no longer run on the main thread. TCC can stall while Spacemap is removed from Device Control & Access; the probe times out and tears its event taps down instead of freezing every click and key. Event taps are disabled before their run-loop source is detached, and a revoked HUD tap relaunches Spacemap so the WindowServer always releases the old tap.
+- The HUD no longer swallows every key while visible. It captures only key presses it acts on, so a stale or revoked Accessibility tap cannot lock out the keyboard.
+- A glyph strip can be dragged to any screen edge again; the safe area now only decides when a tall strip wraps, not where the pointer may place it.
+- Auto-resize stops at an 8pt glyph floor instead of collapsing, so a short Maximum Length cannot make the strip unreadable.
+- Thumbnail cells now render with every space style. A native `NSGlassEffectView` inside a SwiftUI cell drew above the window capture and hid it, so thumbnail cells use SwiftUI glass and keep the capture visible.
+- Screen Recording requests now open the System Settings pane when macOS will not show its prompt again, and Advanced offers a Relaunch button, because the grant only applies to a new process.
+- The placement picker's footnote now describes each option accurately, including Neither, and notes that Settings and About still show a Dock icon while open.
+- Tinted glass now carries the theme's accent colour through `NSGlassEffectView.tintColor` instead of tinting with the background colour. The tint sits on `glassTintedMaterial`, which is `clear` by default; the old fixed regular glass is no longer forced.
+- The HUD's Liquid Glass now applies a private `NSGlassEffectView._variant` finish. Every style offers the full range 0...21 through `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` (defaults 11 / 5 / 2), with no curated names or hidden subsets. Opacity still applies on top. The glyph strip has the same three keys per style; `matchHUDAppearance` copies them.
+- Glass opacity is no longer painted as a fill behind or over the effect. Liquid Glass samples the window backdrop, not sibling views, so a fill beneath it was invisible, and a fill above it washed the material out. The effect's own opacity now carries the value on both the HUD and the glyph strip.
+- The glyph strip's glass now sits below the glyphs instead of hosting them as `contentView`, so its opacity and tint cannot fade the icons.
+- The HUD's Liquid Glass now renders from an AppKit sibling below the SwiftUI grid, the same arrangement the Settings window and glyph strip use. A glass view nested in a SwiftUI `.background` only sampled the cells above it, so the panel around them stayed flat. The SwiftUI background draws only the border while native glass is active; the material comes from the selected style plus `glassTintedMaterial`. The effect's own opacity carries the slider value.
+- The private glass finish is probed with `responds(to:)` and read back after setting, inside the 0…21 range AppKit accepts; when it is missing or does not stick, the view keeps its public style.
+- Sbar glyphs now draw with the face from the same font file whose metadata supplied the codepoints. A newer user-installed font and the bundled font share one family name, so a family lookup could paint a different release's glyph for the same codepoint.
+- Clear and regular use distinct fallback materials on pre-macOS 26 and under Reduce Transparency, where they used to be identical.
+- The strip's neutral glass scrim follows the theme's light/dark background instead of the app appearance, so it matches the HUD for light themes on a dark system.
+- The strip's solid fill uses the HUD's `background` role while `matchHUDAppearance` is on, and its own `cellBg` otherwise.
+- The strip's hover highlight is no longer clipped 2pt short inside native glass.
+- Reduce Transparency changes re-apply the strip and HUD backgrounds without waiting for the next refresh.
+- A glass sub-type change rebuilds `NSGlassEffectView`, which caches its effect and does not repaint on `needsDisplay` alone.
+- Selecting the strip's “Under Numbers” vertical layout no longer crashes: the stacked height no longer recurses through `contentHeight`.
+- App-font glyphs stack centred under their space number. Centring now uses the glyph ink bounds rather than the advance box, whose asymmetric bearings left the visible glyph off-centre; native icons keep advance centring.
+- The Notch Margin setting only appears for `leftOfNotch` and `rightOfNotch`, where it applies.
+- `iconSpacing` now also sets the gap between stacked icon lines, and `indexPadding` separates the number from the first stacked icon, so vertical and horizontal layouts each read their spacing keys.
+- Align HUD drag-and-drop hit rectangles with the grid instead of shifting every target down one row.
+- Keep `recent` focus, space creation, and other yabai actions off the main thread.

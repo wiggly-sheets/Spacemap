@@ -251,6 +251,9 @@ extension YabaiClientImpl {
         snapshotGeneration += 1
         _spacesCache = nil
         _windowsCache = nil
+        // Pre-mutation state: a failing query must surface its error, not
+        // this grid.
+        lastGoodGrid = nil
         cacheLock.unlock()
     }
 
