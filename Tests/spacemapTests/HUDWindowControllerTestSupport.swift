@@ -20,7 +20,8 @@ class HUDWindowControllerTestCase: XCTestCase {
     }
 
     func makeHUDWindowController() -> HUDWindowController {
-        HUDWindowController(services: SpacemapServices(
+        _ = NSApplication.shared
+        return HUDWindowController(services: SpacemapServices(
             yabaiService: MockYabaiService(),
             themeStore: makeTemporaryThemeStore(),
             alertsService: Alerts()

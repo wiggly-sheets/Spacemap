@@ -61,6 +61,9 @@ final class HUDDisplay {
     /// The HUD stays up while the keys navigate spaces, so it has to follow
     /// every switch instead of only the one it was presented on.
     private var spaceObserver: NSObjectProtocol?
+    /// A system appearance flip changes what the Auto theme slot resolves to,
+    /// but a rendered HUD keeps its baked theme colours until the next render.
+    private var appearanceObserver: NSObjectProtocol?
     /// Local monitor for right and middle clicks on a space cell.
     var cellClickMonitor: Any?
 
@@ -74,11 +77,31 @@ final class HUDDisplay {
         ) { [weak self] _ in
             self?.reattachVisiblePanelsToActiveSpace()
         }
+        // Same system notification the glyph strip listens for: AppKit has no
+        // application-level appearance notification. Re-render the current
+        // state so the theme and the dark-mode variants swap together.
+        appearanceObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            // One main turn later, so NSApp.effectiveAppearance reports the flip.
+            DispatchQueue.main.async {
+                guard let self, let state = self.renderedState,
+                      self.panel?.isVisible == true
+                        || self.displayPanels.values.contains(where: \.isVisible)
+                else { return }
+                self.render(state: state)
+            }
+        }
     }
 
     deinit {
         if let spaceObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver)
+        }
+        if let appearanceObserver {
+            DistributedNotificationCenter.default().removeObserver(appearanceObserver)
         }
         if let cellClickMonitor {
             NSEvent.removeMonitor(cellClickMonitor)
@@ -196,7 +219,7 @@ final class HUDDisplay {
             tintedMaterial: currentConfig.glassTintedMaterial,
             opacity: CGFloat(currentConfig.effectiveBackgroundOpacity(for: .glass)),
             tint: currentConfig.glassTintStrength.applied(
-                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.theme))
+                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.effectiveThemeName(systemDark: ThemeMode.systemAppearanceIsDark)))
                     ?? .controlAccentColor
             ),
             cornerRadius: CGFloat(currentConfig.hudCornerRadius),

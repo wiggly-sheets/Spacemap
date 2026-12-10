@@ -122,7 +122,7 @@ extension SettingsView.SidebarSection {
                 SettingsSubsection(
                     id: "appearance.hud",
                     title: "HUD Glass",
-                    keywords: ["glass", "style", "clear", "regular", "tinted", "opacity", "tint strength", "finish", "corner radius", "background"]
+                    keywords: ["glass", "style", "clear", "regular", "tinted", "opacity", "tint strength", "finish", "corner radius", "background", "theme", "light", "dark"]
                 ),
                 SettingsSubsection(
                     id: "appearance.spaces",

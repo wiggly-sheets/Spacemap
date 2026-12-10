@@ -18,6 +18,9 @@
 /* SettingsView - Appearance Section */
 "Appearance" = "Appearance";
 "Theme" = "Theme";
+"Light Theme" = "Light Theme";
+"Dark Theme" = "Dark Theme";
+"Use Theme" = "Use Theme";
 "Open Config File" = "Open Config File";
 "Open Themes Folder" = "Open Themes Folder";
 "Background Color" = "Background Color";

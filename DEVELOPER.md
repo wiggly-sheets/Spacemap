@@ -45,7 +45,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `pinnedHotkey` | Hotkey | `none` | modifiers+key or `none` | Optional persistent-HUD toggle |
 | `glyphStripHotkey` | Hotkey | `none` | modifiers+key or `none` | Glyph-strip show/hide; session-only, never persisted |
 | `uiScale` / `iconScale` | Double | 0.5 / 0.5 | 0.0–1.0 | HUD scale (effective: 0.5×–4.0×) / icon size (effective: 0.2×–1.0×) |
-| `theme` / `mode` | String | `default` / `auto` | theme names / `light‖dark‖auto` | Color theme / appearance |
+| `theme` / `themeLight` / `themeDark` / `mode` | String | `default` / `""` / `""` / `auto` | theme names / `light‖dark‖auto` | Color theme, per-appearance overrides, and appearance mode |
 | `backgroundAlpha` | Double | 0.3 | 0.0–1.0 | Shared HUD opacity, used only when `matchBackgroundOpacity` is true; otherwise the per-style opacities apply |
 | `backgroundStyle` | String | `glass` | `glass‖solid` | HUD background style |
 | `glassStyle` | String | `regular` | `clear‖regular‖tinted` | Glass sub-type; only read when `backgroundStyle` is `glass` |

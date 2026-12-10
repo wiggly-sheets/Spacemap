@@ -13,6 +13,21 @@ extension ConfigSchema {
             decode: { ($0 as? String).map { String($0.prefix(128)) } },
             encode: { ConfigLoader.tomlString($0) }, repair: .orDefault
         ).erased,
+        // Empty falls back to theme at resolve time. silentDefault because
+        // both keys are new: old configs without them heal to empty without
+        // a repair rewrite, like hudFontName below.
+        Field(
+            key: "themeLight", section: "appearance",
+            keyPath: \.themeLight,
+            decode: { ($0 as? String).map { String($0.prefix(128)) } },
+            encode: { ConfigLoader.tomlString($0) }, repair: .silentDefault
+        ).erased,
+        Field(
+            key: "themeDark", section: "appearance",
+            keyPath: \.themeDark,
+            decode: { ($0 as? String).map { String($0.prefix(128)) } },
+            encode: { ConfigLoader.tomlString($0) }, repair: .silentDefault
+        ).erased,
         Field(
             key: "mode", section: "appearance",
             keyPath: \.mode,

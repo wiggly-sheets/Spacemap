@@ -227,7 +227,7 @@ extension GlyphStripPanelController {
     /// The theme the strip's colours resolve against: its own `theme` key when
     /// set, otherwise the main HUD's theme.
     var effectiveThemeName: String {
-        themeStore.resolvedThemeName(strip: config.glyphStrip, hudTheme: config.theme)
+        themeStore.resolvedThemeName(strip: config.glyphStrip, hudTheme: config.effectiveThemeName(systemDark: ThemeMode.systemAppearanceIsDark))
     }
 
     /// The solid material's fill, at `backgroundOpacity`. Matches the HUD's

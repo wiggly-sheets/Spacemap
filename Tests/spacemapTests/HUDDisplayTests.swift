@@ -52,6 +52,7 @@ final class HUDDisplayTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
+        _ = NSApplication.shared
         delegate = HUDDisplayMockDelegate()
         hudDisplay = makeHUDDisplay()
         hudDisplay.delegate = delegate

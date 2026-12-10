@@ -84,6 +84,7 @@ Deep links mirror these commands: `spacemap://toggle-hud`, `pin-hud`, `settings`
 | `[appearance]` | `hudFontSize` | `12` | Space-number point size, clamped 8...48 |
 | `[appearance]` | `hudTextColor` | `""` | Optional hex override for HUD text. Empty follows the theme |
 | `[appearance]` | `theme` / `mode` | `default` / `auto` | Color theme; `light`, `dark`, or `auto` |
+| `[appearance]` | `themeLight` / `themeDark` | `""` / `""` | Per-appearance themes: `auto` switches on system appearance, pinned `light`/`dark` use their slot. Empty falls back to `theme` |
 | `[appearance]` | `backgroundAlpha` | 0.3 | Shared HUD opacity 0–1 when `matchBackgroundOpacity` is on |
 | `[appearance]` | `backgroundStyle` | `glass` | `glass` or `solid`; solid at zero opacity hides the fill |
 | `[appearance]` | `glassStyle` | `regular` | Glass sub-type: `clear` (native light material), `regular` (frosted), or `tinted` (accent over a chosen material) |

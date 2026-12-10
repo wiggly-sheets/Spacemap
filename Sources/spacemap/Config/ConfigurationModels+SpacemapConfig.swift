@@ -79,6 +79,10 @@ struct SpacemapConfig: Equatable {
     /// Show spaces above Max Spaces by adding rows instead of hiding them.
     var gridGrowsPastMaxSpaces: Bool
     var theme: String
+    /// Per-appearance themes. Empty falls back to theme, so configs
+    /// without these keys pin the single theme in every mode.
+    var themeLight: String = ""
+    var themeDark: String = ""
     var showMode: ShowMode
     var multiMonitorHUDMode: MultiMonitorHUDMode
     var unifiedHUDVisibility: SeparateHUDVisibility
@@ -292,6 +296,11 @@ extension SpacemapConfig {
     /// `hudIconSource`; separate mode is off by default.
     var resolvedHUDIconStripSource: GlyphStripIconSource {
         hudIconStripSeparate ? hudIconStripSource : hudIconSource
+    }
+
+    /// Theme actually painted for the current mode and system appearance.
+    func effectiveThemeName(systemDark: Bool) -> String {
+        mode.resolvedThemeName(pinned: theme, light: themeLight, dark: themeDark, systemDark: systemDark)
     }
 
     /// The menu bar preview and the strip are the only surfaces that need

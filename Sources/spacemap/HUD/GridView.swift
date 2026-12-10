@@ -18,6 +18,9 @@ struct GridView: View {
     let noticeState: HUDNoticeState
     /// `nil` means animations are off.
     let hudAnimation: Animation?
+    /// Captured once by the caller, so the theme and the dark variants
+    /// resolve from the same appearance read.
+    let isDark: Bool
     let resolvedTheme: AppTheme
     /// True when the panel's AppKit content root supplies the Liquid Glass
     /// layer, so the SwiftUI background must stay clear.
@@ -32,13 +35,6 @@ struct GridView: View {
     @ObservedObject private var hoverState: HUDHoverState
     private let usesHoverState: Bool
     
-    private var isDarkMode: Bool {
-        switch state.config.mode {
-        case .light: return false
-        case .dark:  return true
-        case .auto:  return NSApp.effectiveAppearance.name == .darkAqua
-        }
-    }
 
     private let _visibleSpaceIndices: [Int]
     private let activeSpaceIndices: Set<Int>
@@ -76,7 +72,7 @@ struct GridView: View {
                           glassStyle: state.config.glassStyle,
                           cornerRadius: CGFloat(state.config.hudCornerRadius),
                           alpha: state.config.effectiveBackgroundOpacity(for: state.config.backgroundStyle),
-                          isDarkMode: isDarkMode,
+                          isDarkMode: isDark,
                           themeColor: Color(hex: resolvedTheme.background),
                           tintColor: Color(hex: resolvedTheme.focused)
                               .opacity(Double(state.config.glassTintStrength.alpha)),
@@ -137,7 +133,7 @@ struct GridView: View {
                 let column = boundary.offset % columns
                 let slotWidth = effectiveCellWidth + effectiveGap
                 let slotHeight = effectiveCellHeight + effectiveGap
-                let separatorColor = Color(hex: resolvedTheme.focused).opacity(isDarkMode ? 0.7 : 0.45)
+                let separatorColor = Color(hex: resolvedTheme.focused).opacity(isDark ? 0.7 : 0.45)
 
                 if column == 0 {
                     Rectangle()
@@ -198,7 +194,7 @@ struct GridView: View {
             onSelect: onSelect,
             uiScale: GridLayout.effectiveScale(for: uiScale),
             resolvedTheme: resolvedTheme,
-            mode: state.config.mode,
+            isDarkMode: isDark,
             iconScale: 0.2 + CGFloat(state.config.iconScale) * 0.8,
             showSpaceNumbers: state.config.showSpaceNumbers,
             showSpaceLayout: state.config.showSpaceLayout,
@@ -256,6 +252,7 @@ struct GridView: View {
         onSelect: @escaping (Int) -> Void,
         uiScale: Double = 1.0,
         theme: String = "default",
+        isDark: Bool = false,
         resolvedTheme: AppTheme,
         spaceIndices: [Int]? = nil,
         usesNativeGlass: Bool = false,
@@ -280,6 +277,7 @@ struct GridView: View {
         self.onSelect = onSelect
         self.uiScale = uiScale
         self.theme = theme
+        self.isDark = isDark
         self.resolvedTheme = resolvedTheme
         self.usesHoverState = hoverState != nil
         self._hoverState = ObservedObject(wrappedValue: hoverState ?? HUDHoverState())

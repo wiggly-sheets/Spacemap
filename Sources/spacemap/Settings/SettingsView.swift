@@ -148,7 +148,7 @@ struct SettingsView: View {
             case .glyphStrip:
                 SettingsGlyphStrip(
                     glyphStrip: draft.binding(\.glyphStrip),
-                    themeName: draft.config.theme,
+                    themeName: draft.config.effectiveThemeName(systemDark: ThemeMode.systemAppearanceIsDark),
                     themeStore: themeStore
                 )
 
@@ -275,6 +275,8 @@ struct SettingsView: View {
     private var appearancePane: some View {
         SettingsAppearanceView(
                     theme: draft.binding(\.theme),
+                    themeLight: draft.binding(\.themeLight),
+                    themeDark: draft.binding(\.themeDark),
                     mode: draft.binding(\.mode),
                     backgroundAlpha: draft.binding(\.backgroundAlpha),
                     backgroundStyle: draft.binding(\.backgroundStyle),

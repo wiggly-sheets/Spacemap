@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import spacemap
 
@@ -187,6 +188,8 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
     func testAppearanceFieldsRoundTripThroughTheWriter() throws {
         var config = SpacemapConfig.default
         config.theme = "Dracula \"Night\""
+        config.themeLight = "Light Theme"
+        config.themeDark = "Dark Theme"
         config.mode = .light
         config.backgroundAlpha = 0.42
         config.backgroundStyle = .solid
@@ -228,6 +231,48 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         XCTAssertEqual(reread.spacesGlassTintedVariant, 9)
         XCTAssertEqual(reread.spacesGlassTintedMaterial, .regular)
         XCTAssertEqual(reread.spacesGlassTintStrength, .medium)
+        XCTAssertEqual(reread.themeLight, "Light Theme")
+        XCTAssertEqual(reread.themeDark, "Dark Theme")
+    }
+
+    func testSystemAppearanceIsDarkFollowsDarkAndLightAppearance() {
+        _ = NSApplication.shared
+        let previous = NSApp.appearance
+        defer { NSApp.appearance = previous }
+
+        // The high-contrast names are bestMatch-only: NSAppearance(named:)
+        // returns nil for them, so only these two are constructible here.
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        XCTAssertTrue(ThemeMode.systemAppearanceIsDark)
+        XCTAssertTrue(ThemeMode.auto.isDark)
+
+        NSApp.appearance = NSAppearance(named: .aqua)
+        XCTAssertFalse(ThemeMode.systemAppearanceIsDark)
+        XCTAssertFalse(ThemeMode.auto.isDark)
+    }
+
+    func testLightDarkThemesRoundTripAndLegacyConfigsHealSilently() throws {
+        var config = SpacemapConfig.default
+        config.themeLight = "lightTheme"
+        config.themeDark = "darkTheme"
+        let text = written(config)
+        XCTAssertTrue(text.contains("themeLight = \"lightTheme\""), "the writer emits themeLight under [appearance]")
+        XCTAssertTrue(text.contains("themeDark = \"darkTheme\""), "the writer emits themeDark under [appearance]")
+
+        let reread = try decoded(text)
+        XCTAssertFalse(reread.needsRepair)
+        XCTAssertEqual(reread.config.themeLight, "lightTheme")
+        XCTAssertEqual(reread.config.themeDark, "darkTheme")
+
+        // Older files have no themeLight/themeDark lines: both heal to empty
+        // (fall back to theme) without forcing a rewrite.
+        let legacy = text
+            .replacingOccurrences(of: "themeLight = \"lightTheme\"\n", with: "")
+            .replacingOccurrences(of: "themeDark = \"darkTheme\"\n", with: "")
+        let healed = try decoded(legacy)
+        XCTAssertFalse(healed.needsRepair)
+        XCTAssertEqual(healed.config.themeLight, "")
+        XCTAssertEqual(healed.config.themeDark, "")
     }
 
     func testAppearanceSchemaRepairsMissingInvalidAndOutOfRangeValues() throws {

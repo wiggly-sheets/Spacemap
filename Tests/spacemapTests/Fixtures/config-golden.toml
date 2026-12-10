@@ -26,6 +26,8 @@ autoNameAppCount = 3
 
 [appearance]
 theme = "default"
+themeLight = ""
+themeDark = ""
 mode = "auto"
 backgroundAlpha = 0.3
 backgroundStyle = "glass"

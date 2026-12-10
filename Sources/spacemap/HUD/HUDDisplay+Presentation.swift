@@ -173,12 +173,18 @@ extension HUDDisplay {
         hoveredCell: Int?,
         spaceIndices: [Int]? = nil
     ) -> GridView {
-        GridView(state: state, hoveredCell: hoveredCell, hoverState: hoverState, numberState: numberState, noticeState: noticeState, onSelect: { [weak self] index in
+        // Only Auto reads the system appearance; a pinned mode must not touch
+        // NSApp, which HUD tests may not have created. One captured value feeds
+        // both the theme and the dark-mode variants, so they cannot disagree.
+        let systemDark = currentConfig.mode == .auto ? ThemeMode.systemAppearanceIsDark : false
+        let effectiveThemeName = currentConfig.effectiveThemeName(systemDark: systemDark)
+        return GridView(state: state, hoveredCell: hoveredCell, hoverState: hoverState, numberState: numberState, noticeState: noticeState, onSelect: { [weak self] index in
             guard let self else { return }
             self.startCellClickMonitor()
             self.handleCellClick(index, action: self.currentConfig.hudLeftClickAction)
-        }, uiScale: currentConfig.uiScale, theme: currentConfig.theme,
-           resolvedTheme: themeStore.named(currentConfig.theme), spaceIndices: spaceIndices,
+        }, uiScale: currentConfig.uiScale, theme: effectiveThemeName,
+           isDark: currentConfig.mode.usesDark(systemDark: systemDark),
+           resolvedTheme: themeStore.named(effectiveThemeName), spaceIndices: spaceIndices,
            usesNativeGlass: Self.nativeGlassAvailable && currentConfig.backgroundStyle == .glass,
            hudAnimation: currentConfig.hudAnimationsEnabled
                ? currentConfig.hudAnimationStyle.animation(speed: currentConfig.hudAnimationSpeed)

@@ -4,6 +4,8 @@ import AppKit
 
 struct SettingsAppearanceView: View {
     @Binding var theme: String
+    @Binding var themeLight: String
+    @Binding var themeDark: String
     @Binding var mode: ThemeMode
     @Binding var backgroundAlpha: Double
     @Binding var backgroundStyle: HUDBackgroundStyle
@@ -41,8 +43,22 @@ struct SettingsAppearanceView: View {
     let themeCatalog: ThemeCatalogService
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "HUD Glass", help: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named look; results vary by OS and wallpaper. Tint Strength sets how strongly the accent shows.\nRounds the outside edge of the whole HUD panel. Space cells keep their own shape.\nNative font panel. The size is the number base; HUD scale applies to names, badges and feedback too.\nOverrides HUD text colour. Empty follows the theme. Useful when numbers are hard to read.").settingsAnchor("appearance.hud")) {
+        Section(header: SettingsSectionHeader(title: "HUD Glass", help: "Clear is the native light material, Regular frosted, Tinted adds the theme accent.\nFinish picks a named look; results vary by OS and wallpaper. Tint Strength sets how strongly the accent shows.\nRounds the outside edge of the whole HUD panel. Space cells keep their own shape.\nNative font panel. The size is the number base; HUD scale applies to names, badges and feedback too.\nOverrides HUD text colour. Empty follows the theme. Useful when numbers are hard to read.\nAuto switches the Light and Dark themes with the system appearance. Leaving both on Use Theme pins the Theme above in every mode. Theme is the fallback when a slot is empty. The Appearance mode pins its slot: Light uses Light Theme, Dark uses Dark Theme.").settingsAnchor("appearance.hud")) {
             Picker("Theme", selection: $theme) {
+                ForEach(themeStore.allNames(), id: \.self) { name in
+                    Text(name.capitalized).tag(name)
+                }
+            }
+
+            Picker("Light Theme", selection: $themeLight) {
+                Text("Use Theme").tag("")
+                ForEach(themeStore.allNames(), id: \.self) { name in
+                    Text(name.capitalized).tag(name)
+                }
+            }
+
+            Picker("Dark Theme", selection: $themeDark) {
+                Text("Use Theme").tag("")
                 ForEach(themeStore.allNames(), id: \.self) { name in
                     Text(name.capitalized).tag(name)
                 }
@@ -66,7 +82,7 @@ struct SettingsAppearanceView: View {
                 .liquidGlassButtonStyle()
             }
 
-            GlassSegmentedPicker("Background Color", selection: $mode, options: [
+            GlassSegmentedPicker("Appearance", selection: $mode, options: [
                 (title: "Light", value: .light),
                 (title: "Dark", value: .dark),
                 (title: "Auto", value: .auto),

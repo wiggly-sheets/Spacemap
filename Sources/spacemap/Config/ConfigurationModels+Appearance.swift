@@ -94,6 +94,43 @@ enum SpacesBackgroundStyle: String, CaseIterable, Identifiable, Equatable {
 }
 enum ThemeMode: String, CaseIterable, Identifiable, Equatable { case light, dark, auto; var id: String { rawValue } }
 
+extension ThemeMode {
+    /// Whether the system appearance is currently dark, high contrast
+    /// included. The one place the HUD, cells and theme resolution read it
+    /// from. HUD unit tests build views without an NSApplication, so a
+    /// missing app falls back to light instead of crashing.
+    static var systemAppearanceIsDark: Bool {
+        guard let app = NSApp else { return false }
+        let match = app.effectiveAppearance.bestMatch(from: [
+            .aqua, .darkAqua,
+            .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua
+        ])
+        return match == .darkAqua || match == .accessibilityHighContrastDarkAqua
+    }
+
+    /// Whether this mode paints dark. Light and Dark pin their side; Auto
+    /// follows the system appearance.
+    func usesDark(systemDark: Bool) -> Bool {
+        switch self {
+        case .light: return false
+        case .dark: return true
+        case .auto: return systemDark
+        }
+    }
+
+    /// Whether this mode paints dark right now.
+    var isDark: Bool { usesDark(systemDark: Self.systemAppearanceIsDark) }
+
+    /// Theme for this mode. Light and Dark pin their own slot and ignore
+    /// the system appearance flag; Auto follows it. An empty slot falls
+    /// back to the pinned theme, so leaving both slots on Use Theme pins
+    /// one theme in every mode.
+    func resolvedThemeName(pinned: String, light: String, dark: String, systemDark: Bool) -> String {
+        let slot = usesDark(systemDark: systemDark) ? dark : light
+        return slot.isEmpty ? pinned : slot
+    }
+}
+
 enum HUDPosition: Equatable, Hashable {
     case center, top, bottom
     /// Fraction of the screen's spare width/height plus the display it was

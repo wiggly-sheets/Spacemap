@@ -163,6 +163,10 @@ final class GlyphStripPanelController: NSObject {
     /// effect view; nothing else reassigns the material while the strip is up.
     var accessibilityObserver: NSObjectProtocol?
     var wakeObserver: NSObjectProtocol?
+    /// A system appearance flip swaps the Auto theme slot, but glyph colours
+    /// are baked into attributedRuns on refresh, so the strip needs a new
+    /// pass to repaint in the new theme.
+    var appearanceObserver: NSObjectProtocol?
 
     init(yabaiService: YabaiService, themeStore: ThemeStore) {
         self.yabaiService = yabaiService
@@ -224,6 +228,24 @@ final class GlyphStripPanelController: NSObject {
         ) { [weak self] _ in
             self?.handleWake()
         }
+        // Same update pass a settings save runs: it clears the cached layouts
+        // and refresh() re-bakes the runs against the now-effective theme.
+        // Hidden or disabled strips take update() early-hide path unchanged.
+        // AppKit has no application-level appearance notification (checked
+        // against the SDK headers; only the effectiveAppearance property), so
+        // this is the system theme-change distributed notification.
+        appearanceObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            // One main turn later, so NSApp.effectiveAppearance already
+            // reports the new appearance when the runs re-bake.
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.update(config: self.config)
+            }
+        }
     }
 
     deinit {
@@ -237,6 +259,9 @@ final class GlyphStripPanelController: NSObject {
         }
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
+        if let appearanceObserver {
+            DistributedNotificationCenter.default().removeObserver(appearanceObserver)
         }
     }
 

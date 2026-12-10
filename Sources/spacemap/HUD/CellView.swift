@@ -29,7 +29,8 @@ struct CellView: View {
     
     let uiScale: CGFloat
     let resolvedTheme: AppTheme
-    let mode: ThemeMode
+    /// Resolved once by the grid from the same appearance read as the theme.
+    let isDarkMode: Bool
     let iconScale: CGFloat
     let showSpaceNumbers: Bool
     let showSpaceLayout: Bool
@@ -50,13 +51,6 @@ struct CellView: View {
     let onWindowDrop: (([Int], Int, NSPoint) -> Void)?
     @State var iconDragActive = false
 
-    var isDarkMode: Bool {
-        switch mode {
-        case .light: return false
-        case .dark:  return true
-        case .auto:  return NSApp.effectiveAppearance.name == .darkAqua
-        }
-    }
 
     var filteredWindows: [YabaiWindow] {
         windows.filter { $0.shouldDisplay(showExtraWindows: showExtraWindows) }
@@ -84,7 +78,7 @@ init(spaceIndex: Int,
              onSelect: @escaping (Int) -> Void,
              uiScale: CGFloat = 1.0,
              resolvedTheme: AppTheme = .default,
-             mode: ThemeMode = .auto,
+             isDarkMode: Bool = false,
              iconScale: CGFloat = 1.0,
              showSpaceNumbers: Bool = true,
              showSpaceLayout: Bool = false,
@@ -120,7 +114,7 @@ init(spaceIndex: Int,
         self.onSelect = onSelect
         self.uiScale = uiScale
         self.resolvedTheme = resolvedTheme
-        self.mode = mode
+        self.isDarkMode = isDarkMode
         self.iconScale = iconScale
         self.showSpaceNumbers = showSpaceNumbers
         self.showSpaceLayout = showSpaceLayout
