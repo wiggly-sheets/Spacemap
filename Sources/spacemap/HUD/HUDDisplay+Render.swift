@@ -5,6 +5,7 @@ extension HUDDisplay {
     func render(state: GridState) {
         PerfLog.mark("hud-render")
         currentConfig = state.config
+        captureSystemAppearance(for: state.config.mode)
         renderedState = state
         fullRenderCount += 1
         switch state.config.multiMonitorHUDMode {

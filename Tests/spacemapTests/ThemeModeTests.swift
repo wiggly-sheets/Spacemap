@@ -6,9 +6,7 @@ import XCTest
 final class ThemeModeTests: XCTestCase {
     func testPinnedModesIgnoreTheSystemAppearanceForDarkness() {
         XCTAssertFalse(ThemeMode.light.usesDark(systemDark: true))
-        XCTAssertFalse(ThemeMode.light.isDark)
         XCTAssertTrue(ThemeMode.dark.usesDark(systemDark: false))
-        XCTAssertTrue(ThemeMode.dark.isDark)
         XCTAssertTrue(ThemeMode.auto.usesDark(systemDark: true))
         XCTAssertFalse(ThemeMode.auto.usesDark(systemDark: false))
     }

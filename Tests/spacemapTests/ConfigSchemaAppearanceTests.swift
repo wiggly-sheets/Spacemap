@@ -244,11 +244,9 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         // returns nil for them, so only these two are constructible here.
         NSApp.appearance = NSAppearance(named: .darkAqua)
         XCTAssertTrue(ThemeMode.systemAppearanceIsDark)
-        XCTAssertTrue(ThemeMode.auto.isDark)
 
         NSApp.appearance = NSAppearance(named: .aqua)
         XCTAssertFalse(ThemeMode.systemAppearanceIsDark)
-        XCTAssertFalse(ThemeMode.auto.isDark)
     }
 
     func testLightDarkThemesRoundTripAndLegacyConfigsHealSilently() throws {
@@ -287,9 +285,10 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
 
         // Invalid enum and out-of-range fractions -> default + repair.
         let (broken, brokenRepair) = try decoded(
-            "[appearance]\nbackgroundStyle = \"retro\"\nbackgroundAlpha = 2.0\niconScale = -1.0\nuiScale = 5.0\n"
+            "[appearance]\nmode = \"weird\"\nbackgroundStyle = \"retro\"\nbackgroundAlpha = 2.0\niconScale = -1.0\nuiScale = 5.0\n"
         )
         XCTAssertTrue(brokenRepair)
+        XCTAssertEqual(broken.mode, SpacemapConfig.default.mode)
         XCTAssertEqual(broken.backgroundStyle, SpacemapConfig.default.backgroundStyle)
         XCTAssertEqual(broken.backgroundAlpha, SpacemapConfig.default.backgroundAlpha)
         XCTAssertEqual(broken.iconScale, SpacemapConfig.default.iconScale)
@@ -312,6 +311,13 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         )
         XCTAssertFalse(fontRepair, "a mistyped font name heals without a config rewrite")
         XCTAssertEqual(healedFont.hudFontName, SpacemapConfig.default.hudFontName)
+
+        // A wrong-typed theme slot heals to empty: it falls back to theme.
+        let (healedSlot, slotRepair) = try decoded(
+            full.replacingOccurrences(of: "themeLight = \"\"\n", with: "themeLight = 5\n")
+        )
+        XCTAssertFalse(slotRepair)
+        XCTAssertEqual(healedSlot.themeLight, "")
 
         // A non-Int variant falls back to its default, also without a flag.
         let (healedVariant, variantRepair) = try decoded(

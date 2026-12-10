@@ -118,9 +118,6 @@ extension ThemeMode {
         }
     }
 
-    /// Whether this mode paints dark right now.
-    var isDark: Bool { usesDark(systemDark: Self.systemAppearanceIsDark) }
-
     /// Theme for this mode. Light and Dark pin their own slot and ignore
     /// the system appearance flag; Auto follows it. An empty slot falls
     /// back to the pinned theme, so leaving both slots on Use Theme pins

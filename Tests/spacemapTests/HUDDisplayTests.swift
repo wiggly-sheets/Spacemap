@@ -52,7 +52,6 @@ final class HUDDisplayTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        _ = NSApplication.shared
         delegate = HUDDisplayMockDelegate()
         hudDisplay = makeHUDDisplay()
         hudDisplay.delegate = delegate
@@ -180,6 +179,25 @@ final class HUDDisplayTests: XCTestCase {
         hudDisplay.updateState(cannedState(config: config, spaces: spaces))
 
         XCTAssertEqual(hudDisplay.displayPanelIndices, [1])
+    }
+
+    func testAppearanceChangeRerendersOnlyVisiblePanels() throws {
+        hudDisplay.screenFramesOverride = [CGRect(x: 0, y: 0, width: 1440, height: 900)]
+        // Tests never open the HUD for real; this is the presenter's show gate.
+        hudDisplay.allowsPresentation = true
+        hudDisplay.updateState(cannedState())
+        let panel = try XCTUnwrap(hudDisplay.unifiedPanel)
+        XCTAssertTrue(panel.isVisible, "updateState must present the panel")
+
+        let visibleCount = hudDisplay.fullRenderCount
+        hudDisplay.handleSystemAppearanceChange()
+        XCTAssertEqual(hudDisplay.fullRenderCount, visibleCount + 1,
+            "a visible panel re-renders once on an appearance change")
+
+        panel.orderOut(nil)
+        hudDisplay.handleSystemAppearanceChange()
+        XCTAssertEqual(hudDisplay.fullRenderCount, visibleCount + 1,
+            "a hidden HUD resolves the new appearance on its next show")
     }
 
     func testHideClearsHoverAndRenderedStateButKeepsPanels() throws {

@@ -25,6 +25,10 @@ final class HUDDisplay {
     let numberState = HUDNumberState()
     let noticeState = HUDNoticeState()
     var renderedState: GridState?
+    /// System appearance captured for the current render: only Auto consumes
+    /// it, so a pinned mode never reads NSApp. The grid and the glass tint use
+    /// this one value, so they cannot disagree mid-flip.
+    private(set) var renderedSystemDark = false
     var yabaiService: YabaiService
     let themeStore: ThemeStore
     /// Panel lifecycle: window construction and the non-motion ordering path.
@@ -86,13 +90,7 @@ final class HUDDisplay {
             queue: .main
         ) { [weak self] _ in
             // One main turn later, so NSApp.effectiveAppearance reports the flip.
-            DispatchQueue.main.async {
-                guard let self, let state = self.renderedState,
-                      self.panel?.isVisible == true
-                        || self.displayPanels.values.contains(where: \.isVisible)
-                else { return }
-                self.render(state: state)
-            }
+            DispatchQueue.main.async { self?.handleSystemAppearanceChange() }
         }
     }
 
@@ -106,6 +104,20 @@ final class HUDDisplay {
         if let cellClickMonitor {
             NSEvent.removeMonitor(cellClickMonitor)
         }
+    }
+
+    /// One appearance read per render pass, called by `render(state:)`.
+    func captureSystemAppearance(for mode: ThemeMode) {
+        renderedSystemDark = mode == .auto ? ThemeMode.systemAppearanceIsDark : false
+    }
+
+    /// Re-renders after a system appearance flip. Only a visible panel needs
+    /// it; a hidden HUD resolves the new appearance on its next show.
+    func handleSystemAppearanceChange() {
+        guard let state = renderedState,
+              panel?.isVisible == true || displayPanels.values.contains(where: \.isVisible)
+        else { return }
+        render(state: state)
     }
 
     func updateConfig(_ config: SpacemapConfig) {
@@ -219,7 +231,7 @@ final class HUDDisplay {
             tintedMaterial: currentConfig.glassTintedMaterial,
             opacity: CGFloat(currentConfig.effectiveBackgroundOpacity(for: .glass)),
             tint: currentConfig.glassTintStrength.applied(
-                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.effectiveThemeName(systemDark: ThemeMode.systemAppearanceIsDark)))
+                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.effectiveThemeName(systemDark: renderedSystemDark)))
                     ?? .controlAccentColor
             ),
             cornerRadius: CGFloat(currentConfig.hudCornerRadius),

@@ -66,8 +66,8 @@ struct SettingsAppearanceView: View {
 
             HStack {
                 Button("Browse Themes") {
-                    ThemeLibraryWindowController.shared.show(currentTheme: theme, catalog: themeCatalog) { name in
-                        theme = name
+                    ThemeLibraryWindowController.shared.show(currentTheme: activeThemeName, catalog: themeCatalog) { name in
+                        activeThemeSlot.wrappedValue = name
                     }
                 }
                 .liquidGlassButtonStyle()
@@ -234,7 +234,7 @@ struct SettingsAppearanceView: View {
             }
         }
 
-        SettingsThemeEditor(theme: $theme, themeStore: themeStore)
+        SettingsThemeEditor(theme: editorThemeBinding, themeStore: themeStore)
     }
 
     private func variantPicker(
@@ -243,6 +243,30 @@ struct SettingsAppearanceView: View {
         style: HUDGlassStyle
     ) -> some View {
         GlassFinishPicker(label: label, style: style, selection: selection)
+    }
+
+    /// The theme slot the current mode paints, so a library pick or an editor
+    /// save changes what the user sees instead of the invisible base theme.
+    private var activeThemeSlot: Binding<String> {
+        switch mode {
+        case .light: return $themeLight
+        case .dark: return $themeDark
+        case .auto: return ThemeMode.systemAppearanceIsDark ? $themeDark : $themeLight
+        }
+    }
+
+    /// The active slot theme, or the base fallback it resolves to when empty.
+    private var activeThemeName: String {
+        let slot = activeThemeSlot.wrappedValue
+        return slot.isEmpty ? theme : slot
+    }
+
+    /// Editor reads the painted theme and saves into the active slot.
+    private var editorThemeBinding: Binding<String> {
+        Binding(
+            get: { activeThemeName },
+            set: { activeThemeSlot.wrappedValue = $0 }
+        )
     }
 
     private var glassVariantBinding: Binding<Int> {

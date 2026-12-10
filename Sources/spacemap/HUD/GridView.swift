@@ -13,7 +13,6 @@ struct GridView: View {
     let hoveredCell: Int?
     let onSelect: (Int) -> Void
     let uiScale: Double
-    let theme: String
     @ObservedObject var numberState: HUDNumberState
     let noticeState: HUDNoticeState
     /// `nil` means animations are off.
@@ -251,7 +250,6 @@ struct GridView: View {
         noticeState: HUDNoticeState = HUDNoticeState(),
         onSelect: @escaping (Int) -> Void,
         uiScale: Double = 1.0,
-        theme: String = "default",
         isDark: Bool = false,
         resolvedTheme: AppTheme,
         spaceIndices: [Int]? = nil,
@@ -276,7 +274,6 @@ struct GridView: View {
         self.onWindowDragStart = onWindowDragStart
         self.onSelect = onSelect
         self.uiScale = uiScale
-        self.theme = theme
         self.isDark = isDark
         self.resolvedTheme = resolvedTheme
         self.usesHoverState = hoverState != nil
