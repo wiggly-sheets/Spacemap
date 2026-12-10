@@ -357,14 +357,8 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
     }
 
     func testTallContentIsClampedToTheRowHeight() {
-        let frame = GlyphStrip.frame(
-            contentSize: CGSize(width: 200, height: 900),
-            menuBarRow: row,
-            leftNotchArea: leftArea,
-            rightNotchArea: rightArea,
-            position: .leftOfNotch,
-            margin: 6
-        )
+        let frame = geometry(position: .leftOfNotch, margin: 6)
+            .frame(contentSize: CGSize(width: 200, height: 900))
         XCTAssertEqual(frame.height, row.height)
         XCTAssertEqual(frame.midY, row.midY, accuracy: 0.001)
     }
@@ -382,26 +376,23 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
         // The widest strip the live app actually produced was 220.6pt.
         let width: CGFloat = 220.627453125
 
-        let left = GlyphStrip.frame(
-            contentSize: CGSize(width: width, height: 37.5),
-            menuBarRow: realRow,
-            leftNotchArea: realLeft,
-            rightNotchArea: realRight,
+        let realGeometry = geometry(
             position: .leftOfNotch,
-            margin: 0
+            margin: 0,
+            menuBarRow: realRow,
+            notchAreas: (left: realLeft, right: realRight)
         )
+        let left = realGeometry.frame(contentSize: CGSize(width: width, height: 37.5))
         XCTAssertFalse(left.intersects(notch), "leftOfNotch landed in the notch: \(left)")
         XCTAssertEqual(left.maxX, 751, "should sit flush against the notch's left edge")
         XCTAssertTrue(realRow.contains(left))
 
-        let right = GlyphStrip.frame(
-            contentSize: CGSize(width: width, height: 37.5),
-            menuBarRow: realRow,
-            leftNotchArea: realLeft,
-            rightNotchArea: realRight,
+        let right = geometry(
             position: .rightOfNotch,
-            margin: 0
-        )
+            margin: 0,
+            menuBarRow: realRow,
+            notchAreas: (left: realLeft, right: realRight)
+        ).frame(contentSize: CGSize(width: width, height: 37.5))
         XCTAssertFalse(right.intersects(notch), "rightOfNotch landed in the notch: \(right)")
         XCTAssertEqual(right.minX, 959, "should sit flush against the notch's right edge")
         XCTAssertTrue(realRow.contains(right))
@@ -417,14 +408,12 @@ final class GlyphStripLayoutTests: GlyphStripTestCase {
         let notchGap = realRight.minX - realLeft.maxX
         XCTAssertEqual(notchGap, 208)
         // `.center` centres on the gap midpoint, which is under the camera.
-        let frame = GlyphStrip.frame(
-            contentSize: CGSize(width: 220.627453125, height: 37.5),
-            menuBarRow: realRow,
-            leftNotchArea: realLeft,
-            rightNotchArea: realRight,
+        let frame = geometry(
             position: .center,
-            margin: 0
-        )
+            margin: 0,
+            menuBarRow: realRow,
+            notchAreas: (left: realLeft, right: realRight)
+        ).frame(contentSize: CGSize(width: 220.627453125, height: 37.5))
         XCTAssertEqual(frame.midX, 855, accuracy: 0.001)
         XCTAssertEqual(frame.width, notchGap)
     }

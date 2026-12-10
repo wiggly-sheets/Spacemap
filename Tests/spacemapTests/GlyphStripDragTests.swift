@@ -23,13 +23,8 @@ final class GlyphStripDragTests: GlyphStripTestCase {
     /// to the exact frame they came from — otherwise the strip jumps the
     /// moment the drag's config lands.
     func testCustomFractionsInvertTheFrameMath() {
-        let frame = GlyphStrip.frame(
+        let frame = geometry(position: .custom, notched: false, margin: 0).frame(
             contentSize: CGSize(width: 200, height: 16),
-            menuBarRow: row,
-            leftNotchArea: nil,
-            rightNotchArea: nil,
-            position: .custom,
-            margin: 0,
             xFraction: 0.163,
             yFraction: 0.25
         )
@@ -38,13 +33,8 @@ final class GlyphStripDragTests: GlyphStripTestCase {
         XCTAssertEqual(fractions?.x ?? .nan, 0.163, accuracy: 0.0001)
         XCTAssertEqual(fractions?.y ?? .nan, 0.25, accuracy: 0.0001)
         XCTAssertEqual(
-            GlyphStrip.frame(
+            geometry(position: .custom, notched: false, margin: 0).frame(
                 contentSize: frame.size,
-                menuBarRow: row,
-                leftNotchArea: nil,
-                rightNotchArea: nil,
-                position: .custom,
-                margin: 0,
                 xFraction: fractions?.x ?? 0,
                 yFraction: fractions?.y ?? 0
             ),
@@ -73,17 +63,8 @@ final class GlyphStripDragTests: GlyphStripTestCase {
     /// Free placement must reach any row of the display, not just the menu bar.
     func testCustomPlacementUsesTheWholeScreen() {
         let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
-        let frame = GlyphStrip.frame(
-            contentSize: CGSize(width: 200, height: 30),
-            menuBarRow: row,
-            screenFrame: screen,
-            leftNotchArea: nil,
-            rightNotchArea: nil,
-            position: .custom,
-            margin: 0,
-            xFraction: 0.25,
-            yFraction: 0.25
-        )
+        let frame = geometry(position: .custom, notched: false, margin: 0, screenFrame: screen)
+            .frame(contentSize: CGSize(width: 200, height: 30), xFraction: 0.25, yFraction: 0.25)
         XCTAssertEqual(frame.minX, (1728 - 200) * 0.25, accuracy: 0.001)
         XCTAssertEqual(frame.minY, (1117 - 30) * 0.25, accuracy: 0.001)
         XCTAssertEqual(frame.height, 30, "custom must not clamp to the menu bar row height")
@@ -92,27 +73,12 @@ final class GlyphStripDragTests: GlyphStripTestCase {
     /// The drag inverse must replay through the same screen-relative area.
     func testCustomFractionsRoundTripOnTheScreen() {
         let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
-        let frame = GlyphStrip.frame(
-            contentSize: CGSize(width: 200, height: 300),
-            menuBarRow: row,
-            screenFrame: screen,
-            leftNotchArea: nil,
-            rightNotchArea: nil,
-            position: .custom,
-            margin: 0,
-            xFraction: 0.1,
-            yFraction: 0.4
-        )
+        let frame = geometry(position: .custom, notched: false, margin: 0, screenFrame: screen)
+            .frame(contentSize: CGSize(width: 200, height: 300), xFraction: 0.1, yFraction: 0.4)
         let fractions = GlyphStrip.customFractions(for: frame, area: screen)
         XCTAssertEqual(
-            GlyphStrip.frame(
+            geometry(position: .custom, notched: false, margin: 0, screenFrame: screen).frame(
                 contentSize: frame.size,
-                menuBarRow: row,
-                screenFrame: screen,
-                leftNotchArea: nil,
-                rightNotchArea: nil,
-                position: .custom,
-                margin: 0,
                 xFraction: fractions?.x ?? 0,
                 yFraction: fractions?.y ?? 0
             ),

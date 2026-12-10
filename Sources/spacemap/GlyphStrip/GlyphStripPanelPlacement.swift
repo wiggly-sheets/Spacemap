@@ -111,35 +111,33 @@ extension GlyphStripPanelController {
         let placement = strip.placement(hasNotch: hasNotch)
         let custom = strip.customPlacement(hasNotch: hasNotch)
         let row = ScreenContext.menuBarRow(on: screen)
-        // Free placement can leave the menu bar row, so `presentationFrame`
-        // there is the whole display. Anchored positions keep the row.
-        // Dragging stays free: the pointer can reach any screen edge. The safe
-        // area only decides when a tall strip wraps into more columns.
+        // Free placement can leave the menu bar row, so `area` there is the whole
+        // display. Anchored positions keep the row. Dragging stays free: the
+        // pointer can reach any screen edge. The safe area only decides when a
+        // tall strip wraps into more columns.
         let area = placement.position == .custom ? ScreenContext.screenFrame(on: screen) : row
         let availableHeight = placement.position == .custom
             ? ScreenContext.safeScreenFrame(on: screen).height
             : row.height
-        let obstructions = menuBarObstructions(
-            screen: screen,
-            row: row,
-            position: placement.position,
-            margin: placement.margin
-        )
-        let frame = GlyphStrip.frame(
-            contentSize: stripContentSize(
-                rowHeight: row.height,
-                availableHeight: availableHeight,
-                position: placement.position
-            ),
+        // One value carries the row, notch and anchor rules, so the clip, the
+        // measurement start and the frame below cannot disagree.
+        let geometry = GlyphStrip.MenuBarGeometry(
             menuBarRow: row,
             screenFrame: area,
             leftNotchArea: screen?.auxiliaryTopLeftArea,
             rightNotchArea: screen?.auxiliaryTopRightArea,
             position: placement.position,
-            margin: placement.margin,
+            margin: placement.margin
+        )
+        let frame = geometry.frame(
+            contentSize: stripContentSize(
+                rowHeight: row.height,
+                availableHeight: availableHeight,
+                position: placement.position
+            ),
             xFraction: custom.x,
             yFraction: custom.y,
-            obstructions: obstructions
+            allowed: menuBarObstructions(geometry: geometry, screen: screen)
         )
         // A custom strip can be dragged into the menu bar row. The menu bar
         // window covers anything below it, so raise the strip above the bar
@@ -150,21 +148,24 @@ extension GlyphStripPanelController {
             frame: frame,
             menuBarRow: row
         )
-        // Drawing over items means beating the level-25 windows other apps put
-        // their status items in, and re-ordering front because those apps raise
-        // their own windows whenever they update an item.
         let overItems = usesMenuBarLevel && strip.drawOverMenuBarItems
         drawsOverMenuBarItems = overItems
-        // A transparent strip draws no backdrop, so its only opaque pixels are
-        // the glyphs and the window server would cast their outline as a black
-        // shadow. Only shadow a surface that actually paints a shape.
-        panel.hasShadow = strip.resolvedBackgroundMaterial(hud: config) != .none
-        panel.level = overItems
+        let level = overItems
             ? GlyphStrip.overMenuBarLevel
             : (usesMenuBarLevel ? .statusBar : .floating)
-        if overItems {
-            panel.orderFrontRegardless()
+        // Level changes raise the strip over the menu bar. A pass at the same
+        // level is steady state and must not re-order the panel, or every yabai
+        // signal would fight the user's own window order.
+        if panel.level != level {
+            panel.level = level
+            // Drawing over items means beating the level-25 windows other apps
+            // put their status items in, and crossing that level needs one
+            // explicit raise.
+            if overItems {
+                panel.orderFrontRegardless()
+            }
         }
+        updatePanelShadow()
         // Only move the window when the frame changed, but always repaint:
         // content can change (new glyphs, focus, theme) at an identical frame.
         if panel.frame != frame {
@@ -173,112 +174,6 @@ extension GlyphStripPanelController {
         refreshBackdropSample()
         contentRepaintCount += 1
         glyphs?.needsDisplay = true
-    }
-
-    /// Bar pixels under the strip, captured while it draws over items with no
-    /// backdrop of its own. Painting them hides the covered items and keeps the
-    /// strip reading as part of the bar.
-    func refreshBackdropSample(force: Bool = false) {
-        guard let panel,
-              drawsOverMenuBarItems,
-              config.glyphStrip.resolvedBackgroundMaterial(hud: config) == .none,
-              panel.isVisible,
-              panel.windowNumber > 0
-        else {
-            sampledBackdrop = nil
-            sampledBackdropRect = .null
-            return
-        }
-        guard GlyphStripBackdropSample.isPermitted else {
-            GlyphStripBackdropSample.requestPermission()
-            sampledBackdrop = nil
-            sampledBackdropRect = .null
-            return
-        }
-        let rect = GlyphStripBackdropSample.quartzRect(
-            appKitFrame: panel.frame,
-            quartzTop: ScreenContext.mainScreenFrame().maxY
-        )
-        // A drag applies a frame per mouse event; the bar under an unchanged
-        // frame cannot have changed either.
-        guard force || rect != sampledBackdropRect || sampledBackdrop == nil else { return }
-        sampledBackdrop = GlyphStripBackdropSample.image(
-            rect: rect,
-            belowWindow: panel.windowNumber
-        )
-        sampledBackdropRect = rect
-        // The overlay timer's forced captures land here with no frame pass
-        // behind them, so paint the fresh sample instead of the stale one.
-        glyphs?.needsDisplay = true
-    }
-
-    /// Front-app switches change the menu titles the strip clips against, so
-    /// the next measurement must not reuse the previous app's cache.
-    func invalidateMenuBarObstructions() {
-        menuBarObstructionDate = .distantPast
-    }
-
-    /// Obstruction measurements only refresh on frame passes, so a stale clip
-    /// (a status item that appeared or vanished while idle) would stick until
-    /// the next yabai signal. The overlay timer re-applies the frame once the
-    /// cache is over a second old; the measurement itself stays cached.
-    func reapplyFrameIfObstructionsStale() {
-        guard panel?.isVisible == true,
-              !drawsOverMenuBarItems,
-              measuresMenuBarObstructions,
-              Date().timeIntervalSince(menuBarObstructionDate) >= 1
-        else { return }
-        applyFrame()
-    }
-
-    /// Row stretch left free by the front app's menus and by other apps'
-    /// status items. Nil for free placement, on a display without the menu
-    /// bar, and when nothing could be measured. Measurements are shared for
-    /// half a second: dragging the strip applies a frame per mouse event.
-    private func menuBarObstructions(
-        screen: NSScreen?,
-        row: CGRect,
-        position: GlyphStripPosition,
-        margin: CGFloat
-    ) -> ClosedRange<CGFloat>? {
-        guard measuresMenuBarObstructions,
-              !config.glyphStrip.drawOverMenuBarItems,
-              position != .custom
-        else { return nil }
-        let frame = ScreenContext.screenFrame(on: screen)
-        let rightArea = screen?.auxiliaryTopRightArea
-        let now = Date()
-        if frame != menuBarObstructionScreen || now.timeIntervalSince(menuBarObstructionDate) >= 0.5 {
-            menuBarObstructionScreen = frame
-            menuBarObstructionDate = now
-            // Accessibility reports one menu bar, in desktop coordinates, so
-            // its x only lines up with the display that starts at the origin.
-            menuBarMenuEndX = frame.origin == .zero ? ScreenContext.menuBarMenuEndX() : nil
-            // Only windows past the strip's own side of the bar can obstruct
-            // it: the space left of the notch starts after the app menus, the
-            // space right of it starts at the notch itself.
-            let afterX = GlyphStrip.obstructionSearchStartX(
-                menuBarRow: row,
-                leftNotchArea: screen?.auxiliaryTopLeftArea,
-                rightNotchArea: rightArea,
-                position: position,
-                menuEndX: menuBarMenuEndX
-            )
-            menuBarStatusItemsX = ScreenContext.menuBarStatusItemsStartX(
-                screenFrame: frame,
-                barHeight: row.height,
-                afterX: afterX
-            )
-        }
-        return GlyphStrip.obstructionInterval(
-            menuBarRow: row,
-            leftNotchArea: screen?.auxiliaryTopLeftArea,
-            rightNotchArea: screen?.auxiliaryTopRightArea,
-            position: position,
-            margin: margin,
-            menuEndX: menuBarMenuEndX,
-            statusItemsX: menuBarStatusItemsX
-        )
     }
 
     /// Slot size for the panel: one horizontal row in the menu bar, or one

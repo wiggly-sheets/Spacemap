@@ -59,6 +59,29 @@ class GlyphStripTestCase: XCTestCase {
     let leftArea = CGRect(x: 0, y: 1085, width: 720, height: 32)
     let rightArea = CGRect(x: 1008, y: 1085, width: 720, height: 32)
 
+    /// The strip's geometry model for these fixtures. `notched` false drops both
+    /// notch areas, the way AppKit reports a plain display; `notchAreas` supplies
+    /// a display whose real areas differ from these fixtures.
+    func geometry(
+        position: GlyphStripPosition,
+        notched: Bool = true,
+        margin: CGFloat = 6,
+        menuBarRow: CGRect? = nil,
+        screenFrame: CGRect? = nil,
+        notchAreas: (left: CGRect, right: CGRect)? = nil
+    ) -> GlyphStrip.MenuBarGeometry {
+        let areas: (left: CGRect, right: CGRect)? = notchAreas
+            ?? (notched ? (left: leftArea, right: rightArea) : nil)
+        return GlyphStrip.MenuBarGeometry(
+            menuBarRow: menuBarRow ?? row,
+            screenFrame: screenFrame,
+            leftNotchArea: areas?.left,
+            rightNotchArea: areas?.right,
+            position: position,
+            margin: margin
+        )
+    }
+
     func placed(
         width: CGFloat,
         position: GlyphStripPosition,
@@ -66,18 +89,13 @@ class GlyphStripTestCase: XCTestCase {
         notched: Bool = true,
         xFraction: Double = 0.5,
         yFraction: Double = 0.5,
-        obstructions: ClosedRange<CGFloat>? = nil
+        allowed: ClosedRange<CGFloat>? = nil
     ) -> CGRect {
-        GlyphStrip.frame(
+        geometry(position: position, notched: notched, margin: margin).frame(
             contentSize: CGSize(width: width, height: row.height),
-            menuBarRow: row,
-            leftNotchArea: notched ? leftArea : nil,
-            rightNotchArea: notched ? rightArea : nil,
-            position: position,
-            margin: margin,
             xFraction: xFraction,
             yFraction: yFraction,
-            obstructions: obstructions
+            allowed: allowed
         )
     }
 

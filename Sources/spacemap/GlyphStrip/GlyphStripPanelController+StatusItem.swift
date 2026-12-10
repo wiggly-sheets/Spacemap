@@ -5,6 +5,10 @@ import CoreText
 extension GlyphStripPanelController {
     func presentMenuBarItem() {
         panel?.orderOut(nil)
+        // The status item never covers other items -- it *is* one -- so a
+        // floating session's draw-over flag must not promote its surface to a
+        // solid cover. The floating pass recomputes the flag on return.
+        drawsOverMenuBarItems = false
         if statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             item.button?.title = ""

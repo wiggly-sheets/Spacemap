@@ -78,14 +78,11 @@ final class GlyphStripPlacementTests: GlyphStripTestCase {
 
     func testEmptyNotchAreasAreTreatedAsNoNotch() {
         let empty = CGRect.zero
-        let frame = GlyphStrip.frame(
-            contentSize: CGSize(width: 200, height: 32),
-            menuBarRow: row,
-            leftNotchArea: empty,
-            rightNotchArea: empty,
+        let frame = geometry(
             position: .leftOfNotch,
-            margin: 6
-        )
+            margin: 6,
+            notchAreas: (left: empty, right: empty)
+        ).frame(contentSize: CGSize(width: 200, height: 32))
         XCTAssertEqual(frame.minX, row.minX + 6)
     }
 
@@ -101,14 +98,8 @@ final class GlyphStripPlacementTests: GlyphStripTestCase {
     func testNonNotchPositionsAnchorToAnOffsetRow() {
         let offsetRow = CGRect(x: 1920, y: 1085, width: 2560, height: 32)
         func placedOnOffsetRow(width: CGFloat, position: GlyphStripPosition) -> CGRect {
-            GlyphStrip.frame(
-                contentSize: CGSize(width: width, height: offsetRow.height),
-                menuBarRow: offsetRow,
-                leftNotchArea: nil,
-                rightNotchArea: nil,
-                position: position,
-                margin: 6
-            )
+            geometry(position: position, notched: false, margin: 6, menuBarRow: offsetRow)
+                .frame(contentSize: CGSize(width: width, height: offsetRow.height))
         }
 
         let left = placedOnOffsetRow(width: 200, position: .leftOfNotch)

@@ -27,7 +27,7 @@ Whenever you are working in this repo, be as concise as possible with your answe
 - **Signals**: `SocketListener.swift` with extension files (`SocketListener+Bind/Clients/Nonce/Framing.swift`) – Unix domain socket (mode 0600) for yabai `space_changed` events.
 - **Models**: `ConfigurationModels+Appearance/Behavior/GlyphStrip/Keys/SpacemapConfig.swift` / `ThemeModels.swift` / `YabaiModels.swift` – data structs (SpacemapConfig, YabaiSpace, AppTheme with rect1/rect2/rect3, etc.).
 - **Settings**: `SettingsView.swift` (+ per-category `SettingsGrid`/`SettingsSpaceNames`/`SettingsAppearance`/`SettingsBehavior`/`SettingsGlyphStrip`/`SettingsAdvanced`) + `SettingsDraft.swift` + `SettingsWindowController.swift` – permanent category sidebar with live-save detail forms. Every control binds one field of `SettingsDraft`, which owns the whole `SpacemapConfig` and writes it through a 0.5 s debounce (flushed on pane switch, window close, quit, and before a preset apply or import).
-- **Glyph strip**: `GlyphStrip.swift` (pure model) with placement, colours, backgrounds and render layout in `GlyphStrip+Placement/Colours/Backgrounds/RenderLayout.swift` + `GlyphStripPanelController` in `GlyphStripPanel.swift`, with placement, layout, drag and input extensions in `GlyphStripPanelPlacement/Layout/Drag/Input.swift`; AppKit views in `GlyphStripPanelWindow.swift`, `GlyphStripStatusView.swift` (hover, drawing, mouse and drag in `GlyphStripStatusView+Hover/Drawing/Mouse/Drag.swift`), `GlyphStripView.swift` – menu-bar index+glyph strip, theme-driven, notch anchors or free placement, horizontal or vertical layouts, optional fullscreen hiding, session-only hotkey toggle.
+- **Glyph strip**: `GlyphStrip.swift` (pure model) with placement, colours, backgrounds and render layout in `GlyphStrip+Placement/Colours/Backgrounds/RenderLayout.swift` + `GlyphStripPanelController` in `GlyphStripPanel.swift`, with placement, layout, drag and input extensions in `GlyphStripPanelPlacement/Layout/Drag/Input.swift`, menu bar furniture measured in `GlyphStripMenuBarMeasurement.swift` and cached in `GlyphStripObstructionCache.swift`; AppKit views in `GlyphStripPanelWindow.swift`, `GlyphStripStatusView.swift` (hover, drawing, mouse and drag in `GlyphStripStatusView+Hover/Drawing/Mouse/Drag.swift`), `GlyphStripView.swift` – menu-bar index+glyph strip, theme-driven, notch anchors or free placement, horizontal or vertical layouts, optional fullscreen hiding, session-only hotkey toggle.
 - **Thumbnails**: `ThumbnailCache.swift` with `ThumbnailCache+Refresh/Requests/Captures.swift` – ScreenCaptureKit capture, per-space caching (macOS 14+).
 - **Build**: Use `make run` to build, install, launch. `make dev1`/`make dev2` for dev cycle.
 - **Config**: Stored at `~/.config/spacemap/config.toml`; reloads on HUD open, Settings applies hotkeys/update-mode/socket-health immediately (no restart).
@@ -74,6 +74,9 @@ Sources/spacemap/
 ├── GlyphStrip+*.swift       # Strip placement, colours, backgrounds, render layout
 ├── GlyphStripPanel.swift    # Strip controller: state, refresh, menu-bar item
 ├── GlyphStripPanelPlacement.swift # Panel lifecycle, frames, strip geometry
+├── GlyphStripPanelController+MenuBar.swift # Menu bar furniture, bar sample, panel shadow
+├── GlyphStripMenuBarMeasurement.swift # Menu bar furniture: one source per side (AX, window list as fallback)
+├── GlyphStripObstructionCache.swift   # Cached menu bar measurement per screen and anchor
 ├── GlyphStripPanelLayout.swift    # Segment/run layout and drawing inputs
 ├── GlyphStripPanelDrag.swift      # Strip drag + screen placement persistence
 ├── GlyphStripPanelInput.swift     # Clicks, hover, space/window drag-drop

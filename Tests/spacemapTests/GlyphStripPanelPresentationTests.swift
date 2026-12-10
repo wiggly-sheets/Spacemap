@@ -117,6 +117,32 @@ final class GlyphStripPanelPresentationTests: XCTestCase {
         )
     }
 
+    /// A floating session that drew over menu bar items must not leak its
+    /// cover flag into menu-bar-item mode, where the strip is itself an item
+    /// and must not promote to an opaque solid cover.
+    func testMenuBarItemPresentationClearsTheFloatingCoverFlag() throws {
+        guard NSScreen.main != nil else {
+            throw XCTSkip("no display available in this environment")
+        }
+        _ = NSApplication.shared
+        let controller = GlyphStripPanelController(
+            yabaiService: MockYabaiService(),
+            themeStore: makeTemporaryThemeStore()
+        )
+        controller.measuresMenuBarObstructions = false
+        var config = enabledConfig()
+        config.glyphStrip.displayMode = .menuBarItem
+        controller.update(config: config)
+        controller.pendingRefresh?.cancel()
+        controller.drawsOverMenuBarItems = true
+
+        controller.presentMenuBarItem()
+
+        XCTAssertFalse(controller.drawsOverMenuBarItems, "the status-item surface never covers items")
+        XCTAssertEqual(controller.backgroundSurface.material, .none, "no solid promotion in status-item mode")
+        controller.removeStatusItem()
+    }
+
     func testHidingInvalidatesInFlightRefreshAndStalePresentCannotShow() throws {
         _ = NSApplication.shared
         let controller = GlyphStripPanelController(

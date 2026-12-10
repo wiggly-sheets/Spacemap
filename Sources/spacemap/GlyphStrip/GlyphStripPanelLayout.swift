@@ -146,13 +146,18 @@ extension GlyphStripPanelController {
         let screen = panelScreen() ?? targetScreen()
         return config.glyphStrip.isPositionLocked(hasNotch: screen.map(Self.hasNotch) ?? false)
     }
+    /// What actually paints behind the glyphs. Resolved once, so the material,
+    /// the fill opacity and the panel shadow cannot disagree.
+    var backgroundSurface: GlyphStrip.BackgroundSurface {
+        GlyphStrip.backgroundSurface(
+            material: config.glyphStrip.resolvedBackgroundMaterial(hud: config),
+            opacity: config.glyphStrip.resolvedBackgroundOpacity(hud: config),
+            coveringItems: drawsOverMenuBarItems,
+            hasBackdropSample: sampledBackdrop != nil
+        )
+    }
     fileprivate var backgroundMaterial: GlyphStripBackgroundMaterial {
-        let resolved = config.glyphStrip.resolvedBackgroundMaterial(hud: config)
-        // Covering items without a captured bar (no Screen Recording yet)
-        // needs an opaque surface, or those items read through the glyphs.
-        guard resolved == .none, drawsOverMenuBarItems, sampledBackdrop == nil
-        else { return resolved }
-        return .solid
+        backgroundSurface.material
     }
     var glassStyle: HUDGlassStyle {
         config.glyphStrip.resolvedGlassStyle(hud: config)
@@ -163,13 +168,7 @@ extension GlyphStripPanelController {
     var glassTintedMaterial: HUDGlassMaterial {
         config.glyphStrip.resolvedGlassTintedMaterial(hud: config)
     }
-    var backgroundOpacity: CGFloat {
-        let resolved = CGFloat(config.glyphStrip.resolvedBackgroundOpacity(hud: config))
-        guard drawsOverMenuBarItems, sampledBackdrop == nil, usesSolid,
-              config.glyphStrip.resolvedBackgroundMaterial(hud: config) == .none
-        else { return resolved }
-        return max(resolved, 0.9)
-    }
+    var backgroundOpacity: CGFloat { backgroundSurface.opacity }
     fileprivate var cornerRadius: CGFloat { CGFloat(config.glyphStrip.cornerRadius) }
     var hoverPadding: CGFloat { CGFloat(config.glyphStrip.hoverPadding) }
     var hoverCornerRadius: CGFloat { CGFloat(config.glyphStrip.hoverCornerRadius) }

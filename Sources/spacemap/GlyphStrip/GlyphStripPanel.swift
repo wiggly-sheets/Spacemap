@@ -126,22 +126,16 @@ final class GlyphStripPanelController: NSObject {
     var cachedStatusLayoutBounds = CGRect.zero
     /// Test seam: counts panel renders built instead of served from the cache.
     var layoutBuildCount = 0
-    /// Menu bar furniture measured for the strip's screen, so a drag or a
-    /// repaint does not read Accessibility and the window list every frame.
-    var menuBarMenuEndX: CGFloat?
-    var menuBarStatusItemsX: CGFloat?
-    var menuBarObstructionScreen = CGRect.zero
+    /// Menu bar furniture measured for the strip's screen and anchor, so a drag
+    /// or a repaint does not read Accessibility and the window list every frame.
+    let obstructionCache = GlyphStripObstructionCache()
     /// Tests switch this off so a real menu bar cannot squeeze the panel.
     var measuresMenuBarObstructions = true
     /// Set on every frame pass: the strip is painting over menu bar items.
     var drawsOverMenuBarItems = false
-    /// Bar pixels captured under the strip, painted behind the glyphs so the
-    /// covered items disappear and the strip keeps the bar's own backdrop.
-    var sampledBackdrop: CGImage?
-    /// The capture rect behind `sampledBackdrop`, so an unchanged frame skips
-    /// the window server round trip.
-    var sampledBackdropRect = CGRect.null
-    var menuBarObstructionDate = Date.distantPast
+    /// Bar pixels captured under the strip, so the covered items disappear and
+    /// the strip keeps the bar's own backdrop.
+    let backdropSampler = GlyphStripBackdropSampler()
 
     /// Memory-only native icons, parallel to `segments` runs (nil for
     /// non-native runs and cache misses). One array drives measuring and

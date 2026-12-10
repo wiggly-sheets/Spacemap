@@ -13,6 +13,43 @@ extension GlyphStrip {
     /// backdrop.
     static let hoverHighlightOpacity: CGFloat = 0.18
 
+    /// Alpha the promoted `.solid` fallback needs: covering menu bar items with
+    /// no captured bar means those items must not read through the glyphs.
+    static let coverFallbackOpacity: CGFloat = 0.9
+
+    /// What actually paints behind the glyphs, once the draw-over-menu-bar-items
+    /// fallback is folded in.
+    struct BackgroundSurface: Equatable {
+        /// Material that paints. A `.none` config becomes `.solid` while the
+        /// strip covers items and has no bar capture to show instead.
+        let material: GlyphStripBackgroundMaterial
+        let opacity: CGFloat
+        /// The backdrop is captured bar pixels, not a material: the sampler owns
+        /// it, and the capture has to keep refreshing.
+        let samplesBarPixels: Bool
+
+        /// A `.none` strip draws only glyph ink, and the window server would cast
+        /// that ink's outline as a black shadow. Any painted surface casts its
+        /// own — including the promoted `.solid` fallback.
+        var castsShadow: Bool { material != .none }
+    }
+
+    /// One resolution for material, opacity and shadow. Callers used to re-derive
+    /// the same three flags from `drawOverMenuBarItems` and the bar sample.
+    static func backgroundSurface(
+        material: GlyphStripBackgroundMaterial,
+        opacity: Double,
+        coveringItems: Bool,
+        hasBackdropSample: Bool
+    ) -> BackgroundSurface {
+        let samplesBarPixels = coveringItems && material == .none
+        let promoted = samplesBarPixels && !hasBackdropSample
+        return BackgroundSurface(
+            material: promoted ? .solid : material,
+            opacity: promoted ? max(CGFloat(opacity), coverFallbackOpacity) : CGFloat(opacity),
+            samplesBarPixels: samplesBarPixels
+        )
+    }
     /// The layer drawn behind the whole strip. The material decides whether
     /// that layer exists at all — `.none` draws nothing, so callers guard on it
     /// before asking.

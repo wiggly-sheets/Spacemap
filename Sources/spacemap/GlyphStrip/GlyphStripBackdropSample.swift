@@ -23,9 +23,11 @@ enum GlyphStripBackdropSample {
     /// What the bar shows inside `rect` under `windowID`, or nil when the
     /// system refuses (no Screen Recording permission, window not on screen).
     static func image(rect: CGRect, belowWindow windowID: Int) -> CGImage? {
-        guard let capture = legacyCapture?(rect, 4, UInt32(windowID), 9)?.takeRetainedValue() else {
-            return nil
-        }
+        guard let capture = LegacyWindowCapture.image(
+            rect: rect,
+            listOption: .onScreenBelowWindow,
+            windowID: windowID
+        ) else { return nil }
         return softened(capture)
     }
 
@@ -52,17 +54,34 @@ enum GlyphStripBackdropSample {
             height: appKitFrame.height
         )
     }
-
-    /// The SDK hides `CGWindowListCreateImage` but the system still exports
-    /// it. The thumbnail capture uses the same symbol for off-screen windows.
-    private static let legacyCapture: LegacyCapture? = {
-        guard let handle = dlopen(
-            "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
-            RTLD_NOW
-        ), let symbol = dlsym(handle, "CGWindowListCreateImage") else { return nil }
-        return unsafeBitCast(symbol, to: LegacyCapture.self)
-    }()
 }
 
-private typealias LegacyCapture =
-    @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+/// The strip's one capture of the bar under it. It keeps the image and the rect
+/// it came from, so a frame pass over an unchanged frame skips the window-server
+/// round trip.
+final class GlyphStripBackdropSampler {
+    typealias Capture = (_ rect: CGRect, _ windowID: Int) -> CGImage?
+
+    private(set) var image: CGImage?
+    private var capturedRect = CGRect.null
+    private let capture: Capture
+
+    init(capture: @escaping Capture = GlyphStripBackdropSample.image) {
+        self.capture = capture
+    }
+
+    /// Captures the bar under `rect`. False when the cached image still covers
+    /// the same rect, so the caller keeps the pixels it already draws.
+    @discardableResult
+    func refresh(rect: CGRect, belowWindow windowID: Int, force: Bool = false) -> Bool {
+        guard force || rect != capturedRect || image == nil else { return false }
+        capturedRect = rect
+        image = capture(rect, windowID)
+        return true
+    }
+
+    func clear() {
+        image = nil
+        capturedRect = .null
+    }
+}
