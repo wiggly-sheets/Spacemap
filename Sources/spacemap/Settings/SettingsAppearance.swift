@@ -39,9 +39,10 @@ struct SettingsAppearanceView: View {
     /// The typed hex is kept here until it parses, so a half-typed "#12" is
     /// never written to the config.
     @State private var hudTextColorText = ""
-    /// Which theme slot the library and the editor act on, frozen when they
-    /// appear. A later mode or system appearance switch must not retarget
-    /// them: the editor reloads on change and would drop unsaved colours.
+    /// Which theme slot the library and the editor act on, frozen when the
+    /// pane appears. A later mode or system appearance switch must not
+    /// retarget them: the editor reloads on change and would drop unsaved
+    /// colours. The caption above the library says which slot is frozen.
     @State private var themeTargetIsDarkSlot: Bool?
     let themeStore: ThemeStore
     let themeCatalog: ThemeCatalogService
@@ -67,6 +68,12 @@ struct SettingsAppearanceView: View {
                     Text(name.capitalized).tag(name)
                 }
             }
+
+            Text(targetsDarkThemeSlot
+                ? "Theme Library and editor target the Dark Theme."
+                : "Theme Library and editor target the Light Theme.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             HStack {
                 Button("Browse Themes") {
@@ -199,6 +206,9 @@ struct SettingsAppearanceView: View {
                 CustomStepper(steps: uiScaleSteps, value: $uiScale)
             }
         }
+        // First section, so the freeze runs when the pane appears: a Form
+        // does not realize the editor section below the fold.
+        .onAppear { themeTargetIsDarkSlot = targetsDarkThemeSlot }
 
         Section(header: SettingsSectionHeader(title: "HUD Spaces").settingsAnchor("appearance.spaces")) {
             settingsToggle("Match HUD Background", isOn: $spacesMatchBackground, help: "On, cells stay clear and the panel material shows. Off, cells draw their own fill.")
@@ -239,7 +249,6 @@ struct SettingsAppearanceView: View {
         }
 
         SettingsThemeEditor(theme: editorThemeBinding, themeStore: themeStore)
-            .onAppear { themeTargetIsDarkSlot = targetsDarkThemeSlot }
     }
 
     private func variantPicker(
@@ -263,6 +272,7 @@ struct SettingsAppearanceView: View {
     private var activeThemeSlot: Binding<String> {
         targetsDarkThemeSlot ? $themeDark : $themeLight
     }
+
 
     /// The active slot theme, or the base fallback it resolves to when empty.
     private var activeThemeName: String {

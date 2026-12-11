@@ -26,6 +26,8 @@
 "Background Color" = "Background Color";
 "Light" = "Light";
 "Dark" = "Dark";
+"Theme Library and editor target the Light Theme." = "Theme Library and editor target the Light Theme.";
+"Theme Library and editor target the Dark Theme." = "Theme Library and editor target the Dark Theme.";
 "Auto" = "Auto";
 "Background Transparency" = "Background Transparency";
 "Icon Scale" = "Icon Scale";
