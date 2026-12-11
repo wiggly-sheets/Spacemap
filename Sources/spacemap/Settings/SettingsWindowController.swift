@@ -28,7 +28,7 @@ class SettingsWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "Spacemap Settings"
+        window.title = "Settings"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.toolbarStyle = .unified
@@ -43,6 +43,8 @@ class SettingsWindowController: NSWindowController {
             window.center()
         }
         window.setFrameAutosaveName(Self.frameAutosaveName)
+        // Settings opens calm: no control starts focused or selected.
+        window.initialFirstResponder = nil
 
         super.init(window: window)
 

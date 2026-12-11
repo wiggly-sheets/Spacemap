@@ -75,6 +75,7 @@ struct SettingsGlyphStrip: View {
             }
 
             Toggle("Same Padding on All Sides", isOn: $glyphStrip.lockPadding)
+            .controlSize(.mini)
             if glyphStrip.lockPadding {
                 stepper("Padding", value: $glyphStrip.padding, range: 0...40, step: 1, help: "Space between the glyphs and the strip edge, on every side.")
             } else {
@@ -84,6 +85,7 @@ struct SettingsGlyphStrip: View {
 
             Section(header: SettingsSectionHeader(title: "Contents", help: "Names come from the active profile. Unnamed spaces keep their number; names are shortened past 12 characters. Names mode drops the layout suffix.\nFloating spaces are marked f, stack spaces s, bsp spaces b. Each letter can be hidden.\nApp Font draws sketchybar-app-font glyphs. Native Icons draws app icons, falling back to glyphs then initials.").settingsAnchor("glyphStrip.contents")) {
                 Toggle(showSpaceNumbersTitle, isOn: $glyphStrip.showSpaceNumbers)
+                .controlSize(.mini)
                 if glyphStrip.showSpaceNumbers {
                     Picker("Space Labels", selection: $glyphStrip.spaceLabelStyle) {
                         Text("Numbers").tag(GlyphStripSpaceLabelStyle.numbers)
@@ -92,20 +94,27 @@ struct SettingsGlyphStrip: View {
                     }
                 }
                 Toggle("Show Layout Suffix (f / s / b)", isOn: $glyphStrip.showLayoutSuffix)
+                .controlSize(.mini)
                 if glyphStrip.showLayoutSuffix {
                     Toggle("Show BSP Layout (b)", isOn: $glyphStrip.showBSPLayoutBadge)
+                    .controlSize(.mini)
                     Toggle("Show Stack Layout (s)", isOn: $glyphStrip.showStackLayoutBadge)
+                    .controlSize(.mini)
                     Toggle("Show Float Layout (f)", isOn: $glyphStrip.showFloatLayoutBadge)
+                    .controlSize(.mini)
                 }
                 Toggle("Show App Icons", isOn: $glyphStrip.showAppIcons)
+                .controlSize(.mini)
                 Picker("Icon Source", selection: $glyphStrip.iconSource) {
                     Text("App Font").tag(GlyphStripIconSource.sbarFont)
                     Text("Native Icons").tag(GlyphStripIconSource.nativeIcons)
                 }
                 settingsToggle("One Glyph Per App", isOn: $glyphStrip.dedupeAppsPerSpace, help: "When on, an app with several windows on one space shows a single glyph.")
                 Toggle("Show Empty Space Placeholder", isOn: $glyphStrip.showPlaceholders)
+                .controlSize(.mini)
                 settingsToggle("Show Display Separators", isOn: $glyphStrip.showDisplaySeparators, help: "Draws a | between spaces that sit on different displays.")
                 Toggle("Show Add Space Button", isOn: $glyphStrip.showAddSpaceButton)
+                .controlSize(.mini)
 
                 stepper("Icons Per Space (0 = unlimited)", value: $glyphStrip.maxIconsPerSpace, range: 0...16, help: "Extra windows on a space collapse into a +N indicator once this cap is reached.")
             }

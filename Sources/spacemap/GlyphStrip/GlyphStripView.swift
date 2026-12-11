@@ -354,6 +354,7 @@ final class GlyphStripView: NSView {
     }
 
     func animateContentChange(segments: [Int]) {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         contentAnimationSegments = segments
         contentAnimationStart = CACurrentMediaTime()
         contentAnimationTimer?.invalidate()

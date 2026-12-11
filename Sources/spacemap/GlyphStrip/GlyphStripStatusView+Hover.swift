@@ -41,6 +41,11 @@ extension GlyphStripStatusView {
         hoverTimer?.invalidate()
         hoverTimer = nil
         if segment != nil {
+            if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                hoverProgress = 1
+                needsDisplay = true
+                return
+            }
             startHoverWatchdog()
             let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
                 guard let self else { timer.invalidate(); return }

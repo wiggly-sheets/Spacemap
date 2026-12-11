@@ -68,6 +68,7 @@ final class AboutWindowController: NSWindowController, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         window.center()
+        window.initialFirstResponder = nil
 
         super.init(window: window)
         window.delegate = self

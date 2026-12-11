@@ -93,7 +93,7 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("SPACEMAP")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.caption.weight(.semibold))
                     .tracking(1.4)
                     .foregroundStyle(.tertiary)
                 Text(steps[step])
@@ -103,7 +103,7 @@ struct OnboardingView: View {
             Spacer()
 
             Text("Step \(step + 1) of \(steps.count)")
-                .font(.system(size: 11, weight: .medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
@@ -115,7 +115,8 @@ struct OnboardingView: View {
         HStack(spacing: 12) {
             Button("Set Up Later") { onLater() }
                 .buttonStyle(.link)
-                .font(.system(size: 12))
+                .keyboardShortcut(.cancelAction)
+                .font(.callout)
 
             Spacer()
 
@@ -150,7 +151,7 @@ struct OnboardingView: View {
 
     private func stepIntro(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 2)
@@ -198,7 +199,7 @@ struct OnboardingView: View {
             )
             if !hasAccessibility {
                 Label("Turn on Spacemap in System Settings, then come back here.", systemImage: "info.circle")
-                    .font(.system(size: 11))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
             }
@@ -211,7 +212,7 @@ struct OnboardingView: View {
             card {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("SHOW THE HUD")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.caption.weight(.semibold))
                         .tracking(1.1)
                         .foregroundStyle(.tertiary)
                     TextField("ctrl+space", text: $hotkey)
@@ -223,7 +224,7 @@ struct OnboardingView: View {
                 }
             }
             Label("Leave it empty for no hotkey; the menu bar icon still opens it.", systemImage: "keyboard")
-                .font(.system(size: 11))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
     }
@@ -235,7 +236,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         Text("Columns")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.callout.weight(.medium))
                         Spacer()
                         Stepper(value: $cols, in: 1...8) {
                             Text("\(cols)")
@@ -267,7 +268,7 @@ struct OnboardingView: View {
                 }
             }
             Label("Thumbnails need Screen Recording; the other styles do not.", systemImage: "rectangle.on.rectangle")
-                .font(.system(size: 11))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
     }
@@ -279,7 +280,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Toggle(isOn: $jumpToSpace) {
                         Text("Jump with number keys")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.callout.weight(.medium))
                     }
                     .toggleStyle(.switch)
                     HStack(spacing: 6) {
@@ -291,13 +292,13 @@ struct OnboardingView: View {
                                 .opacity(jumpToSpace ? 1 : 0.4)
                         }
                         Text("…")
-                            .font(.system(size: 12))
+                            .font(.callout)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
             Label("Named jumps and window search are set up later in Settings.", systemImage: "textformat")
-                .font(.system(size: 11))
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
     }
@@ -321,9 +322,9 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.headline)
                         Text(badge.uppercased())
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.caption.weight(.semibold))
                             .tracking(0.6)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 6)
@@ -332,12 +333,12 @@ struct OnboardingView: View {
                         Spacer()
                         if granted {
                             Text("Granted")
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(.green)
                         }
                     }
                     Text(detail)
-                        .font(.system(size: 11))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }

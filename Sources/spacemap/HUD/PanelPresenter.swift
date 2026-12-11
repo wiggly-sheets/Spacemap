@@ -52,6 +52,7 @@ final class PanelPresenter {
     /// not spin an app event loop, so animate only in the real app.
     static func canAnimate(_ enabled: Bool) -> Bool {
         enabled && NSApp != nil && NSApp.isRunning
+            && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     /// Order a panel in, fading alpha when animations run. Callers check

@@ -17,6 +17,7 @@ extension SettingsBehavior {
                         }
                         .buttonStyle(.borderless)
                         .help("Remove pin")
+                        .accessibilityLabel("Remove pin")
                     }
                 } label: {
                     Label(app, systemImage: "app")
@@ -91,6 +92,7 @@ extension SettingsBehavior {
                         }
                         .buttonStyle(.borderless)
                         .help("Remove template")
+                        .accessibilityLabel("Remove template")
                     }
                     HStack {
                         Picker("Layout", selection: layoutBinding(name)) {

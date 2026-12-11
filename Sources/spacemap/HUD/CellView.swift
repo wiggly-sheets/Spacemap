@@ -56,6 +56,13 @@ struct CellView: View {
         windows.filter { $0.shouldDisplay(showExtraWindows: showExtraWindows) }
     }
 
+    var accessibilityCellLabel: String {
+        var label = "Space \(spaceLabel ?? "\(spaceIndex + 1)")"
+        if let spaceName, !spaceName.isEmpty { label += ", \(spaceName)" }
+        if isFocused { label += ", current space" }
+        return label
+    }
+
     var spaceLayoutBadgeText: String {
         guard showSpaceNumbers, showSpaceLayout else { return "" }
         return spaceLayoutBadge
@@ -183,7 +190,7 @@ var body: some View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
                     .frame(width: max(cell.width - 8 * uiScale, 0))
-                    .position(GridLayout.spaceNamePosition(in: cell))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: cellCornerRadius))
@@ -193,6 +200,10 @@ var body: some View {
         )
         .frame(width: GridLayout.cellSize(forEffectiveScale: uiScale).width, height: GridLayout.cellSize(forEffectiveScale: uiScale).height)
         .onTapGesture { onSelect(spaceIndex) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityCellLabel)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onSelect(spaceIndex) }
         .simultaneousGesture(
             DragGesture(minimumDistance: 8)
                 .onChanged { _ in

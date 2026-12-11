@@ -10,6 +10,7 @@ struct SettingsSidebar: View {
     let onSelectSubsection: (SettingsSubsection) -> Void
     @State private var expanded: Set<SettingsView.SidebarSection> = [.spaces]
     @State private var query = ""
+    @FocusState private var searchFocused: Bool
 
     private var isSearching: Bool {
         !query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -28,9 +29,7 @@ struct SettingsSidebar: View {
         List {
             if isSearching {
                 if searchResults.isEmpty {
-                    Text("No settings found")
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
+                    SearchNoResultsView(query: query, fallbackText: "No settings found")
                 } else {
                     ForEach(searchResults, id: \.subsection.id) { result in
                         searchRow(result.subsection, in: result.section)
@@ -47,6 +46,7 @@ struct SettingsSidebar: View {
         }
         .listStyle(.sidebar)
         .searchable(text: $query, placement: .sidebar, prompt: "Search Settings")
+        .searchFocusedIfAvailable($searchFocused)
         .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         .background(Color.clear)
         .onChange(of: selectedSection) { section in
@@ -156,6 +156,7 @@ struct SettingsSidebar: View {
                 .fill(isCurrent ? Color.accentColor.opacity(0.14) : Color.clear)
         )
         .accessibilityLabel("\(section.rawValue), \(subsection.title)")
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
     private func sidebarIcon(for section: SettingsView.SidebarSection) -> String {

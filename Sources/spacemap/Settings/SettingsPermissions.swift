@@ -76,14 +76,14 @@ private struct PermissionRow: View {
                 Image(systemName: isGranted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundColor(isGranted ? .green : .orange)
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.headline)
                 Spacer()
                 Text(isGranted ? "Granted" : "Not Granted")
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundColor(.secondary)
             }
             Text(detail)
-                .font(.system(size: 12))
+                .font(.callout)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {

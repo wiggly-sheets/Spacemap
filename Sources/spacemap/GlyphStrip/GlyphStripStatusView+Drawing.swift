@@ -4,7 +4,7 @@ import CoreText
 
 extension GlyphStripStatusView {
     func animateContentChange(segments: [Int]) {
-        guard !segments.isEmpty else { return }
+        guard !segments.isEmpty, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         contentAnimationSegments = segments
         contentAnimationStart = CACurrentMediaTime()
         contentAnimationTimer?.invalidate()

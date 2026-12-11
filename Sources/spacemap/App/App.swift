@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        installMainMenu()
         lifecycleService.applicationDidFinishLaunching(notification)
     }
 
@@ -36,6 +37,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
 
     @objc func checkForUpdates() {
         services.checkForUpdates()
+    }
+
+    @objc func showAboutSpacemap() {
+        services.showAboutWindow()
+    }
+
+    @objc func showSettings() {
+        services.showSettingsWindow()
+    }
+
+    @objc func showSpacemapHelp() {
+        NSWorkspace.shared.open(URL(string: "https://github.com/wiggly-sheets/Spacemap")!)
+    }
+
+    /// LSUIElement apps get no main menu from SwiftUI. Build the standard
+    /// App/Edit/Window/Help menu so Settings (Cmd-,), Quit (Cmd-Q), Edit
+    /// shortcuts and Window commands work whenever a Spacemap window is key.
+    private func installMainMenu() {
+        func item(_ title: String, _ action: Selector?, _ key: String,
+                  target: AnyObject? = nil, mask: NSEvent.ModifierFlags = .command) -> NSMenuItem {
+            let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            menuItem.target = target
+            menuItem.keyEquivalentModifierMask = mask
+            return menuItem
+        }
+
+        let appMenu = NSMenu()
+        appMenu.addItem(item("About Spacemap", #selector(showAboutSpacemap), "", target: self))
+        appMenu.addItem(item("Settings…", #selector(showSettings), ",", target: self))
+        appMenu.addItem(.separator())
+        if let servicesMenu = NSApp.servicesMenu {
+            let servicesItem = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
+            servicesItem.submenu = servicesMenu
+            appMenu.addItem(servicesItem)
+            appMenu.addItem(.separator())
+        }
+        appMenu.addItem(item("Hide Spacemap", #selector(NSApplication.hide(_:)), "h"))
+        appMenu.addItem(item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", mask: [.command, .option]))
+        appMenu.addItem(item("Show All", #selector(NSApplication.unhideAllApplications(_:)), ""))
+        appMenu.addItem(.separator())
+        appMenu.addItem(item("Quit Spacemap", #selector(NSApplication.terminate(_:)), "q"))
+
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(item("Undo", #selector(UndoManager.undo), "z"))
+        editMenu.addItem(item("Redo", #selector(UndoManager.redo), "z", mask: [.command, .shift]))
+        editMenu.addItem(.separator())
+        editMenu.addItem(item("Cut", #selector(NSText.cut(_:)), "x"))
+        editMenu.addItem(item("Copy", #selector(NSText.copy(_:)), "c"))
+        editMenu.addItem(item("Paste", #selector(NSText.paste(_:)), "v"))
+        editMenu.addItem(item("Delete", Selector("delete:"), ""))
+        editMenu.addItem(item("Select All", #selector(NSResponder.selectAll(_:)), "a"))
+
+        let windowMenu = NSMenu(title: "Window")
+        windowMenu.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
+        windowMenu.addItem(item("Zoom", #selector(NSWindow.performZoom(_:)), ""))
+        windowMenu.addItem(.separator())
+        windowMenu.addItem(item("Bring All to Front", #selector(NSApplication.arrangeInFront(_:)), ""))
+
+        let helpMenu = NSMenu(title: "Help")
+        helpMenu.addItem(item("Spacemap Help", #selector(showSpacemapHelp), "", target: self))
+
+        let appItem = NSMenuItem(title: "Spacemap", action: nil, keyEquivalent: "")
+        appItem.submenu = appMenu
+        let editItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
+        editItem.submenu = editMenu
+        let windowItem = NSMenuItem(title: "Window", action: nil, keyEquivalent: "")
+        windowItem.submenu = windowMenu
+        let helpItem = NSMenuItem(title: "Help", action: nil, keyEquivalent: "")
+        helpItem.submenu = helpMenu
+
+        let mainMenu = NSMenu()
+        mainMenu.addItem(appItem)
+        mainMenu.addItem(editItem)
+        mainMenu.addItem(windowItem)
+        mainMenu.addItem(helpItem)
+        NSApp.windowsMenu = windowMenu
+        NSApp.mainMenu = mainMenu
     }
 
 }

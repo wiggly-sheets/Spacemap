@@ -53,6 +53,7 @@ struct SettingsAdvanced: View {
                 }
 
                 Toggle("Show Extra Windows", isOn: $showExtraWindows)
+                .controlSize(.mini)
 
             }
             .padding(.vertical, 4)
@@ -75,7 +76,7 @@ struct SettingsAdvanced: View {
                 }
 
                 Text(activePreset.map { "Active preset: \($0)" } ?? "Active: config.toml (no preset)")
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundColor(.secondary)
 
                 Divider()

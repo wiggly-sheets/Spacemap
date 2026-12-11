@@ -11,7 +11,6 @@ struct SettingsSectionHeader: View {
         // the strings table, which `Text(String)` would bypass.
         HStack(spacing: 6) {
             Text(LocalizedStringKey(stringLiteral: title))
-                .font(.title2.weight(.semibold))
                 .textCase(nil)
                 .foregroundStyle(.primary)
             if let help {
@@ -427,5 +426,32 @@ struct HotkeyRecordingState {
     mutating func cancel() -> String? {
         defer { originalHotkey = nil }
         return originalHotkey
+    }
+}
+
+extension View {
+    /// `.searchFocused` needs macOS 15; older systems leave search unfocused by shortcut.
+    @ViewBuilder
+    func searchFocusedIfAvailable(_ focused: FocusState<Bool>.Binding) -> some View {
+        if #available(macOS 15, *) {
+            searchFocused(focused)
+        } else {
+            self
+        }
+    }
+}
+
+/// Search field with no matches, in the system style.
+struct SearchNoResultsView: View {
+    let query: String
+    var fallbackText: String = "No results found"
+
+    var body: some View {
+        if #available(macOS 14, *) {
+            ContentUnavailableView.search(text: query)
+        } else {
+            Text(fallbackText)
+                .foregroundStyle(.secondary)
+        }
     }
 }

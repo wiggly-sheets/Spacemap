@@ -133,23 +133,30 @@ struct SettingsGrid: View {
             }
 
             Toggle(showSpaceNumbersTitle, isOn: $showSpaceNumbers)
+            .controlSize(.mini)
             Toggle("Show Space Layout", isOn: $showSpaceLayout)
+            .controlSize(.mini)
                 .disabled(!showSpaceNumbers)
             if showSpaceLayout {
                 Toggle("Show BSP Layout (b)", isOn: $showBSPLayoutBadge)
+                .controlSize(.mini)
                 Toggle("Show Stack Layout (s)", isOn: $showStackLayoutBadge)
+                .controlSize(.mini)
                 settingsToggle("Show Float Layout (f)", isOn: $showFloatLayoutBadge, help: "Which layout letters the badge draws. Hiding a letter only blanks the badge.")
             }
             Toggle("Show Icon Strip", isOn: $showIconStrip)
+            .controlSize(.mini)
 
             if showIconStrip {
                 Toggle("Show Icon Per Window", isOn: $showMultiAppIcons)
+                .controlSize(.mini)
                 Picker("Cell Icon Style", selection: $hudIconSource) {
                     Text("Native App Icons").tag(GlyphStripIconSource.nativeIcons)
                     Text("App Font Glyphs").tag(GlyphStripIconSource.sbarFont)
                 }
 
                 Toggle("Separate Icon Strip Style", isOn: $hudIconStripSeparate)
+                .controlSize(.mini)
                 if hudIconStripSeparate {
                     Picker("Icon Strip Style", selection: $hudIconStripSource) {
                         Text("Native App Icons").tag(GlyphStripIconSource.nativeIcons)

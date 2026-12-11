@@ -41,7 +41,12 @@ final class ThemeLibraryWindowController: NSWindowController, NSWindowDelegate {
             self?.currentTheme = name
             self?.onApply?(name)
         })
-        window.center()
+        if !window.setFrameUsingName("Theme Library") {
+            window.center()
+        }
+        window.setFrameAutosaveName("Theme Library")
+        // The catalog opens calm: the search field must not start focused.
+        window.initialFirstResponder = nil
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -101,19 +106,24 @@ private struct ThemeLibraryView: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .help("Refresh theme catalog")
+                .accessibilityLabel("Refresh theme catalog")
                 .disabled(catalog.isLoading)
             }
-            .padding(14)
+            .padding(16)
 
             Divider()
 
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 14)], spacing: 14) {
-                    ForEach(visible) { entry in
-                        card(entry)
+            if visible.isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
+                        ForEach(visible) { entry in
+                            card(entry)
+                        }
                     }
+                    .padding(16)
                 }
-                .padding(14)
             }
 
             if let message = errorMessage ?? catalog.lastError {
@@ -122,7 +132,7 @@ private struct ThemeLibraryView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 8)
             }
         }
@@ -130,18 +140,41 @@ private struct ThemeLibraryView: View {
         .task { catalog.start() }
     }
 
+    @ViewBuilder
+    private var emptyState: some View {
+        if catalog.isLoading && catalog.entries.isEmpty {
+            VStack(spacing: 12) {
+                ProgressView()
+                Text("Loading theme catalog")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if !search.trimmingCharacters(in: .whitespaces).isEmpty {
+            SearchNoResultsView(query: search)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if #available(macOS 14, *) {
+            ContentUnavailableView("No Themes", systemImage: "paintpalette")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            Text("No themes")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
     private func card(_ entry: ThemeCatalogEntry) -> some View {
         let theme = entry.theme ?? .default
         let installed = catalog.isInstalled(entry)
         let bundled = catalog.isBundled(entry)
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 12) {
             preview(theme)
-                .frame(height: 82)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .frame(height: 80)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
             HStack {
                 Text(entry.name)
                     .font(.headline)
                     .lineLimit(1)
+                    .help(entry.name)
                 Spacer()
                 if bundled {
                     Text("Bundled").font(.caption2).foregroundStyle(.secondary)
@@ -166,8 +199,8 @@ private struct ThemeLibraryView: View {
                 Spacer()
             }
         }
-        .padding(10)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+        .padding(12)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func preview(_ theme: AppTheme) -> some View {

@@ -140,6 +140,7 @@ struct SettingsAppearanceView: View {
                 }
 
             Toggle("Draw HUD Shadow", isOn: $hudShadow)
+            .controlSize(.mini)
 
             VStack(alignment: .leading) {
                 Text("HUD Corner Radius")
@@ -369,6 +370,8 @@ struct SettingsAppearanceView: View {
                     Image(systemName: "minus.circle")
                 }
                 .disabled(currentIndex == 0)
+                .help("Decrease")
+                .accessibilityLabel("Decrease")
                 .liquidGlassButtonStyle()
 
                 Slider(value: Binding(
@@ -383,6 +386,8 @@ struct SettingsAppearanceView: View {
                     Image(systemName: "plus.circle")
                 }
                 .disabled(currentIndex == steps.count - 1)
+                .help("Increase")
+                .accessibilityLabel("Increase")
                 .liquidGlassButtonStyle()
             }
         }

@@ -45,7 +45,8 @@ extension HUDDisplay {
     }
 
     func dismiss(_ panel: NSPanel) {
-        guard panel.isVisible, currentConfig.hudAnimationsEnabled, NSApp != nil, NSApp.isRunning else {
+        guard panel.isVisible, currentConfig.hudAnimationsEnabled, NSApp != nil, NSApp.isRunning,
+            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
             panel.orderOut(nil)
             return
         }
@@ -186,6 +187,7 @@ extension HUDDisplay {
            resolvedTheme: themeStore.named(effectiveThemeName), spaceIndices: spaceIndices,
            usesNativeGlass: Self.nativeGlassAvailable && currentConfig.backgroundStyle == .glass,
            hudAnimation: currentConfig.hudAnimationsEnabled
+               && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
                ? currentConfig.hudAnimationStyle.animation(speed: currentConfig.hudAnimationSpeed)
                : nil,
            onSpaceDrop: onSpaceDrop,

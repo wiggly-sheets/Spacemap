@@ -25,11 +25,13 @@ struct SettingsHelpBadge: View {
     @State private var isShowingPopover = false
 
     var body: some View {
-        Image(systemName: "info.circle")
-            .font(.footnote)
-            .foregroundStyle(tint)
-            .contentShape(Rectangle())
-            .onTapGesture { isShowingPopover.toggle() }
+        Button { isShowingPopover.toggle() } label: {
+            Image(systemName: "info.circle")
+                .font(.footnote)
+                .foregroundStyle(tint)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
             .popover(isPresented: $isShowingPopover, arrowEdge: .bottom) {
                 Text(LocalizedStringKey(stringLiteral: text))
                     .font(.callout)
@@ -50,6 +52,7 @@ func settingsToggle(
     Toggle(isOn: isOn) {
         SettingsHelpLabel(title, help: help)
     }
+    .controlSize(.mini)
 }
 
 struct DiagnosticStatusRow: View {

@@ -49,7 +49,7 @@ final class OnboardingWindowController {
         }
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Welcome to Spacemap"
+        window.title = "Welcome"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true

@@ -25,6 +25,7 @@ struct SettingsSpaceNames: View {
                 stepper("Apps per name", value: $autoNameAppCount, range: 1...3, help: "Each space shows up to \(autoNameAppCount) window apps, in window order.")
             }
             Toggle("Show Space Names", isOn: $showSpaceNames)
+            .controlSize(.mini)
 
             if showSpaceNames {
                 if namingMode == .custom {
@@ -214,10 +215,10 @@ struct ProfileRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(profile.name)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.body.weight(.medium))
                     if isActive {
                         Text("Active")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
@@ -226,7 +227,7 @@ struct ProfileRow: View {
                     }
                 }
                 Text("\(nonEmptyNameCount) space names")
-                    .font(.system(size: 11))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
 
@@ -281,7 +282,7 @@ struct ProfileEditor: View {
 
             // Space names
             Text("Space Names")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(.secondary)
 
             ForEach(1...max(1, maxSpaces), id: \.self) { spaceIndex in
