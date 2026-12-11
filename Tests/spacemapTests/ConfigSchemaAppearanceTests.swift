@@ -285,14 +285,21 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
 
         // Invalid enum and out-of-range fractions -> default + repair.
         let (broken, brokenRepair) = try decoded(
-            "[appearance]\nmode = \"weird\"\nbackgroundStyle = \"retro\"\nbackgroundAlpha = 2.0\niconScale = -1.0\nuiScale = 5.0\n"
+            "[appearance]\nbackgroundStyle = \"retro\"\nbackgroundAlpha = 2.0\niconScale = -1.0\nuiScale = 5.0\n"
         )
         XCTAssertTrue(brokenRepair)
-        XCTAssertEqual(broken.mode, SpacemapConfig.default.mode)
         XCTAssertEqual(broken.backgroundStyle, SpacemapConfig.default.backgroundStyle)
         XCTAssertEqual(broken.backgroundAlpha, SpacemapConfig.default.backgroundAlpha)
         XCTAssertEqual(broken.iconScale, SpacemapConfig.default.iconScale)
         XCTAssertEqual(broken.uiScale, SpacemapConfig.default.uiScale)
+
+        // One key broken at a time: an otherwise valid config isolates the
+        // repair flag to mode, so a silent mode heal would fail here.
+        let (badMode, badModeRepair) = try decoded(
+            full.replacingOccurrences(of: "mode = \"auto\"", with: "mode = \"weird\"")
+        )
+        XCTAssertTrue(badModeRepair)
+        XCTAssertEqual(badMode.mode, .auto)
 
         // Validated keys above their range fall back to the default, not to the
         // bound: the HUD must not jump to a 60pt radius or a 48pt font.

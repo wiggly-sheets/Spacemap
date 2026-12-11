@@ -176,13 +176,13 @@ extension HUDDisplay {
         // One captured value per render feeds the theme and the dark variants,
         // so they cannot disagree. Only Auto reads the system appearance; a
         // pinned mode never touches NSApp (see captureSystemAppearance).
-        let effectiveThemeName = currentConfig.effectiveThemeName(systemDark: renderedSystemDark)
+        let effectiveThemeName = currentConfig.effectiveThemeName(systemDark: resolvedSystemDark)
         return GridView(state: state, hoveredCell: hoveredCell, hoverState: hoverState, numberState: numberState, noticeState: noticeState, onSelect: { [weak self] index in
             guard let self else { return }
             self.startCellClickMonitor()
             self.handleCellClick(index, action: self.currentConfig.hudLeftClickAction)
         }, uiScale: currentConfig.uiScale,
-           isDark: currentConfig.mode.usesDark(systemDark: renderedSystemDark),
+           isDark: currentConfig.mode.usesDark(systemDark: resolvedSystemDark),
            resolvedTheme: themeStore.named(effectiveThemeName), spaceIndices: spaceIndices,
            usesNativeGlass: Self.nativeGlassAvailable && currentConfig.backgroundStyle == .glass,
            hudAnimation: currentConfig.hudAnimationsEnabled

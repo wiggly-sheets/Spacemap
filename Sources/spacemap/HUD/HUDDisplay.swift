@@ -28,7 +28,7 @@ final class HUDDisplay {
     /// System appearance captured for the current render: only Auto consumes
     /// it, so a pinned mode never reads NSApp. The grid and the glass tint use
     /// this one value, so they cannot disagree mid-flip.
-    private(set) var renderedSystemDark = false
+    private(set) var resolvedSystemDark = false
     var yabaiService: YabaiService
     let themeStore: ThemeStore
     /// Panel lifecycle: window construction and the non-motion ordering path.
@@ -108,7 +108,7 @@ final class HUDDisplay {
 
     /// One appearance read per render pass, called by `render(state:)`.
     func captureSystemAppearance(for mode: ThemeMode) {
-        renderedSystemDark = mode == .auto ? ThemeMode.systemAppearanceIsDark : false
+        resolvedSystemDark = mode == .auto ? ThemeMode.systemAppearanceIsDark : false
     }
 
     /// Re-renders after a system appearance flip. Only a visible panel needs
@@ -231,7 +231,7 @@ final class HUDDisplay {
             tintedMaterial: currentConfig.glassTintedMaterial,
             opacity: CGFloat(currentConfig.effectiveBackgroundOpacity(for: .glass)),
             tint: currentConfig.glassTintStrength.applied(
-                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.effectiveThemeName(systemDark: renderedSystemDark)))
+                to: GlyphStrip.color(for: "focused", theme: themeStore.named(currentConfig.effectiveThemeName(systemDark: resolvedSystemDark)))
                     ?? .controlAccentColor
             ),
             cornerRadius: CGFloat(currentConfig.hudCornerRadius),

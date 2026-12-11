@@ -39,6 +39,10 @@ struct SettingsAppearanceView: View {
     /// The typed hex is kept here until it parses, so a half-typed "#12" is
     /// never written to the config.
     @State private var hudTextColorText = ""
+    /// Which theme slot the library and the editor act on, frozen when they
+    /// appear. A later mode or system appearance switch must not retarget
+    /// them: the editor reloads on change and would drop unsaved colours.
+    @State private var themeTargetIsDarkSlot: Bool?
     let themeStore: ThemeStore
     let themeCatalog: ThemeCatalogService
 
@@ -235,6 +239,7 @@ struct SettingsAppearanceView: View {
         }
 
         SettingsThemeEditor(theme: editorThemeBinding, themeStore: themeStore)
+            .onAppear { themeTargetIsDarkSlot = targetsDarkThemeSlot }
     }
 
     private func variantPicker(
@@ -245,14 +250,18 @@ struct SettingsAppearanceView: View {
         GlassFinishPicker(label: label, style: style, selection: selection)
     }
 
-    /// The theme slot the current mode paints, so a library pick or an editor
-    /// save changes what the user sees instead of the invisible base theme.
+    /// Dark slot target: the frozen choice, or the live resolution before the
+    /// first onAppear. Auto reads the system appearance only here.
+    private var targetsDarkThemeSlot: Bool {
+        if let themeTargetIsDarkSlot { return themeTargetIsDarkSlot }
+        let systemDark = mode == .auto ? ThemeMode.systemAppearanceIsDark : false
+        return mode.usesDark(systemDark: systemDark)
+    }
+
+    /// The frozen target slot, so a library pick lands where its badge showed
+    /// and an editor save never moves under the user.
     private var activeThemeSlot: Binding<String> {
-        switch mode {
-        case .light: return $themeLight
-        case .dark: return $themeDark
-        case .auto: return ThemeMode.systemAppearanceIsDark ? $themeDark : $themeLight
-        }
+        targetsDarkThemeSlot ? $themeDark : $themeLight
     }
 
     /// The active slot theme, or the base fallback it resolves to when empty.
