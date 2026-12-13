@@ -5,7 +5,6 @@ import Combine
 import CoreGraphics
 import ScreenCaptureKit
 
-@available(macOS 14.0, *)
 
 extension ThumbnailCache {
     /// Pure staleness/dedupe decision so tests can pin the policy without

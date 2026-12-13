@@ -4,8 +4,7 @@ import Combine
 
 extension CellView {
     var thumbnailCapture: NSImage? {
-        guard #available(macOS 14.0, *) else { return nil }
-        return thumbnailStore.image(forSpace: spaceIndex)
+        thumbnailStore.image(forSpace: spaceIndex)
     }
 
     func appDragGesture(windowID: Int, app: String) -> some Gesture {
@@ -29,8 +28,7 @@ extension CellView {
     }
 
     func thumbnailImage(_ spaceIndex: Int) -> some View {
-        guard #available(macOS 14.0, *),
-               let nsImage = thumbnailStore.image(forSpace: spaceIndex) else {
+        guard let nsImage = thumbnailStore.image(forSpace: spaceIndex) else {
             return AnyView(Color.clear)
         }
         let cs = GridLayout.cellSize(forEffectiveScale: uiScale)

@@ -93,7 +93,6 @@ extension HUDDisplay {
     }
 
     func refreshThumbnails(state: GridState, force: Bool = false) {
-        guard #available(macOS 14.0, *) else { return }
         guard currentConfig.cellStyle == .thumbnails else {
             clearThumbnailsIfNeeded()
             return
@@ -136,7 +135,6 @@ extension HUDDisplay {
     func clearThumbnailsIfNeeded() {
         guard showingThumbnails else { return }
         showingThumbnails = false
-        guard #available(macOS 14.0, *) else { return }
         // Both sides are main in the HUD path; clear synchronously so a new
         // refresh queued in the same turn cannot be cancelled by a late task.
         ThumbnailCache.shared.clear()

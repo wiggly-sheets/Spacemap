@@ -37,7 +37,7 @@ Whenever you are working in this repo, be as concise as possible with your answe
 ## Architecture
 
 ### Tech Stack
-- **Language:** Swift 5.9, targeting macOS 13+
+- **Language:** Swift 5.9, targeting macOS 14+
 - **UI Framework:** SwiftUI embedded in AppKit (NSHostingView)
 - **Build System:** Swift Package Manager (Package.swift)
 - **Dependencies:** ZERO external dependencies

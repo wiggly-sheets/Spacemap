@@ -3,7 +3,6 @@ import Foundation
 
 /// Desktop pictures rarely change, so one capture serves every preview that
 /// asks for the same display at the same size.
-@available(macOS 14.0, *)
 actor DesktopCaptureCache {
     static let shared = DesktopCaptureCache()
     private var images: [String: CGImage] = [:]

@@ -5,7 +5,6 @@ import Combine
 import CoreGraphics
 import ScreenCaptureKit
 
-@available(macOS 14.0, *)
 
 extension ThumbnailCache {
     static func composite(

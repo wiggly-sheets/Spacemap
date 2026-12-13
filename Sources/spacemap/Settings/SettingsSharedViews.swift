@@ -471,11 +471,6 @@ struct SearchNoResultsView: View {
     var fallbackText: String = "No results found"
 
     var body: some View {
-        if #available(macOS 14, *) {
-            ContentUnavailableView.search(text: query)
-        } else {
-            Text(fallbackText)
-                .foregroundStyle(.secondary)
-        }
+        ContentUnavailableView.search(text: query)
     }
 }

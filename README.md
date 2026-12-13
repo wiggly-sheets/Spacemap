@@ -20,7 +20,7 @@
         <div align="center">
         </div>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/wiggly-sheets/Spacemap?color=blue" alt="MIT License" /></a>
-    <a href="https://github.com/wiggly-sheets/Spacemap"><img src="https://img.shields.io/badge/platform-macOS%2013%2B-lightgrey" alt="macOS 13 or later" /></a>
+    <a href="https://github.com/wiggly-sheets/Spacemap"><img src="https://img.shields.io/badge/platform-macOS%2014%2B-lightgrey" alt="macOS 14 or later" /></a>
     <a href="https://swift.org"><img src="https://img.shields.io/badge/swift-5.9-orange" alt="Swift 5.9" /></a>
   </p>
 
@@ -133,7 +133,7 @@ brew upgrade --cask spacemap
 
 ## Requirements
 
-- macOS 13 or later; macOS 14+ for thumbnail cells
+- macOS 14 or later; thumbnail cells also need Screen Recording permission
 - [yabai](https://github.com/koekeishiya/yabai) running
 - Accessibility permission for Spacemap
 - Screen Recording permission only when using thumbnail cells
@@ -256,7 +256,7 @@ Manual installs can download the newest DMG from [Releases](https://github.com/w
 
 ### Prerequisites
 
-- macOS 13+
+- macOS 14+
 - Xcode 15+ or Command Line Tools
 - [yabai](https://github.com/koekeishiya/yabai) and Accessibility permission for live testing
 

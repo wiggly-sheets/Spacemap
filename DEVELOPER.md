@@ -40,7 +40,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | Key | Type | Default | Range | Description |
 |-----|------|--------|--------|-------------|
 | `cols` / `rows` | Int | 8 / 2 | 1–32 (oversize clamps, undersize resets) | Grid columns / rows |
-| `cellStyle` | String | `rects` | `rects‖hybrid‖icons‖thumbnails‖simple` | Window display style. `hybrid` adds centered app icons to rectangles; `thumbnails` requires macOS 14+ and Screen Recording permission |
+| `cellStyle` | String | `rects` | `rects‖hybrid‖icons‖thumbnails‖simple` | Window display style. `hybrid` adds centered app icons to rectangles; `thumbnails` requires Screen Recording permission |
 | `hotkey` | Hotkey | `ctrl+space` | modifiers+key | Toggle hotkey (applies immediately from Settings) |
 | `pinnedHotkey` | Hotkey | `none` | modifiers+key or `none` | Optional persistent-HUD toggle |
 | `glyphStripHotkey` | Hotkey | `none` | modifiers+key or `none` | Glyph-strip show/hide; session-only, never persisted |

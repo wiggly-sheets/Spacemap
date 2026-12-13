@@ -91,8 +91,9 @@ private struct ThemeLibraryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Cmd-F focuses search. The keyboardShortcut-with-action overload
-            // needs macOS 14; on macOS 13 the shortcut rides a hidden button.
+            // Cmd-F focuses search. The shortcut rides a hidden button:
+            // the action-bearing keyboardShortcut overload is not offered
+            // to a plain container view in this SDK.
             Button("") { searchFocused = true }
                 .keyboardShortcut("f", modifiers: .command)
                 .focusable(false)
@@ -166,12 +167,8 @@ private struct ThemeLibraryView: View {
         } else if !search.trimmingCharacters(in: .whitespaces).isEmpty {
             SearchNoResultsView(query: search)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if #available(macOS 14, *) {
-            ContentUnavailableView("No Themes", systemImage: "paintpalette")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            Text("No themes")
-                .foregroundStyle(.secondary)
+            ContentUnavailableView("No Themes", systemImage: "paintpalette")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }

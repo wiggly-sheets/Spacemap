@@ -3,7 +3,6 @@ import Carbon
 import CoreGraphics
 import Foundation
 
-@available(macOS 14.0, *)
 enum ThumbnailRequestBuilder {
     private static let excludedBundleIdentifiers: Set<String> = [
         "com.apple.controlcenter",

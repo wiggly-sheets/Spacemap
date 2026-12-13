@@ -150,7 +150,7 @@ enum ScreenContext {
         mainFrame: CGRect?
     ) -> [(displayIndex: Int, frame: CGRect)] {
         // Array + equality instead of Set: CGRect's Hashable conformance is
-        // macOS 15+, and this deployment target is macOS 13.
+        // macOS 15+, past the macOS 14 deployment target.
         var seenFrames: [CGRect] = []
         var assignments: [(displayIndex: Int, frame: CGRect)] = []
         for displayIndex in displayIndices {

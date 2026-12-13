@@ -10,10 +10,10 @@ INSTALL_DIR ?= /Applications
 INSTALL_PATH = $(INSTALL_DIR)/$(APP_BUNDLE)
 VERSION  := $(shell cat VERSION 2>/dev/null || git tag --sort=-v:refname 2>/dev/null | head -1 | sed 's/^v//' || grep -A1 CFBundleShortVersionString Sources/spacemap/Info.plist | tail -1 | sed 's/.*<string>\(.*\)<\/string>.*/\1/' || echo "0.0.0")
 # SwiftPM links through clang with only a deployment-target triple, so the
-# binary records that target (13.0) as its SDK version. AppKit reads
+# binary records that target (14.0) as its SDK version. AppKit reads
 # LC_BUILD_VERSION.sdk to decide whether to adopt Liquid Glass, so pass the
 # real SDK version while keeping the deployment target as the minimum.
-MACOS_DEPLOYMENT_TARGET = 13.0
+MACOS_DEPLOYMENT_TARGET = 14.0
 SDK_VERSION := $(shell xcrun --show-sdk-version 2>/dev/null)
 DESIGN_LINK_FLAGS = $(if $(strip $(SDK_VERSION)),-Xlinker -platform_version -Xlinker macos -Xlinker $(MACOS_DEPLOYMENT_TARGET) -Xlinker $(strip $(SDK_VERSION)))
 ARCHIVE   = spacemap-$(VERSION).zip
@@ -227,8 +227,8 @@ app-intents:
 		--sdk-root "$$(xcrun --show-sdk-path)" \
 		--xcode-version "$$(xcodebuild -version | sed -n 's/Build version //p')" \
 		--platform-family macos \
-		--deployment-target 13.0 \
-		--target-triple arm64-apple-macosx13.0 \
+		--deployment-target 14.0 \
+		--target-triple arm64-apple-macosx14.0 \
 		--source-file-list "$$tmp/sources.txt" \
 		--swift-const-vals-list "$$tmp/vals.txt"; \
 	rm -rf "$(BUNDLE)/Contents/Resources/Metadata.appintents"; \

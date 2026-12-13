@@ -125,7 +125,6 @@ final class SpacePreviewController {
             return
         }
         guard let owner,
-              #available(macOS 14.0, *),
               let state = owner.coordinator.state else { return }
         let requests = ThumbnailRequestBuilder.captureRequests(
             for: state,

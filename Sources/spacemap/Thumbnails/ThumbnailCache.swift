@@ -24,7 +24,6 @@ final class ThumbnailStore: ObservableObject {
     }
 }
 
-@available(macOS 14.0, *)
 final class ThumbnailCache {
     struct CaptureWindow: Equatable {
         let windowID: CGWindowID

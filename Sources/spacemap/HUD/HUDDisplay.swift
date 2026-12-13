@@ -184,21 +184,19 @@ final class HUDDisplay {
         hoveredCell = nil
         hoverState.cell = nil
         renderedState = nil
-        if #available(macOS 14.0, *) {
-            ThumbnailCache.shared.cancel()
-            // Captures are cancelled now, but the last frames are useful if the
-            // HUD reopens soon. Drop them after a delay to bound retention.
-            thumbnailClearWorkItem?.cancel()
-            let work = DispatchWorkItem { [weak self] in
-                guard let self else { return }
-                let visible = (self.panel?.isVisible ?? false) ||
-                    self.displayPanels.values.contains { $0.isVisible }
-                if !visible { ThumbnailCache.shared.clear() }
-                self.thumbnailClearWorkItem = nil
-            }
-            thumbnailClearWorkItem = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: work)
+        ThumbnailCache.shared.cancel()
+        // Captures are cancelled now, but the last frames are useful if the
+        // HUD reopens soon. Drop them after a delay to bound retention.
+        thumbnailClearWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            let visible = (self.panel?.isVisible ?? false) ||
+                self.displayPanels.values.contains { $0.isVisible }
+            if !visible { ThumbnailCache.shared.clear() }
+            self.thumbnailClearWorkItem = nil
         }
+        thumbnailClearWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: work)
         if let panel { dismiss(panel) }
         for displayPanel in displayPanels.values {
             dismiss(displayPanel)

@@ -1,6 +1,5 @@
 import CoreGraphics
 
-@available(macOS 14.0, *)
 enum ThumbnailCompositor {
     static func aspectFillSize(source: CGSize, target: CGSize) -> CGSize {
         guard source.width > 0, source.height > 0,
