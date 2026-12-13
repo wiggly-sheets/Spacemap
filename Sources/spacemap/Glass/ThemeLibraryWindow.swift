@@ -216,7 +216,7 @@ private struct ThemeLibraryView: View {
         .padding(12)
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
         // Drag out as the real .toml file, when one backs this entry.
-        // onDrag (not draggable) keeps this working on macOS 13.
+        // Item-provider drag-out: .draggable's provider overload is macOS 14+.
         if let url = catalog.themeFile(for: entry) {
             return AnyView(content.onDrag {
                 NSItemProvider(contentsOf: url) ?? NSItemProvider()

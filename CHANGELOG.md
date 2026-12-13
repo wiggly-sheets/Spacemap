@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glyph strip `drawOverMenuBarItems` (default `false`): paints the strip over menu bar items instead of clipping it into the free stretch before them, so a long strip stays whole. With no strip background configured, the strip paints a softened capture of the bar underneath, so covered items disappear and the strip keeps the bar's own colour. Covered items stop responding to clicks while it is visible. Settings > Glyph Strip > Draw Over Menu Bar Items turns it on.
 - Glyph strip `revealOnTopEdge` (default `false`): with Hide Behind Windows on, resting the pointer against the top edge of the screen shows the strip again, the way an auto-hidden menu bar returns. Settings > Glyph Strip > Reveal at Screen Top turns it on.
 - Theme Library search takes Cmd-F from anywhere in the window and Escape clears the query. Theme cards backed by a real file (installed or bundled) drag to Finder as that .toml file; cards with no file behind them do not drag.
+- Settings has a toolbar sidebar toggle, remembered across launches, like other sidebar windows.
+- Edit > Undo covers Settings changes: pausing after an edit, applying a preset or importing a config can each be undone in one step, with Redo re-applying it. A focused text field keeps its own typing undo.
 
 ### Changed
 
@@ -25,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Text and symbols drawn on the system accent (the setup header icon, the Active profile badge) now pick black or white by contrast against the resolved accent, so a light accent such as yellow stays legible instead of taking white text.
 - Settings reopens on the pane it was last closed on. Scroll position and subsection still reset, and an unrecognised stored pane falls back to General.
 - Deleting a space-name profile now asks for confirmation naming the profile. Cancel leaves profiles, the active profile and the edited names unchanged.
-- The Settings sidebar is now a selection list: arrow keys move through panes and sections with the system focus ring and highlight, VoiceOver announces the selected row, and the disclosure chevron toggles expansion only. Detail scrolling still moves the highlight, and sidebar search still jumps to the picked section.
+- The Settings sidebar is now a selection list: arrow keys move through panes and sections with the system focus ring and highlight, VoiceOver announces the selected row, and the disclosure chevron toggles expansion only. Detail scrolling still moves the highlight, and sidebar search still jumps to the picked section. Reopening Settings lands on the subsection that was showing, scrolled to it.
 
 ### Fixed
 
