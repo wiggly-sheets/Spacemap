@@ -33,9 +33,13 @@ struct SettingsView: View {
 
     /// Coordinate space the detail pane's section anchors report into.
     static let detailSpace = "settingsDetail"
-    /// Pane only: scroll position and subsection still reset each open.
-    /// An unknown stored raw value falls back to .general (AppStorage default).
+    /// Pane and subsection persist across opens; the exact scroll offset
+    /// does not (restore lands on the subsection's anchor). An unknown
+    /// stored section raw value falls back to .general (AppStorage default).
     @AppStorage("settingsSelectedSection") private var selectedSection: SidebarSection = .general
+    @AppStorage("settingsSelectedSubsection") private var storedSubsectionID = ""
+    @AppStorage("settingsSidebarVisible") private var sidebarVisible = true
+    @State private var didRestoreSubsection = false
     @State private var currentSubsection: String?
     @State private var scrollTarget: String?
     @State private var scrollToken = 0
@@ -73,6 +77,28 @@ struct SettingsView: View {
         success ? nil : saveFailureMessage
     }
 
+    private var columnVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: { sidebarVisible ? .all : .detailOnly },
+            set: { sidebarVisible = $0 != .detailOnly }
+        )
+    }
+
+    /// Reopen on the subsection that was showing: validate the stored id
+    /// against the remembered section, then take the same scroll path as a
+    /// sidebar click, once.
+    private func restoreSubsectionIfNeeded() {
+        guard !didRestoreSubsection else { return }
+        didRestoreSubsection = true
+        let target = selectedSection.subsections.first(where: { $0.id == storedSubsectionID })
+            ?? selectedSection.subsections.first
+        guard let target else { return }
+        suppressTracking()
+        scrollTarget = target.id
+        scrollToken += 1
+        currentSubsection = target.id
+    }
+
     /// Ignore offset updates until a programmatic scroll has landed.
     private func suppressTracking() {
         trackingSuppressed = true
@@ -82,7 +108,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: columnVisibility) {
             SettingsSidebar(
                 selectedSection: $selectedSection,
                 currentSubsection: $currentSubsection,
@@ -165,7 +191,8 @@ struct SettingsView: View {
                     socketHealthInterval: draft.binding(\.socketHealthInterval),
                     showExtraWindows: draft.binding(\.showExtraWindows),
                     refreshDiagnostics: refreshDiagnostics,
-                    flush: draft.flush
+                    flush: draft.flush,
+                    draft: draft
                 )
                 }
             }
@@ -212,6 +239,8 @@ struct SettingsView: View {
             if section == .advanced { refreshDiagnostics() }
             if section == .spaces { refreshAutoSpaceNames() }
         }
+        .onChange(of: currentSubsection) { storedSubsectionID = $0 ?? "" }
+        .onAppear { restoreSubsectionIfNeeded() }
         .onChange(of: draft.config.namingMode) { _ in
             refreshAutoSpaceNames()
         }
