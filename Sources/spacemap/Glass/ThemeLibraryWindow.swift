@@ -55,6 +55,7 @@ final class ThemeLibraryWindowController: NSWindowController, NSWindowDelegate {
 private struct ThemeLibraryView: View {
     @ObservedObject private var catalog: ThemeCatalogService
     @State private var search = ""
+    @FocusState private var searchFocused: Bool
     @State private var showInstalledOnly = false
     @State private var busy: String?
     @State private var errorMessage: String?
@@ -90,10 +91,23 @@ private struct ThemeLibraryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Cmd-F focuses search. The keyboardShortcut-with-action overload
+            // needs macOS 14; on macOS 13 the shortcut rides a hidden button.
+            Button("") { searchFocused = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .focusable(false)
+                .frame(width: 0, height: 0)
+                .opacity(0)
+                .accessibilityHidden(true)
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Search themes", text: $search)
                     .textFieldStyle(.plain)
+                    .focused($searchFocused)
+                    .onExitCommand {
+                        search = ""
+                        searchFocused = false
+                    }
                 Picker("", selection: $filter) {
                     ForEach(Filter.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -166,7 +180,7 @@ private struct ThemeLibraryView: View {
         let theme = entry.theme ?? .default
         let installed = catalog.isInstalled(entry)
         let bundled = catalog.isBundled(entry)
-        return VStack(alignment: .leading, spacing: 12) {
+        let content = VStack(alignment: .leading, spacing: 12) {
             preview(theme)
                 .frame(height: 80)
                 .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -201,6 +215,14 @@ private struct ThemeLibraryView: View {
         }
         .padding(12)
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
+        // Drag out as the real .toml file, when one backs this entry.
+        // onDrag (not draggable) keeps this working on macOS 13.
+        if let url = catalog.themeFile(for: entry) {
+            return AnyView(content.onDrag {
+                NSItemProvider(contentsOf: url) ?? NSItemProvider()
+            })
+        }
+        return AnyView(content)
     }
 
     private func preview(_ theme: AppTheme) -> some View {

@@ -114,13 +114,28 @@ final class ThemeCatalogService: ObservableObject {
         return entry.fileStem
     }
 
+    /// Real file behind a catalog entry, for drag-out: installed user file
+    /// first, then the bundled copy. Nil when the entry exists only in the
+    /// remote index and was never installed.
+    func themeFile(for entry: ThemeCatalogEntry) -> URL? {
+        installedThemeFile(for: entry) ?? ThemeStore.bundledThemeFiles().first {
+            ThemeStore.normalizedName($0.deletingPathExtension().lastPathComponent)
+                == ThemeStore.normalizedName(entry.fileStem)
+        }
+    }
+
+    private func installedThemeFile(for entry: ThemeCatalogEntry) -> URL? {
+        let normalized = ThemeStore.normalizedName(entry.fileStem)
+        return themeStore.themeFiles().first(where: {
+            ThemeStore.normalizedName($0.deletingPathExtension().lastPathComponent) == normalized
+        })
+    }
+
     func uninstall(_ entry: ThemeCatalogEntry) throws {
         guard !themeStore.isBundledTheme(entry.name) else { throw CatalogError.bundledReadOnly }
-        let normalized = ThemeStore.normalizedName(entry.fileStem)
-        guard let file = themeStore.themeFiles().first(where: {
-            ThemeStore.normalizedName($0.deletingPathExtension().lastPathComponent) == normalized
-        }) else { return }
-        try FileManager.default.removeItem(at: file)
+        guard let file = installedThemeFile(for: entry) else { return }
+        // Trash, not delete: a removed theme stays recoverable from Trash.
+        try FileManager.default.trashItem(at: file, resultingItemURL: nil)
         themeStore.reload()
     }
 
