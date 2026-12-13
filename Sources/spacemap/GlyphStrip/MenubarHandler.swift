@@ -75,7 +75,7 @@ class MenubarHandler: NSObject {
             symbolName: "info.circle"
         ))
         menu.addItem(menuItem(
-            title: NSLocalizedString("Settings...", comment: ""),
+            title: NSLocalizedString("Settings…", comment: ""),
             action: #selector(menubarShowSettings),
             keyEquivalent: ",",
             symbolName: "command"
@@ -134,7 +134,7 @@ class MenubarHandler: NSObject {
         }
         menu.addItem(launchAtLoginItem)
         menu.addItem(menuItem(
-            title: NSLocalizedString("Check for Updates...", comment: ""),
+            title: NSLocalizedString("Check for Updates…", comment: ""),
             action: #selector(menubarCheckForUpdates),
             symbolName: "arrow.down.circle"
         ))

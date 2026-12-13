@@ -212,8 +212,21 @@ private struct ThemeLibraryView: View {
         }
         .padding(12)
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
+        .contextMenu {
+            let applied = ThemeStore.normalizedName(currentTheme)
+                == ThemeStore.normalizedName(entry.fileStem)
+            Button(applied ? "Applied" : (installed ? "Apply" : "Install")) {
+                Task { await installOrApply(entry) }
+            }
+            .disabled(busy == entry.id || applied)
+            if installed && !bundled {
+                Button("Remove", role: .destructive) { remove(entry) }
+                    .disabled(busy == entry.id)
+            }
+        }
         // Drag out as the real .toml file, when one backs this entry.
-        // Item-provider drag-out: .draggable's provider overload is macOS 14+.
+        // Item-provider drag-out rides onDrag; SwiftUI's draggable is
+        // Transferable-based and would wrap the provider instead.
         if let url = catalog.themeFile(for: entry) {
             return AnyView(content.onDrag {
                 NSItemProvider(contentsOf: url) ?? NSItemProvider()

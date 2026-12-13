@@ -266,6 +266,14 @@ struct ProfileRow: View {
         .padding(.vertical, 6)
         .background(isActive ? Color.accentColor.opacity(0.08) : Color.clear)
         .cornerRadius(6)
+        .contextMenu {
+            if !isActive {
+                Button("Activate") { onActivate() }
+            }
+            Button(isEditing ? "Done" : "Edit") { onEdit() }
+            Button("Delete", role: .destructive) { onDelete() }
+                .disabled(profilesCount <= 1)
+        }
     }
 
     private var nonEmptyNameCount: Int {

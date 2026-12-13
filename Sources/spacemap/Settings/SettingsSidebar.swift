@@ -138,7 +138,7 @@ struct SettingsSidebar: View {
         return ForEach(Array(subsections.enumerated()), id: \.element.id) { index, subsection in
             if index == 0 || subsections[index - 1].group != subsection.group {
                 Text(subsection.group.uppercased())
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .padding(.top, index == 0 ? 2 : 8)
             }
@@ -153,9 +153,8 @@ struct SettingsSidebar: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(subsection.title)
-                    .font(.system(size: 13))
                 Text("\(section.rawValue) · \(subsection.group)")
-                    .font(.system(size: 11))
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -172,7 +171,6 @@ struct SettingsSidebar: View {
                 .font(.system(size: 15, weight: .medium))
                 .frame(width: 22)
             Text(section.rawValue)
-                .font(.system(size: 15, weight: .medium))
             Spacer(minLength: 4)
             if section.subsections.count > 1 {
                 // Separate from row selection: toggles expansion only, so
@@ -185,11 +183,12 @@ struct SettingsSidebar: View {
                     }
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(expanded.contains(section) ? 90 : 0))
                 }
                 .buttonStyle(.plain)
+                .help(expanded.contains(section) ? "Collapse \(section.rawValue)" : "Expand \(section.rawValue)")
                 .accessibilityLabel(
                     expanded.contains(section)
                         ? "Collapse \(section.rawValue)"
@@ -209,7 +208,6 @@ struct SettingsSidebar: View {
     ) -> some View {
         HStack(spacing: 8) {
             Text(subsection.title)
-                .font(.system(size: 13))
             Spacer(minLength: 0)
         }
         .padding(.leading, 30)

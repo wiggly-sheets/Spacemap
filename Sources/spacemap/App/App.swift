@@ -47,6 +47,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         services.showSettingsWindow()
     }
 
+    /// View > Show/Hide Sidebar, mirroring the Settings toolbar toggle.
+    /// The shared UserDefaults key is the one SettingsView observes.
+    @objc func toggleSettingsSidebar() {
+        let key = "settingsSidebarVisible"
+        let visible = UserDefaults.standard.object(forKey: key) as? Bool ?? true
+        UserDefaults.standard.set(!visible, forKey: key)
+        (NSApp.keyWindow?.windowController as? SettingsWindowController)?.refreshSidebarToggleItem()
+    }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        guard item.action == #selector(toggleSettingsSidebar) else { return true }
+        let visible = UserDefaults.standard.object(forKey: "settingsSidebarVisible") as? Bool ?? true
+        item.title = visible ? "Hide Sidebar" : "Show Sidebar"
+        return NSApp.keyWindow?.windowController is SettingsWindowController
+    }
+
     @objc func showSpacemapHelp() {
         NSWorkspace.shared.open(URL(string: "https://github.com/wiggly-sheets/Spacemap")!)
     }
@@ -89,6 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         editMenu.addItem(item("Delete", Selector("delete:"), ""))
         editMenu.addItem(item("Select All", #selector(NSResponder.selectAll(_:)), "a"))
 
+        let viewMenu = NSMenu(title: "View")
+        viewMenu.addItem(item("Hide Sidebar", #selector(toggleSettingsSidebar), "s", target: self, mask: [.command, .control]))
+
         let windowMenu = NSMenu(title: "Window")
         windowMenu.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
         windowMenu.addItem(item("Zoom", #selector(NSWindow.performZoom(_:)), ""))
@@ -102,6 +121,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         appItem.submenu = appMenu
         let editItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
         editItem.submenu = editMenu
+        let viewItem = NSMenuItem(title: "View", action: nil, keyEquivalent: "")
+        viewItem.submenu = viewMenu
         let windowItem = NSMenuItem(title: "Window", action: nil, keyEquivalent: "")
         windowItem.submenu = windowMenu
         let helpItem = NSMenuItem(title: "Help", action: nil, keyEquivalent: "")
@@ -110,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         let mainMenu = NSMenu()
         mainMenu.addItem(appItem)
         mainMenu.addItem(editItem)
+        mainMenu.addItem(viewItem)
         mainMenu.addItem(windowItem)
         mainMenu.addItem(helpItem)
         NSApp.windowsMenu = windowMenu

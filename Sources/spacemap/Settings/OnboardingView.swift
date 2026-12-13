@@ -83,7 +83,7 @@ struct OnboardingView: View {
     private var header: some View {
         HStack(spacing: 14) {
             Image(systemName: "rectangle.split.2x1.fill")
-                .font(.system(size: 20, weight: .medium))
+                .font(.title2.weight(.medium))
                 .foregroundStyle(Color.onAccent)
                 .frame(width: 42, height: 42)
                 .background(
@@ -101,7 +101,7 @@ struct OnboardingView: View {
                     .tracking(1.4)
                     .foregroundStyle(.tertiary)
                 Text(steps[step])
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.title2.weight(.semibold))
             }
 
             Spacer()
@@ -221,7 +221,7 @@ struct OnboardingView: View {
                         .foregroundStyle(.tertiary)
                     TextField("ctrl+space", text: $hotkey)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 16, weight: .medium, design: .monospaced))
+                        .font(.system(.title3, design: .monospaced, weight: .medium))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -244,7 +244,7 @@ struct OnboardingView: View {
                         Spacer()
                         Stepper(value: $cols, in: 1...8) {
                             Text("\(cols)")
-                                .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                                .font(.system(.body, design: .monospaced, weight: .semibold))
                                 .frame(minWidth: 18)
                         }
                         .fixedSize()
@@ -290,7 +290,7 @@ struct OnboardingView: View {
                     HStack(spacing: 6) {
                         ForEach(1...5, id: \.self) { number in
                             Text("\(number)")
-                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                                .font(.system(.callout, design: .monospaced, weight: .medium))
                                 .frame(width: 26, height: 24)
                                 .background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                                 .opacity(jumpToSpace ? 1 : 0.4)
@@ -319,7 +319,7 @@ struct OnboardingView: View {
         card {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: granted ? "checkmark.circle.fill" : "circle.dashed")
-                    .font(.system(size: 18))
+                    .font(.title2)
                     .foregroundStyle(granted ? Color.green : accent)
                     .padding(.top, 1)
 

@@ -76,7 +76,7 @@ struct SettingsAppearanceView: View {
                 .foregroundStyle(.secondary)
 
             HStack {
-                Button("Browse Themes") {
+                Button("Browse Themes…") {
                     ThemeLibraryWindowController.shared.show(currentTheme: activeThemeName, catalog: themeCatalog) { name in
                         activeThemeSlot.wrappedValue = name
                     }

@@ -83,7 +83,7 @@ struct HotkeyRecorder: View {
             if Self.canClear(hotkey), !isRecording {
                 Button(action: clear) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
@@ -108,7 +108,7 @@ struct HotkeyRecorder: View {
                 }
             }
         }
-        .font(.system(size: 12, weight: .medium, design: .rounded))
+        .font(.system(.callout, design: .rounded, weight: .medium))
         .padding(.horizontal, 8)
         .frame(minWidth: 84, minHeight: 28)
         .background(
@@ -347,7 +347,7 @@ private struct Keycap: View {
 
     var body: some View {
         Text(caption)
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .font(.system(.caption, design: .rounded, weight: .semibold))
             .padding(.horizontal, 4)
             .frame(minWidth: 18, minHeight: 18)
             .background(

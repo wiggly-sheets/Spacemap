@@ -365,7 +365,7 @@ if scope == .hud {
                 (title: "Off", value: .off),
             ])
 
-            Button("Check for Updates...") {
+            Button("Check for Updates…") {
                 checkForUpdates()
             }
             .liquidGlassButtonStyle()

@@ -7,6 +7,7 @@ class SettingsWindowController: NSWindowController {
     /// Shared with SettingsView's @AppStorage sidebar visibility.
     private static let sidebarVisibleDefaultsKey = "settingsSidebarVisible"
 
+    private weak var sidebarToggleItem: NSToolbarItem?
     private let hostingController: NSHostingController<SettingsView>
     /// Owns the edit session so a closing window can flush it.
     let draft: SettingsDraft
@@ -82,6 +83,20 @@ class SettingsWindowController: NSWindowController {
         let key = Self.sidebarVisibleDefaultsKey
         let visible = UserDefaults.standard.object(forKey: key) as? Bool ?? true
         UserDefaults.standard.set(!visible, forKey: key)
+        refreshSidebarToggleItem()
+    }
+
+    /// Toolbar label follows sidebar state, like the View menu title.
+    func refreshSidebarToggleItem() {
+        guard let item = sidebarToggleItem else { return }
+        let visible = UserDefaults.standard.object(forKey: Self.sidebarVisibleDefaultsKey) as? Bool ?? true
+        let title = visible ? "Hide Sidebar" : "Show Sidebar"
+        item.label = title
+        item.toolTip = title
+        item.image = NSImage(
+            systemSymbolName: "sidebar.left",
+            accessibilityDescription: title
+        )
     }
 
     func showWindow() {
@@ -140,14 +155,10 @@ extension SettingsWindowController: NSToolbarDelegate {
     ) -> NSToolbarItem? {
         guard itemIdentifier == Self.sidebarToggleItemID else { return nil }
         let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-        item.label = "Toggle Sidebar"
-        item.toolTip = "Toggle Sidebar"
-        item.image = NSImage(
-            systemSymbolName: "sidebar.left",
-            accessibilityDescription: "Toggle Sidebar"
-        )
         item.target = self
         item.action = #selector(toggleSidebar(_:))
+        sidebarToggleItem = item
+        refreshSidebarToggleItem()
         return item
     }
 }
