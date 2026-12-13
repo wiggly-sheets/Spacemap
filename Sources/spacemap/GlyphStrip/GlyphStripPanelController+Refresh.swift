@@ -193,8 +193,13 @@ extension GlyphStripPanelController {
         rebuildRuns(strip: strip, options: options)
         fitToMaximumLength(strip: strip, options: options)
         present()
-        if previousFocused != focused, let glyphs {
-            NSAccessibility.post(element: glyphs, notification: .valueChanged)
+        if previousFocused != focused {
+            if let glyphs {
+                NSAccessibility.post(element: glyphs, notification: .valueChanged)
+            }
+            if let statusView {
+                NSAccessibility.post(element: statusView, notification: .valueChanged)
+            }
         }
         preloadNativeIcons()
         finishRefresh(generation: generation)

@@ -63,9 +63,10 @@ final class GlyphStripView: NSView {
             guard !label.isEmpty else { return nil }
             let element = GlyphStripAccessibilityElement()
             element.controller = controller
-            element.segmentIndex = index
+            let kind = GlyphStripAccessibilityElement.Kind(segment: segment)
+            element.kind = kind
             element.setAccessibilityParent(self)
-            element.setAccessibilityRole(.button)
+            element.setAccessibilityRole(kind.isButton ? .button : .staticText)
             element.setAccessibilityLabel(label)
             if let rect = controller.segmentRect(index) {
                 let windowRect = convert(rect, to: nil)

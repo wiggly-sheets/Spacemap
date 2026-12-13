@@ -7,6 +7,9 @@ import CoreText
 /// strip's placement, glass and vertical layouts are unavailable.
 final class GlyphStripStatusView: NSView {
     weak var controller: GlyphStripPanelController?
+    /// VoiceOver expects the vendor to keep its elements alive between
+    /// queries, so the last-built children are retained here.
+    var accessibilitySegments: [GlyphStripAccessibilityElement] = []
 
     enum Payload {
         case space(Int)

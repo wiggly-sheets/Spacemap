@@ -82,7 +82,7 @@ Sources/spacemap/
 ├── GlyphStripPanelInput.swift     # Clicks, hover, space/window drag-drop
 ├── GlyphStripPanelWindow.swift    # Panel, glass container, VoiceOver elements
 ├── GlyphStripStatusView.swift     # Compact menu-bar strip view + drawing layer
-├── GlyphStripStatusView+*.swift   # Hover, drawing, mouse, drag
+├── GlyphStripStatusView+*.swift   # Hover, drawing, mouse, drag, accessibility
 ├── GlyphStripView.swift           # Floating strip view (clicks, drag, drawing)
 ├── ThumbnailCache.swift   # ScreenCaptureKit capture, per-space caching (macOS 14+)
 ├── ThumbnailCache+*.swift # Refresh loop, capture requests, ScreenCaptureKit calls

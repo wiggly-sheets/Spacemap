@@ -22,6 +22,9 @@ extension GlyphStripPanelController {
             statusItem = item
         }
         updateStatusItem()
+        if let statusView {
+            NSAccessibility.post(element: statusView, notification: .layoutChanged)
+        }
     }
 
     func removeStatusItem() {

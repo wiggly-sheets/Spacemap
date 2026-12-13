@@ -185,21 +185,57 @@ final class GlyphStripContainerView: NSView {
     }
 }
 
-/// One VoiceOver child per painted segment; pressing it runs the same command
-/// as a left click on that segment.
+/// One VoiceOver child per painted segment. Space and add segments are
+/// buttons whose press runs the same command as a left click; the separator
+/// is static text with no action (the status-bar mouse path guards on a
+/// space index and no-ops there). Elements bind the segment's identity
+/// (space index or add kind) at build time, never its position: a press
+/// revalidates that the bound space still exists and resolves the command
+/// from that identity, so a rebuild that shifts indices cannot act on the
+/// wrong space.
 final class GlyphStripAccessibilityElement: NSAccessibilityElement {
-    weak var controller: GlyphStripPanelController?
-    var segmentIndex = 0
+    enum Kind: Equatable {
+        case space(Int)
+        case add
+        case separator
 
-    override func accessibilityActionNames() -> [NSAccessibility.Action] { [.press] }
+        var isButton: Bool { self != .separator }
+
+        init(segment: GlyphStrip.Segment) {
+            if segment.runs == [.add] {
+                self = .add
+            } else if let spaceIndex = segment.spaceIndex {
+                self = .space(spaceIndex)
+            } else {
+                self = .separator
+            }
+        }
+    }
+
+    weak var controller: GlyphStripPanelController?
+    var kind: Kind = .separator
+
+    override func accessibilityActionNames() -> [NSAccessibility.Action] {
+        kind.isButton ? [.press] : []
+    }
 
     override func accessibilityPerformPress() -> Bool {
-        guard let controller,
-              let command = controller.command(forSegment: segmentIndex, click: .left) else {
+        guard let controller else { return false }
+        switch kind {
+        case .separator:
             return false
+        case .add:
+            guard controller.segments.contains(where: { $0.runs == [.add] }) else { return false }
+            controller.handle(.createSpace)
+            return true
+        case .space(let boundSpaceIndex):
+            guard let index = controller.segments.firstIndex(where: { $0.spaceIndex == boundSpaceIndex }),
+                  let command = controller.command(forSegment: index, click: .left) else {
+                return false
+            }
+            controller.handle(command)
+            return true
         }
-        controller.handle(command)
-        return true
     }
 }
 
