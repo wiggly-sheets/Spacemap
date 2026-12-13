@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Glyph strip `hideBehindWindows` (default `false`): hides the strip while another app's window covers it, so apps that fill the display without native fullscreen, such as menu-bar-hiding maximise utilities, are not overlaid. Settings > Glyph Strip > Hide Behind Windows turns it on.
 - Glyph strip `drawOverMenuBarItems` (default `false`): paints the strip over menu bar items instead of clipping it into the free stretch before them, so a long strip stays whole. With no strip background configured, the strip paints a softened capture of the bar underneath, so covered items disappear and the strip keeps the bar's own colour. Covered items stop responding to clicks while it is visible. Settings > Glyph Strip > Draw Over Menu Bar Items turns it on.
 - Glyph strip `revealOnTopEdge` (default `false`): with Hide Behind Windows on, resting the pointer against the top edge of the screen shows the strip again, the way an auto-hidden menu bar returns. Settings > Glyph Strip > Reveal at Screen Top turns it on.
+- Theme Library search takes Cmd-F from anywhere in the window and Escape clears the query. Theme cards backed by a real file (installed or bundled) drag to Finder as that .toml file; cards with no file behind them do not drag.
 
 ### Changed
 
@@ -21,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HUD panels are built during launch warmup without being shown; spaces and windows are fetched in parallel; large image caches are capped and captures eased under Low Power Mode.
 - Releases publish arm64 and x86_64 disk images only; a universal zip of the same app feeds the Sparkle appcast, so updates still reach every Mac.
 - Launching without Accessibility still asks macOS to trust the app, opens the privacy pane, and on a normal launch shows the draggable app card for when the app is missing from the list. A launch that follows the app replacing its own process after revocation skips the card, so granting access again is just the toggle. In Settings, the card appears whenever Open System Settings is used, because the trust bit can stay true after a revocation.
+- Text and symbols drawn on the system accent (the setup header icon, the Active profile badge) now pick black or white by contrast against the resolved accent, so a light accent such as yellow stays legible instead of taking white text.
+- Settings reopens on the pane it was last closed on. Scroll position and subsection still reset, and an unrecognised stored pane falls back to General.
+- Deleting a space-name profile now asks for confirmation naming the profile. Cancel leaves profiles, the active profile and the edited names unchanged.
+- The Settings sidebar is now a selection list: arrow keys move through panes and sections with the system focus ring and highlight, VoiceOver announces the selected row, and the disclosure chevron toggles expansion only. Detail scrolling still moves the highlight, and sidebar search still jumps to the picked section.
 
 ### Fixed
 
@@ -31,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening the HUD after a while no longer flashes the grid from its last fetch: the first paint waits for the show fetch, and a running app's icon is resolved before that paint, so cells do not start on stale apps or fill in a moment later. A fetch that stalls past 0.25s falls back to the cached grid so the HUD still opens.
 - The HUD no longer repeats the last non-empty grid once yabai reports no spaces: an empty result is shown as empty. A refresh that follows a mutation also stops falling back to the grid from before it; a fresh pair is used even when a generation bump kept it out of the cache.
 - Taking Accessibility away from a running instance now releases its event taps instead of leaving them to swallow clicks and keys. The tap paths check permission against a real Accessibility call, treat a tap macOS disables after the user revokes access as a revocation instead of re-enabling it, and replace the process when a revoked tap cannot be released in place. A transient AX error, or a stalled check on its own, still leaves the app running as before; only a tap macOS disables after the user revokes access can replace the process without a confirmed answer.
+- The glyph strip in menu-bar mode now exposes each segment to VoiceOver (spaces as buttons, the display separator as static text), matching the floating strip: labels name the space, its apps and the current space, and pressing a segment runs the same left-click command as the mouse (focus the space, or create one from the add segment) with no drag involved.
+- Theme Library Remove now moves the theme file to Trash instead of deleting it permanently. Bundled themes stay read-only, and a failed move reports through the library error line instead of reloading the theme list.
+- Deleting a config preset now moves its file to Trash instead of deleting it permanently, matching theme removal. The active-preset marker beside the presets is still removed outright, and the current settings stay as they are.
+- Settings pane jumps and first-run step changes now honour Reduce Motion, running without animation when it is on. The setup window also opens with nothing focused, matching Settings, About and the Theme Library.
 
 ## [2.4.0] - 2026-12-05
 
