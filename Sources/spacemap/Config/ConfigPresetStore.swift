@@ -32,6 +32,12 @@ struct ConfigPresetStore {
     let directory: String
     let configPath: String
 
+    /// Preset-file removal, injectable so tests never touch the real Trash.
+    /// Default is the system trash, like theme removal.
+    var trashItem: (URL) throws -> Void = { url in
+        try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+    }
+
     private var activePath: String {
         URL(fileURLWithPath: directory).appendingPathComponent(".active").path
     }
@@ -118,18 +124,21 @@ struct ConfigPresetStore {
     }
 
     /// Remove a preset file. config.toml keeps whatever is loaded now.
+    /// The file trashes first: if that fails, the preset stays listed and
+    /// active, so the .active marker only goes once the file is gone.
     @discardableResult
     func delete(_ rawName: String) -> Bool {
         guard let name = Self.sanitizedName(rawName) else { return false }
-        if activeName == name {
-            try? FileManager.default.removeItem(atPath: activePath)
-        }
+        let wasActive = activeName == name
         do {
-            try FileManager.default.removeItem(atPath: presetPath(name))
-            return true
+            try trashItem(URL(fileURLWithPath: presetPath(name)))
         } catch {
             return false
         }
+        if wasActive {
+            try? FileManager.default.removeItem(atPath: activePath)
+        }
+        return true
     }
 
     func exportConfig(to url: URL) -> Bool {

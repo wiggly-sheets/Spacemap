@@ -145,9 +145,15 @@ final class ConfigPresetStoreTests: XCTestCase {
     }
 
     func testDeletingTheActivePresetClearsThePointerButKeepsTheConfig() throws {
+        var trashed: [URL] = []
+        store.trashItem = { url in
+            trashed.append(url)
+            try FileManager.default.removeItem(at: url)
+        }
         XCTAssertTrue(store.create("work", from: .defaults))
         XCTAssertTrue(store.apply("work"))
         XCTAssertTrue(store.delete("work"))
+        XCTAssertEqual(trashed, [root.appendingPathComponent("presets/work.toml")])
         XCTAssertNil(store.activeName)
         XCTAssertEqual(store.names(), [])
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.configPath))
