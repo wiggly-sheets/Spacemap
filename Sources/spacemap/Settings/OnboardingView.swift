@@ -15,6 +15,10 @@ struct OnboardingView: View {
     @State private var hasAccessibility = SystemPermissions.hasAccessibility
     @State private var hasScreenRecording = SystemPermissions.hasScreenRecording
 
+    private var reduceMotion: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
     private let steps = ["Permissions", "Hotkey", "Grid", "Keyboard"]
 
     init(
@@ -53,7 +57,7 @@ struct OnboardingView: View {
                 .padding(.vertical, 22)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .id(step)
-                .transition(.asymmetric(
+                .transition(reduceMotion ? .opacity : .asymmetric(
                     insertion: .opacity.combined(with: .offset(x: 10)),
                     removal: .opacity
                 ))
@@ -67,7 +71,7 @@ struct OnboardingView: View {
         }
         .frame(width: 600, height: 480)
         .background(Color(nsColor: .windowBackgroundColor))
-        .animation(.easeInOut(duration: 0.18), value: step)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: step)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             hasAccessibility = SystemPermissions.hasAccessibility
             hasScreenRecording = SystemPermissions.hasScreenRecording
@@ -80,11 +84,11 @@ struct OnboardingView: View {
         HStack(spacing: 14) {
             Image(systemName: "rectangle.split.2x1.fill")
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.onAccent)
                 .frame(width: 42, height: 42)
                 .background(
                     LinearGradient(
-                        colors: [Color.accentColor, Color.accentColor.opacity(0.72)],
+                        colors: [Color.accentColor, Color.accentColor],
                         startPoint: .top,
                         endPoint: .bottom
                     ),

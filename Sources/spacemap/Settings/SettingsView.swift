@@ -33,7 +33,9 @@ struct SettingsView: View {
 
     /// Coordinate space the detail pane's section anchors report into.
     static let detailSpace = "settingsDetail"
-    @State private var selectedSection: SidebarSection = .general
+    /// Pane only: scroll position and subsection still reset each open.
+    /// An unknown stored raw value falls back to .general (AppStorage default).
+    @AppStorage("settingsSelectedSection") private var selectedSection: SidebarSection = .general
     @State private var currentSubsection: String?
     @State private var scrollTarget: String?
     @State private var scrollToken = 0
@@ -190,8 +192,12 @@ struct SettingsView: View {
             .onChange(of: scrollToken) { _ in
                 guard let target = scrollTarget else { return }
                 DispatchQueue.main.async {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
                         proxy.scrollTo(target, anchor: .top)
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo(target, anchor: .top)
+                        }
                     }
                 }
             }

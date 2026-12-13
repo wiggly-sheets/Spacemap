@@ -56,6 +56,9 @@ final class OnboardingWindowController {
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
         window.center()
+        // Opens calm like the other windows: nothing focused, Return still
+        // triggers the default button.
+        window.initialFirstResponder = nil
         self.hosting = hosting
         self.window = window
         window.makeKeyAndOrderFront(nil)

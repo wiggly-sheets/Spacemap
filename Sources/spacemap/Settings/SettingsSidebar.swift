@@ -1,7 +1,52 @@
 import SwiftUI
 
+/// Selectable sidebar row identity. Subsections carry their anchor id, which
+/// is unique across panes (asserted in tests), so an id resolves back to its
+/// section without storing the section alongside.
+enum SidebarID: Hashable {
+    case section(SettingsView.SidebarSection)
+    case subsection(String)
+
+    /// Highlight identity for the current pane state: the scrolled-to
+    /// subsection when it belongs to the selected section and that section
+    /// is expanded, else the section header itself. A collapsed section
+    /// renders no subsection rows, so pointing at one would lose the
+    /// highlight (and VoiceOver's selected trait) entirely.
+    static func selection(
+        selectedSection: SettingsView.SidebarSection,
+        currentSubsection: String?,
+        isSelectedSectionExpanded: Bool
+    ) -> SidebarID {
+        if isSelectedSectionExpanded,
+           let currentSubsection,
+           selectedSection.subsections.contains(where: { $0.id == currentSubsection }) {
+            return .subsection(currentSubsection)
+        }
+        return .section(selectedSection)
+    }
+
+    /// Section and subsection a selection change acts on: the first
+    /// subsection for a section header, the named one for a subsection row.
+    static func resolve(
+        _ id: SidebarID
+    ) -> (section: SettingsView.SidebarSection, subsection: SettingsSubsection)? {
+        switch id {
+        case .section(let section):
+            guard let first = section.subsections.first else { return nil }
+            return (section, first)
+        case .subsection(let subsectionID):
+            for section in SettingsView.SidebarSection.allCases {
+                if let subsection = section.subsections.first(where: { $0.id == subsectionID }) {
+                    return (section, subsection)
+                }
+            }
+            return nil
+        }
+    }
+}
+
 /// Sidebar with one expandable group per pane, mirroring IINA's settings
-/// sidebar. The open group follows the pane's scroll position; clicking a
+/// sidebar. The open group follows the pane's scroll position; selecting a
 /// subsection scrolls the detail pane to that section.
 struct SettingsSidebar: View {
     @Binding var selectedSection: SettingsView.SidebarSection
@@ -25,8 +70,35 @@ struct SettingsSidebar: View {
         }
     }
 
+    /// List selection derived from pane state. The setter runs only for user
+    /// selection (click or arrow keys), replaying the old row-tap closures.
+    /// Detail-scroll writes to currentSubsection bypass it: they move the
+    /// highlight without re-triggering a detail scroll.
+    private var listSelection: Binding<SidebarID?> {
+        Binding(
+            get: {
+                SidebarID.selection(
+                    selectedSection: selectedSection,
+                    currentSubsection: currentSubsection,
+                    isSelectedSectionExpanded: isSearching || expanded.contains(selectedSection)
+                )
+            },
+            set: { newValue in
+                guard let newValue,
+                      let resolved = SidebarID.resolve(newValue) else { return }
+                selectedSection = resolved.section
+                switch newValue {
+                case .section:
+                    onSelectSection(resolved.section)
+                case .subsection:
+                    onSelectSubsection(resolved.subsection)
+                }
+            }
+        )
+    }
+
     var body: some View {
-        List {
+        List(selection: listSelection) {
             if isSearching {
                 if searchResults.isEmpty {
                     SearchNoResultsView(query: query, fallbackText: "No settings found")
@@ -89,12 +161,9 @@ struct SettingsSidebar: View {
             Spacer(minLength: 0)
         }
         .contentShape(Rectangle())
-        .onTapGesture {
-            selectedSection = section
-            onSelectSubsection(subsection)
-        }
         .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
         .accessibilityLabel("\(section.rawValue), \(subsection.title)")
+        .tag(SidebarID.subsection(subsection.id))
     }
 
     private func sectionRow(_ section: SettingsView.SidebarSection) -> some View {
@@ -106,57 +175,48 @@ struct SettingsSidebar: View {
                 .font(.system(size: 15, weight: .medium))
             Spacer(minLength: 4)
             if section.subsections.count > 1 {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .rotationEffect(.degrees(expanded.contains(section) ? 90 : 0))
+                // Separate from row selection: toggles expansion only, so
+                // selecting the header never collapses it under the arrows.
+                Button {
+                    if expanded.contains(section) {
+                        expanded.remove(section)
+                    } else {
+                        expanded.insert(section)
+                    }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(expanded.contains(section) ? 90 : 0))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    expanded.contains(section)
+                        ? "Collapse \(section.rawValue)"
+                        : "Expand \(section.rawValue)"
+                )
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture {
-            selectedSection = section
-            onSelectSection(section)
-            if expanded.contains(section) {
-                expanded.remove(section)
-            } else {
-                expanded = [section]
-            }
-        }
         .listRowInsets(EdgeInsets(top: 5, leading: 8, bottom: 5, trailing: 8))
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(selectedSection == section
-                      ? Color.accentColor.opacity(0.18)
-                      : Color.clear)
-        )
-        .accessibilityAddTraits(selectedSection == section ? .isSelected : [])
         .accessibilityLabel(section.rawValue)
+        .tag(SidebarID.section(section))
     }
 
     private func subsectionRow(
         _ subsection: SettingsSubsection,
         in section: SettingsView.SidebarSection
     ) -> some View {
-        let isCurrent = selectedSection == section && currentSubsection == subsection.id
-        return HStack(spacing: 8) {
+        HStack(spacing: 8) {
             Text(subsection.title)
                 .font(.system(size: 13))
-                .foregroundStyle(isCurrent ? Color.accentColor : Color.secondary)
             Spacer(minLength: 0)
         }
         .padding(.leading, 30)
         .contentShape(Rectangle())
-        .onTapGesture {
-            selectedSection = section
-            onSelectSubsection(subsection)
-        }
         .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .fill(isCurrent ? Color.accentColor.opacity(0.14) : Color.clear)
-        )
         .accessibilityLabel("\(section.rawValue), \(subsection.title)")
-        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .tag(SidebarID.subsection(subsection.id))
     }
 
     private func sidebarIcon(for section: SettingsView.SidebarSection) -> String {

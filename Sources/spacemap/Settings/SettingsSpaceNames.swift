@@ -1,5 +1,6 @@
 import SwiftUI
 import Foundation
+import AppKit
 
 struct SettingsSpaceNames: View {
     @Binding var showSpaceNames: Bool
@@ -76,6 +77,12 @@ struct SettingsSpaceNames: View {
                                 editingProfileIndex = editingProfileIndex == index ? nil : index
                             },
                             onDelete: {
+                                let alert = NSAlert()
+                                alert.messageText = "Delete profile \u{201C}\(profile.name)\u{201D}?"
+                                alert.informativeText = "The profile and its saved space names are removed."
+                                alert.addButton(withTitle: "Delete")
+                                alert.addButton(withTitle: "Cancel")
+                                guard alert.runModal() == .alertFirstButtonReturn else { return }
                                 deleteProfile(index)
                             },
                             profilesCount: profiles.count
@@ -219,7 +226,7 @@ struct ProfileRow: View {
                     if isActive {
                         Text("Active")
                             .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.onAccent)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
                             .background(Color.accentColor)

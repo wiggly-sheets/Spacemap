@@ -429,6 +429,30 @@ struct HotkeyRecordingState {
     }
 }
 
+extension Color {
+    /// Text/symbol colour on an accent fill: whichever of white/black has
+    /// the higher contrast against the resolved system accent.
+    static var onAccent: Color {
+        Color(NSColor(name: "SpacemapOnAccent", dynamicProvider: { appearance in
+            var rgb = NSColor.black
+            appearance.performAsCurrentDrawingAppearance {
+                let accent = NSColor.controlAccentColor
+                rgb = accent.usingColorSpace(.sRGB) ?? accent
+            }
+            func linearized(_ c: CGFloat) -> Double {
+                let c = Double(c)
+                return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            let luminance = 0.2126 * linearized(rgb.redComponent)
+                + 0.7152 * linearized(rgb.greenComponent)
+                + 0.0722 * linearized(rgb.blueComponent)
+            let againstWhite = 1.05 / (luminance + 0.05)
+            let againstBlack = (luminance + 0.05) / 0.05
+            return againstWhite >= againstBlack ? NSColor.white : NSColor.black
+        }))
+    }
+}
+
 extension View {
     /// `.searchFocused` needs macOS 15; older systems leave search unfocused by shortcut.
     @ViewBuilder
