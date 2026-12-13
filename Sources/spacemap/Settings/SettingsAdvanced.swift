@@ -11,6 +11,7 @@ struct SettingsAdvanced: View {
     let refreshDiagnostics: () -> Void
     /// Writes a debounced edit before the config file is read or replaced.
     let flush: () -> Void
+    let draft: SettingsDraft
 
     @State private var presets = ConfigPresetStore.shared.names()
     @State private var activePreset = ConfigPresetStore.shared.activeName
@@ -120,8 +121,10 @@ struct SettingsAdvanced: View {
 
     private func applyPreset() {
         flush()
+        draft.pendingReplacementUndoPrevious = draft.config
         guard ConfigPresetStore.shared.apply(selectedPreset) else {
             presetMessage = "Could not apply “\(selectedPreset)”."
+            draft.pendingReplacementUndoPrevious = nil
             reloadPresetState()
             return
         }
@@ -187,12 +190,17 @@ struct SettingsAdvanced: View {
 
     private func importConfig() {
         flush()
+        draft.pendingReplacementUndoPrevious = draft.config
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [UTType(filenameExtension: "toml") ?? .plainText]
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard panel.runModal() == .OK, let url = panel.url else {
+            draft.pendingReplacementUndoPrevious = nil
+            return
+        }
         guard ConfigPresetStore.shared.importConfig(from: url) else {
+            draft.pendingReplacementUndoPrevious = nil
             presetMessage = "Import failed: not a valid Spacemap config."
             return
         }

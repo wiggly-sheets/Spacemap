@@ -51,11 +51,17 @@ final class SettingsService {
     /// back over the replacement. Rebuild the window from the new file.
     private func rebuildSettingsWindowIfOpen() {
         guard settingsWindowController != nil else { return }
+        let replacementUndoPrevious = settingsWindowController?.draft.pendingReplacementUndoPrevious
         removeSettingsWindowCloseObserver()
         settingsWindowController?.discardPendingSettingsSave()
         settingsWindowController?.close()
         settingsWindowController = nil
         showSettingsWindow()
+        // The pre-replacement snapshot outlived the discarded draft; the
+        // new draft registers the one-step undo against the replaced config.
+        if let replacementUndoPrevious {
+            settingsWindowController?.draft.registerReplacementUndo(previous: replacementUndoPrevious)
+        }
     }
 
     func showSettingsWindow() {

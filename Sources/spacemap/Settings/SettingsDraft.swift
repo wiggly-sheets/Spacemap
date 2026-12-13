@@ -22,6 +22,16 @@ final class SettingsDraft: ObservableObject {
     private let load: () -> SpacemapConfig
     private let save: (SpacemapConfig) -> Bool
     private let debounce: TimeInterval
+    /// Undo registration target. Injected by the settings window (its own
+    /// manager) and by tests; nil resolves NSApp.undoManager at save time.
+    var undoManager: UndoManager?
+    /// Pre-replacement snapshot stashed by Advanced before a preset apply /
+    /// import posts configReplacedExternally. The window rebuild discards
+    /// this draft, so SettingsService registers the undo on the new draft.
+    var pendingReplacementUndoPrevious: SpacemapConfig?
+    /// Config as last written (or adopted): the base each debounced save
+    /// diffs against, so a burst of edits coalesces into one undo step.
+    private var lastSavedConfig: SpacemapConfig
     private var pendingSave: DispatchWorkItem?
     private var observers: [NSObjectProtocol] = []
     /// Last free placement, kept so returning the HUD Position picker to Custom
@@ -32,10 +42,13 @@ final class SettingsDraft: ObservableObject {
         config: SpacemapConfig = ConfigStore.load(),
         debounce: TimeInterval = saveDebounce,
         load: @escaping () -> SpacemapConfig = { ConfigStore.load() },
-        save: @escaping (SpacemapConfig) -> Bool = SettingsDraft.saveToDisk
+        save: @escaping (SpacemapConfig) -> Bool = SettingsDraft.saveToDisk,
+        undoManager: UndoManager? = nil
     ) {
         let seeded = Self.seed(from: config)
         self.config = seeded
+        self.lastSavedConfig = seeded
+        self.undoManager = undoManager
         self.gridLayoutIndex = SettingsGrid.layoutIndex(
             maxSpaces: seeded.maxSpaces,
             currentCols: seeded.cols,
@@ -259,7 +272,59 @@ final class SettingsDraft: ObservableObject {
         syncActiveSpaceNameProfile()
         var config = self.config
         config.glyphStrip = config.glyphStrip.clamped()
-        saveErrorMessage = SettingsView.saveResultMessage(save(config))
+        let previousSaved = lastSavedConfig
+        let saved = save(config)
+        saveErrorMessage = SettingsView.saveResultMessage(saved)
+        guard saved else { return }
+        if config != previousSaved {
+            registerSnapshotUndo(from: previousSaved, to: config)
+        }
+        lastSavedConfig = config
+    }
+
+    // MARK: - Undo
+
+    /// One undo step restoring `previous` whole-config snapshot; redo
+    /// re-applies `replaced`. Used for debounced-save bursts and preset /
+    /// import replacements alike, so coalescing lives in exactly one place:
+    /// registration happens at save time, never per keystroke or drag tick.
+    func registerReplacementUndo(previous: SpacemapConfig) {
+        pendingReplacementUndoPrevious = nil
+        let replaced = config
+        guard replaced != previous else { return }
+        registerSnapshotUndo(from: previous, to: replaced)
+    }
+
+    private func registerSnapshotUndo(from old: SpacemapConfig, to new: SpacemapConfig) {
+        guard let manager = effectiveUndoManager else { return }
+        manager.setActionName("Change Settings")
+        // Weak manager: the manager owns this closure, so a strong capture
+        // would cycle manager -> action -> manager and leak per rebuild.
+        manager.registerUndo(withTarget: self) { [weak manager] target in
+            guard let manager else { return }
+            target.applyUndoSnapshot(old, opposite: new, manager: manager)
+        }
+    }
+
+    private var effectiveUndoManager: UndoManager? {
+        undoManager ?? NSApp?.undoManager
+    }
+
+    /// Restores a snapshot through the normal adopt+save path. adopt() moves
+    /// lastSavedConfig to the snapshot first, so the save that follows diffs
+    /// clean and registers nothing back.
+    private func applyUndoSnapshot(
+        _ snapshot: SpacemapConfig,
+        opposite: SpacemapConfig,
+        manager: UndoManager
+    ) {
+        adopt(snapshot)
+        scheduleSave()
+        manager.setActionName("Change Settings")
+        manager.registerUndo(withTarget: self) { [weak manager] target in
+            guard let manager else { return }
+            target.applyUndoSnapshot(opposite, opposite: snapshot, manager: manager)
+        }
     }
 
     /// The visible names belong to the active profile too, or the next profile
@@ -286,6 +351,7 @@ final class SettingsDraft: ObservableObject {
         guard pendingSave == nil else { return }
         let position = load().hudPosition
         config.hudPosition = position
+        lastSavedConfig.hudPosition = position
         if case .custom = position { lastCustomHUDPosition = position }
     }
 
@@ -302,6 +368,14 @@ final class SettingsDraft: ObservableObject {
         config.glyphStrip.plainCustomX = saved.plainCustomX
         config.glyphStrip.plainCustomY = saved.plainCustomY
         config.glyphStrip.plainCustomScreen = saved.plainCustomScreen
+        lastSavedConfig.glyphStrip.position = saved.position
+        lastSavedConfig.glyphStrip.plainPosition = saved.plainPosition
+        lastSavedConfig.glyphStrip.customX = saved.customX
+        lastSavedConfig.glyphStrip.customY = saved.customY
+        lastSavedConfig.glyphStrip.customScreen = saved.customScreen
+        lastSavedConfig.glyphStrip.plainCustomX = saved.plainCustomX
+        lastSavedConfig.glyphStrip.plainCustomY = saved.plainCustomY
+        lastSavedConfig.glyphStrip.plainCustomScreen = saved.plainCustomScreen
     }
 
     /// The menu bar switched the active space-name profile. The names still in
@@ -320,11 +394,14 @@ final class SettingsDraft: ObservableObject {
         }
         config.activeSpaceNameProfileIndex = seed.index
         config.spaceNames = seed.spaceNames
+        lastSavedConfig.activeSpaceNameProfileIndex = seed.index
+        lastSavedConfig.spaceNames = seed.spaceNames
         if hadPendingSave { scheduleSave() }
     }
 
     private func adopt(_ newConfig: SpacemapConfig) {
         config = newConfig
+        lastSavedConfig = newConfig
         gridLayoutIndex = SettingsGrid.layoutIndex(
             maxSpaces: newConfig.maxSpaces,
             currentCols: newConfig.cols,

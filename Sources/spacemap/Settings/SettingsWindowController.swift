@@ -3,10 +3,13 @@ import SwiftUI
 
 class SettingsWindowController: NSWindowController {
     static let frameAutosaveName = "Spacemap Settings Window"
+    private static let sidebarToggleItemID = NSToolbarItem.Identifier("SpacemapSidebarToggle")
+    /// Shared with SettingsView's @AppStorage sidebar visibility.
+    private static let sidebarVisibleDefaultsKey = "settingsSidebarVisible"
 
     private let hostingController: NSHostingController<SettingsView>
     /// Owns the edit session so a closing window can flush it.
-    private let draft: SettingsDraft
+    let draft: SettingsDraft
 
     init(yabaiService: YabaiService, themeStore: ThemeStore, themeCatalog: ThemeCatalogService) {
         let draft = SettingsDraft()
@@ -47,6 +50,8 @@ class SettingsWindowController: NSWindowController {
         window.initialFirstResponder = nil
 
         super.init(window: window)
+        toolbar.delegate = self
+        toolbar.insertItem(withItemIdentifier: Self.sidebarToggleItemID, at: 0)
 
         // The glass can only sample the desktop when the window itself is
         // transparent. With the default opaque `windowBackgroundColor` the
@@ -55,6 +60,9 @@ class SettingsWindowController: NSWindowController {
         window.backgroundColor = .clear
 
         window.contentView = Self.makeEffectRoot(hostingView: hostingController.view)
+        // Draft undo registers on the window's manager so Cmd-Z from the
+        // Edit menu reaches it once no text field owns the action.
+        draft.undoManager = window.undoManager
     }
 
     /// An autosaved frame from an older, narrower build would leave the sidebar
@@ -68,6 +76,12 @@ class SettingsWindowController: NSWindowController {
 
     required init?(coder: NSCoder) {
         nil
+    }
+
+    @objc private func toggleSidebar(_ sender: Any?) {
+        let key = Self.sidebarVisibleDefaultsKey
+        let visible = UserDefaults.standard.object(forKey: key) as? Bool ?? true
+        UserDefaults.standard.set(!visible, forKey: key)
     }
 
     func showWindow() {
@@ -115,5 +129,25 @@ class SettingsWindowController: NSWindowController {
             view.topAnchor.constraint(equalTo: root.topAnchor),
             view.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
+    }
+}
+
+extension SettingsWindowController: NSToolbarDelegate {
+    func toolbar(
+        _ toolbar: NSToolbar,
+        itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
+        willBeSent flag: Bool
+    ) -> NSToolbarItem? {
+        guard itemIdentifier == Self.sidebarToggleItemID else { return nil }
+        let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+        item.label = "Toggle Sidebar"
+        item.toolTip = "Toggle Sidebar"
+        item.image = NSImage(
+            systemSymbolName: "sidebar.left",
+            accessibilityDescription: "Toggle Sidebar"
+        )
+        item.target = self
+        item.action = #selector(toggleSidebar(_:))
+        return item
     }
 }
