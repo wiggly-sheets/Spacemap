@@ -8,9 +8,6 @@ import CoreText
 /// yabai's `focus_follows_mouse` keeps the window underneath focused.
 final class GlyphStripPanelController: NSObject {
     static let segmentPadding: CGFloat = 2
-    /// Glyph origin drop: y-up coords, so -1 moves ink down 1pt.
-    /// Backdrop/glass/hover rects untouched.
-    static let glyphDrop: CGFloat = 1
     /// Notified when displays are added, removed, or resized.
     static let screenParametersChanged: Notification.Name =
         NSApplication.didChangeScreenParametersNotification

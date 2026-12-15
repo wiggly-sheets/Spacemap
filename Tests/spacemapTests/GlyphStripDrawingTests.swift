@@ -126,10 +126,64 @@ final class GlyphStripDrawingTests: GlyphStripTestCase {
         XCTAssertEqual(fill?.rect.minX ?? 0, -12, accuracy: 0.001)
     }
 
+    /// The baseline centres the glyph ink, not the font line box, so the
+    /// visible gap above the glyphs equals the gap below them at every
+    /// padding value. Centring the line box left icon-font glyphs sitting
+    /// high (their line box is dragged down by the system descender) and
+    /// digits sitting low (empty descender space under the baseline).
+    func testSharedBaselineCentresUnionInkAtEveryPadding() {
+        let runs = [
+            NSAttributedString(string: "8", attributes: [.font: NSFont.systemFont(ofSize: 11)]),
+            NSAttributedString(string: "+", attributes: [.font: NSFont.boldSystemFont(ofSize: 13)]),
+            NSAttributedString(string: "|", attributes: [.font: NSFont.systemFont(ofSize: 11)]),
+        ]
+        let inks = runs.map {
+            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString($0), .useGlyphPathBounds)
+        }
+        let union = inks.reduce(CGRect.null) { $0.union($1) }
+        let panel = CGRect(x: 0, y: 0, width: 200, height: 120)
+        for padding: CGFloat in [0, 4, 12, 40] {
+            let line = panel.insetBy(dx: padding, dy: padding)
+            // One shared baseline for the whole line: every run draws at it,
+            // so glyph bottoms keep their natural baseline alignment.
+            let baseline = GlyphStripView.sharedBaselineY(for: runs, in: line)
+            let topGap = panel.maxY - (baseline + union.maxY)
+            let bottomGap = (baseline + union.minY) - panel.minY
+            XCTAssertEqual(topGap, bottomGap, accuracy: 0.001,
+                "padding \(padding): top gap \(topGap) != bottom gap \(bottomGap)")
+            // The digit is shorter than the union ink, so on the shared
+            // baseline it sits low in the line, not centred on its own.
+            let digitTopGap = panel.maxY - (baseline + inks[0].maxY)
+            let digitBottomGap = (baseline + inks[0].minY) - panel.minY
+            XCTAssertGreaterThan(digitBottomGap, digitTopGap,
+                "padding \(padding): digit should sit on the shared baseline, not centre itself")
+        }
+    }
+
     // MARK: - Semantic palette
 
     /// The three roles the strip resolves against the theme all exist in the
     /// default theme, so every layer has a drawable colour.
+    func testBaselinesAligningCentresPutInkCentreOnTheGivenLine() {
+        // Text beside a native icon: no text union covers the icon, so the
+        // digit aligns its ink centre on the line centre the icon box uses.
+        let runs = [
+            NSAttributedString(string: "8", attributes: [.font: NSFont.systemFont(ofSize: 11)]),
+            NSAttributedString(string: "+", attributes: [.font: NSFont.boldSystemFont(ofSize: 13)]),
+        ]
+        let inks = runs.map {
+            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString($0), .useGlyphPathBounds)
+        }
+        for centreY: CGFloat in [0, 12.5, 60] {
+            let baselines = GlyphStripView.baselinesAligningCentres(on: centreY, for: runs)
+            XCTAssertEqual(baselines.count, runs.count)
+            for (baseline, ink) in zip(baselines, inks) {
+                XCTAssertEqual(baseline + ink.midY, centreY, accuracy: 0.001,
+                    "centreY \(centreY): ink centre should land on the centre line")
+            }
+        }
+    }
+
     func testRoleNamesResolveInTheDefaultTheme() throws {
         let theme = try XCTUnwrap(makeTemporaryThemeStore().named("default"), "default theme missing")
         for role in ["focused", "text", "cellBg"] {

@@ -2,6 +2,21 @@ import AppKit
 import ApplicationServices
 import CoreText
 
+/// Line identity for baseline grouping: y + height only. Run frames carry
+/// their own x and width, and CGRect is Hashable only on macOS 15+, past
+/// the deployment target, so it cannot key the grouping dictionary.
+struct GlyphLineKey: Hashable {
+    let minY: CGFloat
+    let height: CGFloat
+
+    init(_ frame: CGRect) {
+        minY = frame.minY
+        height = frame.height
+    }
+
+    var rect: CGRect { CGRect(x: 0, y: minY, width: 0, height: height) }
+}
+
 extension GlyphStrip.Run {
     var isIndex: Bool {
         if case .index = self { return true }
@@ -333,6 +348,23 @@ final class GlyphStripView: NSView {
         // Every frame comes from the one render value, so the pen, the hover
         // highlight, and the hit tests cannot disagree.
         let layout = controller.layout
+        // One baseline per line frame, shared by every run in it, so glyphs
+        // align with each other while the union ink stays centred in the
+        // padding-inset frame. Native-icon runs draw as images and take no
+        // part in the union.
+        var runsByFrame: [GlyphLineKey: [NSAttributedString]] = [:]
+        for (offset, runs) in controller.runs.enumerated() {
+            guard layout.runs.indices.contains(offset) else { continue }
+            for (index, run) in runs.enumerated() {
+                guard layout.runs[offset].indices.contains(index),
+                      controller.nativeIcon(segment: offset, run: index) == nil else { continue }
+                let lineKey = GlyphLineKey(layout.runs[offset][index].frame)
+                runsByFrame[lineKey, default: []].append(run)
+            }
+        }
+        let baselineByFrame = Dictionary(uniqueKeysWithValues: runsByFrame.map {
+            ($0.key, Self.sharedBaselineY(for: $0.value, in: $0.key.rect))
+        })
         for (offset, runs) in controller.runs.enumerated() {
             guard let slot = layout.slot(offset), layout.runs.indices.contains(offset) else { continue }
             let scale = (offset == scalingSegment ? hoverScale : 1) * contentScale(for: offset)
@@ -346,10 +378,31 @@ final class GlyphStripView: NSView {
             }
             // Restores at the end of this loop iteration.
             defer { if scaled { context?.restoreGState() } }
+            // Centre-align this segment's runs on the line anchor: digits
+            // settle onto their icon's centre instead of riding the shared
+            // baseline high.
+            var baselineByIndex: [Int: CGFloat] = [:]
+            var indicesByLine: [GlyphLineKey: [Int]] = [:]
+            for (index, _) in runs.enumerated() {
+                guard layout.runs[offset].indices.contains(index) else { continue }
+                indicesByLine[GlyphLineKey(layout.runs[offset][index].frame), default: []].append(index)
+            }
+            for (lineKey, indices) in indicesByLine {
+                let textIndices = indices.filter { controller.nativeIcon(segment: offset, run: $0) == nil }
+                // Centre every run's ink on the line mid. Run centres then
+                // coincide (digits on icon centres, digit-only segments on
+                // the row centre), and each run stays symmetric about the
+                // mid, so the strip's top and bottom padding stay equal.
+                // Native icons centre their box on the same mid.
+                let baselines = Self.baselinesAligningCentres(on: lineKey.rect.midY, for: textIndices.map { runs[$0] })
+                for (index, baseline) in zip(textIndices, baselines) { baselineByIndex[index] = baseline }
+            }
             for (index, run) in runs.enumerated() {
                 guard layout.runs[offset].indices.contains(index) else { continue }
                 let frame = layout.runs[offset][index].frame
-                draw(run, x: frame.minX, in: frame, controller: controller, segment: offset, index: index)
+                let lineKey = GlyphLineKey(frame)
+                let usedBaseline = baselineByIndex[index] ?? baselineByFrame[lineKey] ?? frame.midY
+                draw(run, x: frame.minX, in: frame, baseline: usedBaseline, controller: controller, segment: offset, index: index)
             }
         }
     }
@@ -395,33 +448,73 @@ final class GlyphStripView: NSView {
         return line.midX - ink.midX
     }
 
-    /// Draws one run. Native icons fill the fallback advance; text draws on the
-    /// line's shared baseline.
+    /// Anchor baseline for `line`, chosen so the union of the runs' ink
+    /// is centred in `line`. Centring the union ink — not the line box —
+    /// keeps the visible gaps above the tallest glyph and below the lowest
+    /// glyph equal. Padding insets `line` symmetrically, so that equality
+    /// holds at every padding value. Drawing every run on this one baseline
+    /// still misaligns centres inside a segment: app-font ink extends below
+    /// the baseline where digit ink ends at it, so digits sit high against
+    /// their icons. The draw paths therefore centre each run's ink on the
+    /// line mid via `baselinesAligningCentres(on:for:)`; this anchor stays
+    /// only as the no-ink fallback baseline.
+    static func sharedBaselineY(for runs: [NSAttributedString], in line: CGRect) -> CGFloat {
+        var union: CGRect?
+        for run in runs {
+            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(run), .useGlyphPathBounds)
+            guard ink.height > 0 else { continue }
+            union = union?.union(ink) ?? ink
+        }
+        guard let union else {
+            return line.midY - (runs.first.map { font(of: $0).capHeight / 2 } ?? 0)
+        }
+        return line.midY - (union.minY + union.maxY) / 2
+    }
+
+    /// Per-run baselines aligning every run's ink centre on a fixed centre
+    /// line. Every run centred on the line mid makes all centres coincide
+    /// (digits on icon centres, digit-only segments on the row centre) and
+    /// keeps each run symmetric about the mid, so top and bottom padding
+    /// stay equal at every padding value. Text beside native icons aligns
+    /// the same way: the icon box centres on the line mid.
+    static func baselinesAligningCentres(on centerY: CGFloat, for runs: [NSAttributedString]) -> [CGFloat] {
+        runs.map { run in
+            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(run), .useGlyphPathBounds)
+            return ink.height > 0 ? centerY - ink.midY : centerY
+        }
+    }
+
+    /// Draws one run. Native icons fill the fallback advance, centred like
+    /// text: by their box in the line, so the gaps above and below stay equal.
     private func draw(
         _ run: NSAttributedString,
         x: CGFloat,
         in line: CGRect,
+        baseline: CGFloat,
         controller: GlyphStripPanelController,
         segment: Int,
         index: Int
     ) {
         // Native icon: square image filling the fallback advance, the same
-        // width the measuring path charged, centred on the content with the
-        // `.app` lift so it sits where a font glyph would.
+        // width the measuring path charged, centred in the line.
         if let image = controller.nativeIcon(segment: segment, run: index) {
             let advance = run.size().width
-            let y = controller.contentY(in: line) + (controller.contentHeight - advance) / 2
-                + controller.drawLift(segment: segment, run: index)
+            let y = line.midY - advance / 2
             // Fraction honors style() dimming (0.55 on resting runs).
             let fraction = (run.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor)?.alphaComponent ?? 1.0
             image.draw(in: NSRect(x: x, y: y, width: advance, height: advance), from: NSRect(origin: .zero, size: image.size), operation: .sourceOver, fraction: fraction)
             return
         }
-        let baseline = controller.contentBaselineY(in: line)
-        run.draw(at: NSPoint(
-            x: x,
-            y: baseline - GlyphStripPanelController.glyphDrop + controller.drawLift(segment: segment, run: index)
-        ))
+        // CTLineDraw puts the baseline exactly at y, matching the CT ink
+        // bounds the baselines were computed from. NSAttributedString.draw
+        // origins at the line fragment bottom instead, shifting every run
+        // up by its font descender (SF digits about 3pt, sketchybar 0).
+        if let context = NSGraphicsContext.current?.cgContext {
+            context.textPosition = CGPoint(x: x, y: baseline)
+            CTLineDraw(CTLineCreateWithAttributedString(run), context)
+        } else {
+            run.draw(at: NSPoint(x: x, y: baseline))
+        }
     }
 
     static func font(of run: NSAttributedString) -> NSFont {

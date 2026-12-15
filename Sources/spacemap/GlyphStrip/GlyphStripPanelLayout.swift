@@ -135,12 +135,6 @@ extension GlyphStripPanelController {
 
     var runs: [[NSAttributedString]] { attributedRuns }
 
-    /// Per-run y lift over the shared baseline: `appGlyphLift` for icon-font
-    /// and native-icon runs, zero for index/placeholder/overflow/separator/add.
-    func drawLift(segment offset: Int, run index: Int) -> CGFloat {
-        guard segments.indices.contains(offset), segments[offset].runs.indices.contains(index) else { return 0 }
-        return GlyphStrip.baselineLift(for: segments[offset].runs[index])
-    }
     var hovered: Int? { hoveredSegment }
     var isPositionLocked: Bool {
         let screen = panelScreen() ?? targetScreen()
@@ -201,27 +195,6 @@ extension GlyphStripPanelController {
         let ascender = fonts.map(\.ascender).max() ?? 0
         let descender = fonts.map(\.descender).min() ?? 0
         return ascender - descender
-    }
-
-    /// Tallest ascender across all runs. Pairs with `contentHeight` to place one
-    /// shared baseline, so every segment sits on same line.
-    fileprivate var contentAscender: CGFloat {
-        attributedRuns.flatMap { $0.map { GlyphStripView.font(of: $0).ascender } }.max() ?? 0
-    }
-
-    /// Top of content box centered in `bounds`. Feeds `contentBaselineY(in:)`
-    /// so glyphs center on the same point as the backdrop.
-    func contentY(in bounds: CGRect) -> CGFloat {
-        bounds.minY + (bounds.height - contentHeight) / 2
-    }
-
-    /// Single global baseline for all segments: content box centered in `bounds`,
-    /// offset by tallest ascender. Same y-center as backdrop. `NSView` is
-    /// y-up here (not flipped), so the baseline sits one ascender *below* the
-    /// box top: `contentY + contentHeight - contentAscender`.
-    func contentBaselineY(in bounds: CGRect) -> CGFloat {
-        guard !attributedRuns.isEmpty else { return bounds.minY }
-        return contentY(in: bounds) + contentHeight - contentAscender
     }
 
     /// The theme the strip's colours resolve against: its own `theme` key when

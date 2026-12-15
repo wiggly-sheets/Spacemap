@@ -124,21 +124,6 @@ extension GlyphStrip {
         return Backdrop(rect: rect, cornerRadius: min(cornerRadius, rect.height / 2))
     }
 
-    /// Visual lift for icon-font glyphs. sketchybar-app-font ink sits low in
-    /// its em box next to system-font digits on the same baseline, so `.app`
-    /// and `.nativeIcon` runs draw slightly higher. Every other run draws at
-    /// the shared baseline.
-    static let appGlyphLift: CGFloat = 1.5
-
-    static func baselineLift(for run: Run) -> CGFloat {
-        switch run {
-        case .app, .nativeIcon:
-            return appGlyphLift
-        default:
-            return 0
-        }
-    }
-
     /// Native runs paint an image when resolved, else their fallback glyph.
     static func isNativeIcon(_ run: Run) -> Bool {
         if case .nativeIcon = run { return true }

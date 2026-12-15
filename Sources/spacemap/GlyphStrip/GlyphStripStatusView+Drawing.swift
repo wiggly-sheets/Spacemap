@@ -67,6 +67,22 @@ extension GlyphStripStatusView {
             opacity: 0.3
         )
 
+        // Shared baseline per line frame, as in the floating strip: glyphs
+        // align with each other, union ink centred in the frame.
+        var runsByFrame: [GlyphLineKey: [NSAttributedString]] = [:]
+        for (segmentIndex, runs) in controller.attributedRuns.enumerated() {
+            guard layout.runs.indices.contains(segmentIndex) else { continue }
+            for (runIndex, run) in runs.enumerated() {
+                guard layout.runs[segmentIndex].indices.contains(runIndex),
+                      controller.nativeIcon(segment: segmentIndex, run: runIndex) == nil else { continue }
+                let lineKey = GlyphLineKey(layout.runs[segmentIndex][runIndex].frame)
+                runsByFrame[lineKey, default: []].append(run)
+            }
+        }
+        let baselineByFrame = Dictionary(uniqueKeysWithValues: runsByFrame.map {
+            ($0.key, GlyphStripView.sharedBaselineY(for: $0.value, in: $0.key.rect))
+        })
+
         for (segmentIndex, runs) in controller.attributedRuns.enumerated() {
             guard layout.runs.indices.contains(segmentIndex) else { continue }
             let hoverScale: CGFloat = segmentIndex == hoveredSegment ? 1 + 0.06 * hoverProgress : 1
@@ -80,6 +96,22 @@ extension GlyphStripStatusView {
                 context.translateBy(x: -slot.midX, y: -slot.midY)
             }
             defer { if scaled { context?.restoreGState() } }
+            // Centre-align this segment's runs on the line anchor, as in
+            // the floating strip.
+            var baselineByIndex: [Int: CGFloat] = [:]
+            var indicesByLine: [GlyphLineKey: [Int]] = [:]
+            for (runIndex, _) in runs.enumerated() {
+                guard layout.runs[segmentIndex].indices.contains(runIndex) else { continue }
+                indicesByLine[GlyphLineKey(layout.runs[segmentIndex][runIndex].frame), default: []].append(runIndex)
+            }
+            for (lineKey, indices) in indicesByLine {
+                let textIndices = indices.filter { controller.nativeIcon(segment: segmentIndex, run: $0) == nil }
+                // Centre every run's ink on the line mid, as in the
+                // floating strip: all centres coincide and the gaps above
+                // and below stay equal.
+                let baselines = GlyphStripView.baselinesAligningCentres(on: lineKey.rect.midY, for: textIndices.map { runs[$0] })
+                for (runIndex, baseline) in zip(textIndices, baselines) { baselineByIndex[runIndex] = baseline }
+            }
             for (runIndex, run) in runs.enumerated() {
                 guard layout.runs[segmentIndex].indices.contains(runIndex) else { continue }
                 let frame = layout.runs[segmentIndex][runIndex].frame
@@ -92,8 +124,13 @@ extension GlyphStripStatusView {
                         fraction: 1
                     )
                 } else {
-                    let size = run.size()
-                    run.draw(at: NSPoint(x: frame.minX, y: (bounds.height - size.height) / 2))
+                    let drawBaseline = baselineByIndex[runIndex] ?? baselineByFrame[GlyphLineKey(frame)] ?? frame.midY
+                    if let context = NSGraphicsContext.current?.cgContext {
+                        context.textPosition = CGPoint(x: frame.minX, y: drawBaseline)
+                        CTLineDraw(CTLineCreateWithAttributedString(run), context)
+                    } else {
+                        run.draw(at: NSPoint(x: frame.minX, y: drawBaseline))
+                    }
                 }
             }
         }
