@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         editMenu.addItem(item("Cut", #selector(NSText.cut(_:)), "x"))
         editMenu.addItem(item("Copy", #selector(NSText.copy(_:)), "c"))
         editMenu.addItem(item("Paste", #selector(NSText.paste(_:)), "v"))
-        editMenu.addItem(item("Delete", Selector("delete:"), ""))
+        editMenu.addItem(item("Delete", #selector(NSText.delete(_:)), ""))
         editMenu.addItem(item("Select All", #selector(NSResponder.selectAll(_:)), "a"))
 
         let viewMenu = NSMenu(title: "View")

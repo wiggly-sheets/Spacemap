@@ -55,7 +55,7 @@ struct SettingsGrid: View {
                 Spacer(minLength: 12)
                 SpaceNumberField(value: $maxSpaces)
             }
-            .onChange(of: maxSpaces) { _ in
+            .onChange(of: maxSpaces) { _, _ in
                 maxSpaces = min(max(maxSpaces, SpaceLimits.maximum.lowerBound), SpaceLimits.maximum.upperBound)
                 cols = Self.bestColumns(for: maxSpaces)
                 rows = Self.autoRows(maxSpaces: maxSpaces, cols: cols)
@@ -123,7 +123,7 @@ struct SettingsGrid: View {
                 (title: "Thumbnails", value: .thumbnails),
                 (title: "Simple", value: .simple),
             ])
-            .onChange(of: cellStyle) { style in
+            .onChange(of: cellStyle) { _, style in
                 if style == .thumbnails, SystemPermissions.needsScreenRecordingRequest() {
                     SystemPermissions.requestScreenRecordingOrOpenSettings()
                 }

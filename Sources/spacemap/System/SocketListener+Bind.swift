@@ -33,7 +33,6 @@ extension SocketListener {
         return error != ECONNREFUSED && error != ENOENT && error != ENOTSOCK
     }
 
-    @discardableResult
     func start() {
         guard !isStopped, !didFail else { return }
         guard SpacemapCommand.validatedSocketPath(socketPath) != nil else {
@@ -146,7 +145,6 @@ extension SocketListener {
     /// A live socket means another instance already registered yabai actions
     /// with this nonce: reuse it and never rotate, even if this process has not
     /// rotated yet (two near-simultaneous launches can both pass the guard).
-    @discardableResult
     func scheduleRestart() {
         guard !isStopped, !restartScheduled else { return }
         restartScheduled = true

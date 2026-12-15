@@ -118,7 +118,7 @@ private enum IntentYabai {
 private enum IntentLinks {
     static func open(_ url: String) async {
         guard let url = URL(string: url) else { return }
-        await MainActor.run { NSWorkspace.shared.open(url) }
+        _ = await MainActor.run { NSWorkspace.shared.open(url) }
     }
 
     static func component(_ value: String) -> String {

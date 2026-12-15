@@ -216,7 +216,7 @@ struct SettingsView: View {
                     currentSubsection = active
                 }
             }
-            .onChange(of: scrollToken) { _ in
+            .onChange(of: scrollToken) { _, _ in
                 guard let target = scrollTarget else { return }
                 DispatchQueue.main.async {
                     if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
@@ -234,14 +234,14 @@ struct SettingsView: View {
             }
         }
         .background(Color.clear)
-        .onChange(of: selectedSection) { section in
+        .onChange(of: selectedSection) { _, section in
             draft.flush()
             if section == .advanced { refreshDiagnostics() }
             if section == .spaces { refreshAutoSpaceNames() }
         }
-        .onChange(of: currentSubsection) { storedSubsectionID = $0 ?? "" }
+        .onChange(of: currentSubsection) { _, newSubsection in storedSubsectionID = newSubsection ?? "" }
         .onAppear { restoreSubsectionIfNeeded() }
-        .onChange(of: draft.config.namingMode) { _ in
+        .onChange(of: draft.config.namingMode) { _, _ in
             refreshAutoSpaceNames()
         }
         .onReceive(diagnosticsTimer) { _ in

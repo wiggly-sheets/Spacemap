@@ -18,7 +18,7 @@ struct SpaceActionPicker: View {
                 Text(Self.title(for: action)).tag(action)
             }
         }
-        .onChange(of: selection) { action in
+        .onChange(of: selection) { _, action in
             if action == .previewSpace, SystemPermissions.needsScreenRecordingRequest() {
                 SystemPermissions.requestScreenRecordingOrOpenSettings()
             }

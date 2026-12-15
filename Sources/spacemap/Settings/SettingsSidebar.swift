@@ -121,10 +121,10 @@ struct SettingsSidebar: View {
         .searchFocusedIfAvailable($searchFocused)
         .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         .background(Color.clear)
-        .onChange(of: selectedSection) { section in
+        .onChange(of: selectedSection) { _, section in
             expanded = [section]
         }
-        .onChange(of: currentSubsection) { id in
+        .onChange(of: currentSubsection) { _, id in
             guard let id,
                   let section = SettingsView.SidebarSection.allCases.first(where: {
                       $0.subsections.contains(where: { $0.id == id })

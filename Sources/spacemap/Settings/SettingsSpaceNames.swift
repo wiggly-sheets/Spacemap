@@ -93,7 +93,7 @@ struct SettingsSpaceNames: View {
                                 .disabled(namingMode == .auto)
                                 // Editing the active profile must update the
                                 // names the strip and HUD actually render.
-                                .onChange(of: profiles[index].spaceNames) { names in
+                                .onChange(of: profiles[index].spaceNames) { _, names in
                                     if index == activeProfileIndex {
                                         spaceNameInputs = names
                                     }

@@ -18,7 +18,7 @@ let package = Package(
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             path: "Sources/spacemap",
-            exclude: ["Info.plist"],
+            exclude: ["Info.plist", "ARCHITECTURE.md"],
             resources: [
                 .process("AppIcon.icns"),
                 .process("spacemap.icns"),
@@ -35,7 +35,8 @@ let package = Package(
         .testTarget(
             name: "spacemapTests",
             dependencies: ["spacemap"],
-            path: "Tests/spacemapTests"
+            path: "Tests/spacemapTests",
+            exclude: ["Fixtures/config-golden.toml"]
         )
     ]
 )

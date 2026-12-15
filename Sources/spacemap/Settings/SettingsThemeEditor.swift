@@ -56,7 +56,7 @@ struct SettingsThemeEditor: View {
             }
         }
         .onAppear { load(theme) }
-        .onChange(of: theme) { load($0) }
+        .onChange(of: theme) { _, newTheme in load(newTheme) }
     }
 
     private func label(for key: String) -> String {

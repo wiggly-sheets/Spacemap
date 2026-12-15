@@ -207,6 +207,9 @@ extension ThumbnailCache {
                     )
                 }
 
+                // Snapshot before the hop: a captured var in concurrently
+                // executing code is an error in Swift 6 mode.
+                let capturesSnapshot = captures
                 let applied = await MainActor.run {
                     queue.sync {
                         guard job.generation == refreshGeneration else { return false }
@@ -214,7 +217,7 @@ extension ThumbnailCache {
                         lastCompletedAt = ProcessInfo.processInfo.systemUptime
                         ThumbnailStore.shared.replace(with: images)
                         let empty = effectiveRequests.filter { request in
-                            !captures.keys.contains(request.spaceIndex) && !request.windows.isEmpty
+                            !capturesSnapshot.keys.contains(request.spaceIndex) && !request.windows.isEmpty
                         }
                         if !empty.isEmpty {
                             NSLog(

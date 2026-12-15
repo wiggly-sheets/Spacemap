@@ -214,15 +214,15 @@ struct SettingsGlyphStrip: View {
 
             Section(header: SettingsSectionHeader(title: "Clicks", help: "Destroy Space applies immediately. Window actions use the focused window; Merge moves every window of the clicked space.").settingsAnchor("glyphStrip.clicks")) {
                 actionPicker("Left Click", selection: $glyphStrip.leftClickAction)
-                    .onChange(of: glyphStrip.leftClickAction) { requestPreviewPermissionIfNeeded($0) }
+                    .onChange(of: glyphStrip.leftClickAction) { _, action in requestPreviewPermissionIfNeeded(action) }
                 actionPicker("Right Click", selection: $glyphStrip.rightClickAction)
-                    .onChange(of: glyphStrip.rightClickAction) { requestPreviewPermissionIfNeeded($0) }
+                    .onChange(of: glyphStrip.rightClickAction) { _, action in requestPreviewPermissionIfNeeded(action) }
                 actionPicker("Middle Click", selection: $glyphStrip.middleClickAction)
-                    .onChange(of: glyphStrip.middleClickAction) { requestPreviewPermissionIfNeeded($0) }
+                    .onChange(of: glyphStrip.middleClickAction) { _, action in requestPreviewPermissionIfNeeded(action) }
                 actionPicker("Scroll Up", selection: $glyphStrip.scrollUpAction)
-                    .onChange(of: glyphStrip.scrollUpAction) { requestPreviewPermissionIfNeeded($0) }
+                    .onChange(of: glyphStrip.scrollUpAction) { _, action in requestPreviewPermissionIfNeeded(action) }
                 actionPicker("Scroll Down", selection: $glyphStrip.scrollDownAction)
-                    .onChange(of: glyphStrip.scrollDownAction) { requestPreviewPermissionIfNeeded($0) }
+                    .onChange(of: glyphStrip.scrollDownAction) { _, action in requestPreviewPermissionIfNeeded(action) }
                 HStack(spacing: 12) {
                     SettingsHelpLabel("Preview Size", help: "Scales the floating preview from half to double its usual size.")
                     Spacer(minLength: 12)
@@ -237,7 +237,7 @@ struct SettingsGlyphStrip: View {
             }
         }
         .onAppear { themeStore.reload() }
-        .onChange(of: glyphStrip.displayMode) { mode in
+        .onChange(of: glyphStrip.displayMode) { _, mode in
             // Menu-bar mode has no glass; keep the saved material valid for the
             // picker instead of showing a blank selection.
             if mode == .menuBarItem, glyphStrip.backgroundMaterial == .liquidGlass {
@@ -321,7 +321,7 @@ struct SettingsGlyphStrip: View {
                 Text(Self.label(for: action)).tag(action)
             }
         }
-        .onChange(of: selection.wrappedValue) { action in
+        .onChange(of: selection.wrappedValue) { _, action in
             if action == .previewSpace, SystemPermissions.needsScreenRecordingRequest() {
                 SystemPermissions.requestScreenRecordingOrOpenSettings()
             }

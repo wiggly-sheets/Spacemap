@@ -188,7 +188,7 @@ struct SettingsAppearanceView: View {
                 }
             }
             .onAppear { hudTextColorText = hudTextColor }
-            .onChange(of: hudTextColor) { value in
+            .onChange(of: hudTextColor) { _, value in
                 // The picker, the Theme button, and a reload all land here.
                 if value != hudTextColorText { hudTextColorText = value }
             }

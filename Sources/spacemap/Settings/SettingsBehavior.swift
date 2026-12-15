@@ -115,7 +115,7 @@ if scope == .hud {
                 hotkey: $hotkeyString,
                 coordinator: hotkeyRecorderCoordinator
             )
-                .onChange(of: hotkeyString) { value in
+                .onChange(of: hotkeyString) { _, value in
                     if Self.matches(value, pinnedHotkeyString) {
                         pinnedHotkeyString = "none"
                     }
@@ -128,7 +128,7 @@ if scope == .hud {
                 hotkey: $pinnedHotkeyString,
                 coordinator: hotkeyRecorderCoordinator
             )
-                .onChange(of: pinnedHotkeyString) { value in
+                .onChange(of: pinnedHotkeyString) { _, value in
                     if Self.matches(value, hotkeyString) {
                         hotkeyString = "none"
                     }
@@ -141,7 +141,7 @@ if scope == .hud {
                 hotkey: $glyphStripHotkeyString,
                 coordinator: hotkeyRecorderCoordinator
             )
-                .onChange(of: glyphStripHotkeyString) { value in
+                .onChange(of: glyphStripHotkeyString) { _, value in
                     if Self.matches(value, hotkeyString) {
                         hotkeyString = "none"
                     }
