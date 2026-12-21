@@ -389,10 +389,8 @@ final class GlyphStripView: NSView {
             }
             for (lineKey, indices) in indicesByLine {
                 let textIndices = indices.filter { controller.nativeIcon(segment: offset, run: $0) == nil }
-                // Centre every run's ink on the line mid. Run centres then
-                // coincide (digits on icon centres, digit-only segments on
-                // the row centre), and each run stays symmetric about the
-                // mid, so the strip's top and bottom padding stay equal.
+                // Centre every run's ink on the line mid, including each
+                // app glyph, so icons and numbers share the same centre.
                 // Native icons centre their box on the same mid.
                 let baselines = Self.baselinesAligningCentres(on: lineKey.rect.midY, for: textIndices.map { runs[$0] })
                 for (index, baseline) in zip(textIndices, baselines) { baselineByIndex[index] = baseline }
@@ -435,53 +433,6 @@ final class GlyphStripView: NSView {
         let progress = min(max(elapsed / 0.18, 0), 1)
         let eased = 1 - pow(1 - progress, 3)
         return 0.9 + 0.1 * eased
-    }
-
-    /// Pen x that centres the run's **ink**, not its advance box. App-font
-    /// glyphs carry asymmetric side bearings, so centring by advance leaves the
-    /// visible glyph off-centre under its space number. Native icons fill their
-    /// advance box exactly and keep the plain advance centring.
-    static func inkCenteredX(for run: NSAttributedString, in line: CGRect) -> CGFloat {
-        let lineRef = CTLineCreateWithAttributedString(run)
-        let ink = CTLineGetBoundsWithOptions(lineRef, .useGlyphPathBounds)
-        guard ink.width > 0 else { return line.midX - run.size().width / 2 }
-        return line.midX - ink.midX
-    }
-
-    /// Anchor baseline for `line`, chosen so the union of the runs' ink
-    /// is centred in `line`. Centring the union ink — not the line box —
-    /// keeps the visible gaps above the tallest glyph and below the lowest
-    /// glyph equal. Padding insets `line` symmetrically, so that equality
-    /// holds at every padding value. Drawing every run on this one baseline
-    /// still misaligns centres inside a segment: app-font ink extends below
-    /// the baseline where digit ink ends at it, so digits sit high against
-    /// their icons. The draw paths therefore centre each run's ink on the
-    /// line mid via `baselinesAligningCentres(on:for:)`; this anchor stays
-    /// only as the no-ink fallback baseline.
-    static func sharedBaselineY(for runs: [NSAttributedString], in line: CGRect) -> CGFloat {
-        var union: CGRect?
-        for run in runs {
-            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(run), .useGlyphPathBounds)
-            guard ink.height > 0 else { continue }
-            union = union?.union(ink) ?? ink
-        }
-        guard let union else {
-            return line.midY - (runs.first.map { font(of: $0).capHeight / 2 } ?? 0)
-        }
-        return line.midY - (union.minY + union.maxY) / 2
-    }
-
-    /// Per-run baselines aligning every run's ink centre on a fixed centre
-    /// line. Every run centred on the line mid makes all centres coincide
-    /// (digits on icon centres, digit-only segments on the row centre) and
-    /// keeps each run symmetric about the mid, so top and bottom padding
-    /// stay equal at every padding value. Text beside native icons aligns
-    /// the same way: the icon box centres on the line mid.
-    static func baselinesAligningCentres(on centerY: CGFloat, for runs: [NSAttributedString]) -> [CGFloat] {
-        runs.map { run in
-            let ink = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(run), .useGlyphPathBounds)
-            return ink.height > 0 ? centerY - ink.midY : centerY
-        }
     }
 
     /// Draws one run. Native icons fill the fallback advance, centred like

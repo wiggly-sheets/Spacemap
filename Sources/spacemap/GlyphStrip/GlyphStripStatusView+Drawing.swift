@@ -107,8 +107,7 @@ extension GlyphStripStatusView {
             for (lineKey, indices) in indicesByLine {
                 let textIndices = indices.filter { controller.nativeIcon(segment: segmentIndex, run: $0) == nil }
                 // Centre every run's ink on the line mid, as in the
-                // floating strip: all centres coincide and the gaps above
-                // and below stay equal.
+                // floating strip.
                 let baselines = GlyphStripView.baselinesAligningCentres(on: lineKey.rect.midY, for: textIndices.map { runs[$0] })
                 for (runIndex, baseline) in zip(textIndices, baselines) { baselineByIndex[runIndex] = baseline }
             }

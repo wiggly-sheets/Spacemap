@@ -137,9 +137,7 @@ final class GlyphStripDrawingTests: GlyphStripTestCase {
             NSAttributedString(string: "+", attributes: [.font: NSFont.boldSystemFont(ofSize: 13)]),
             NSAttributedString(string: "|", attributes: [.font: NSFont.systemFont(ofSize: 11)]),
         ]
-        let inks = runs.map {
-            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString($0), .useGlyphPathBounds)
-        }
+        let inks = runs.map { GlyphStripView.inkBounds(for: $0) }
         let union = inks.reduce(CGRect.null) { $0.union($1) }
         let panel = CGRect(x: 0, y: 0, width: 200, height: 120)
         for padding: CGFloat in [0, 4, 12, 40] {
@@ -171,15 +169,40 @@ final class GlyphStripDrawingTests: GlyphStripTestCase {
             NSAttributedString(string: "8", attributes: [.font: NSFont.systemFont(ofSize: 11)]),
             NSAttributedString(string: "+", attributes: [.font: NSFont.boldSystemFont(ofSize: 13)]),
         ]
-        let inks = runs.map {
-            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString($0), .useGlyphPathBounds)
-        }
+        let inks = runs.map { GlyphStripView.inkBounds(for: $0) }
         for centreY: CGFloat in [0, 12.5, 60] {
             let baselines = GlyphStripView.baselinesAligningCentres(on: centreY, for: runs)
             XCTAssertEqual(baselines.count, runs.count)
             for (baseline, ink) in zip(baselines, inks) {
                 XCTAssertEqual(baseline + ink.midY, centreY, accuracy: 0.001,
                     "centreY \(centreY): ink centre should land on the centre line")
+            }
+        }
+    }
+
+    /// App-font glyphs differ in ink height (BBEdit tall, Search short).
+    /// Each must centre its own ink on the line, so every icon and number
+    /// shares one vertical centre instead of the tallest glyph pushing the
+    /// rest down.
+    func testAppGlyphRunsCentreTheirOwnInkOnTheLine() throws {
+        guard let appFont = AppGlyphFont.load(), let face = appFont.face(size: 13) else {
+            throw XCTSkip("sketchybar-app-font is not installed")
+        }
+        let runs = ["BBEdit", "Bloom", "Search"].map {
+            NSAttributedString(string: appFont.glyph(forApp: $0), attributes: [.font: face])
+        }
+        let inks = runs.map { GlyphStripView.inkBounds(for: $0) }
+        XCTAssertGreaterThan(inks[0].height, inks[2].height + 1,
+            "test needs glyphs with different ink heights")
+        XCTAssertGreaterThan(inks[2].minY, 0.1,
+            "Search sits entirely above the baseline; its ink bounds must not be clamped to 0")
+        XCTAssertLessThan(inks[0].height, 14,
+            "BBEdit stray specks must not inflate its ink height")
+        for centreY: CGFloat in [0, 12.5, 60] {
+            let baselines = GlyphStripView.baselinesAligningCentres(on: centreY, for: runs)
+            for (baseline, ink) in zip(baselines, inks) {
+                XCTAssertEqual(baseline + ink.midY, centreY, accuracy: 0.001,
+                    "centreY \(centreY): app glyph ink centre should land on the centre line")
             }
         }
     }
