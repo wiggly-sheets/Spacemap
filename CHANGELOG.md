@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-22
+
 ### Added
 
 - The GitHub Pages site is now a product page: feature tour, glass and theme notes, install steps and FAQ, illustrated with HUD screenshots.
