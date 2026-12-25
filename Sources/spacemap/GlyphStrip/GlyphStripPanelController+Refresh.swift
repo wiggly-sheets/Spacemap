@@ -20,6 +20,7 @@ extension GlyphStripPanelController {
             AppGlyphFont.invalidateCache()
         }
         self.config = config
+        renderSpacePadding = config.glyphStrip.spacePadding
         cachedLayout = nil
         cachedStatusLayout = nil
         // The coordinator cancels any in-flight fetch when its config changes.
@@ -256,6 +257,7 @@ extension GlyphStripPanelController {
         let baseIndex = CGFloat(strip.indexSize)
         let baseIconSpacing = CGFloat(strip.iconSpacing)
         let baseIndexPadding = CGFloat(strip.indexPadding)
+        let baseSpacePadding = CGFloat(strip.spacePadding)
         let baseHoverPadding = CGFloat(strip.hoverPadding)
         for _ in 0..<6 {
             let length = stripLength
@@ -267,6 +269,7 @@ extension GlyphStripPanelController {
             fitted.indexSize = max(baseIndex * scale, 8)
             fitted.iconSpacing = baseIconSpacing * scale
             fitted.indexPadding = baseIndexPadding * scale
+            fitted.spacePadding = baseSpacePadding * scale
             fitted.hoverPadding = baseHoverPadding * scale
             rebuildRuns(strip: fitted, options: options)
         }
@@ -276,7 +279,7 @@ extension GlyphStripPanelController {
     var stripLength: CGFloat {
         let glyphs = isVerticalLayout
             ? verticalTotalHeight
-            : segmentWidths.reduce(0, +)
+            : horizontalGlyphWidth
         let padding = isVerticalLayout
             ? CGFloat(config.glyphStrip.resolvedVerticalPadding) * 2
             : CGFloat(config.glyphStrip.resolvedHorizontalPadding) * 2
@@ -286,6 +289,7 @@ extension GlyphStripPanelController {
     func rebuildRuns(strip: GlyphStripConfig, options: GlyphStrip.Options) {
         let theme = themeStore.named(effectiveThemeName)
         renderOptions = options
+        renderSpacePadding = strip.spacePadding
         cachedLayout = nil
         cachedStatusLayout = nil
 

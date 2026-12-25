@@ -192,7 +192,7 @@ extension GlyphStripPanelController {
                 ? CGFloat(config.glyphStrip.resolvedVerticalPadding) * 2
                 : 0
             return CGSize(
-                width: max(segmentWidths.reduce(0, +) + horizontal, 1),
+                width: max(horizontalGlyphWidth + horizontal, 1),
                 height: rowHeight + vertical
             )
         }

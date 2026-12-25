@@ -60,6 +60,7 @@ class SettingsTestCase: XCTestCase {
         strip.hoverCornerRadius = 7.5
         strip.iconSpacing = 3.5
         strip.indexPadding = 2.5
+        strip.spacePadding = 5.5
         strip.showDisplaySeparators = false
         strip.showAddSpaceButton = false
         strip.showPlaceholders = false

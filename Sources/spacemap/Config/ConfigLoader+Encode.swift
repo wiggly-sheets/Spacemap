@@ -92,6 +92,7 @@ extension ConfigLoader {
             "displayMode = \(tomlString(glyphStrip.displayMode.rawValue))",
             "iconSpacing = \(glyphStrip.iconSpacing)",
             "indexPadding = \(glyphStrip.indexPadding)",
+            "spacePadding = \(glyphStrip.spacePadding)",
             "hoverPadding = \(glyphStrip.hoverPadding)",
             "hoverCornerRadius = \(glyphStrip.hoverCornerRadius)",
             "showDisplaySeparators = \(glyphStrip.showDisplaySeparators)",

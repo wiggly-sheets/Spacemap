@@ -165,6 +165,8 @@ struct GlyphStripConfig: Equatable {
     var verticalPadding: Double = 4
     var iconSpacing: Double = 3
     var indexPadding: Double = 6
+    /// Total gap between one space segment's end and the next segment's start.
+    var spacePadding: Double = 4
     var showDisplaySeparators: Bool = true
     var showAddSpaceButton: Bool = true
     var showPlaceholders: Bool = true
@@ -286,6 +288,7 @@ struct GlyphStripConfig: Equatable {
         copy.verticalPadding = min(max(verticalPadding, 0), 40)
         copy.iconSpacing = min(max(iconSpacing, 0), 20)
         copy.indexPadding = min(max(indexPadding, 0), 20)
+        copy.spacePadding = min(max(spacePadding, 0), 20)
         copy.customX = min(max(customX, 0), 1)
         copy.customY = min(max(customY, 0), 1)
         copy.plainCustomX = min(max(plainCustomX, 0), 1)

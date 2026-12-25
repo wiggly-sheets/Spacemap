@@ -90,5 +90,26 @@ final class GlyphStripSpacingTests: GlyphStripTestCase {
         let config = decodeGlyphStrip("[glyphStrip]\nenabled = true")
         XCTAssertEqual(config?.iconSpacing, 3)
         XCTAssertEqual(config?.indexPadding, 6)
+        XCTAssertEqual(config?.spacePadding, 4)
+    }
+
+    func testSpacePaddingIsClampedAtTheModelBoundary() {
+        XCTAssertEqual(
+            decodeGlyphStrip("[glyphStrip]\nspacePadding = 900.0")?.clamped().spacePadding,
+            20
+        )
+        XCTAssertEqual(
+            decodeGlyphStrip("[glyphStrip]\nspacePadding = -4.0")?.clamped().spacePadding,
+            0
+        )
+    }
+
+    func testHorizontalSlotsGapSitsBetweenSegments() {
+        let content = CGRect(x: 10, y: 0, width: 120, height: 24)
+        let slots = GlyphStrip.horizontalSlots(widths: [20, 30, 10], in: content, gap: 6)
+        XCTAssertEqual(slots.map(\.minX), [10, 36, 72])
+        XCTAssertEqual(slots.map(\.width), [20, 30, 10])
+        let adjacent = GlyphStrip.horizontalSlots(widths: [20, 30], in: content)
+        XCTAssertEqual(adjacent.map(\.minX), [10, 30])
     }
 }

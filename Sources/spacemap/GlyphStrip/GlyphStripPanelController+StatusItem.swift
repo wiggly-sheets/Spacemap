@@ -41,7 +41,7 @@ extension GlyphStripPanelController {
         guard config.glyphStrip.displayMode == .menuBarItem else { return }
         let horizontal = CGFloat(config.glyphStrip.resolvedHorizontalPadding) * 2
         let width = min(
-            max(segmentWidths.reduce(0, +) + horizontal, 1),
+            max(horizontalGlyphWidth + horizontal, 1),
             ScreenContext.screenFrame(on: NSScreen.main).width * 0.8
         )
         // Reassigning the length makes the menu bar relayout the whole item.

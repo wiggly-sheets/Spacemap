@@ -141,6 +141,7 @@ struct SettingsGlyphStrip: View {
                 stepper("Space Number Size", value: $glyphStrip.indexSize, range: 6...24, step: 1)
                 stepper("Icon Spacing", value: $glyphStrip.iconSpacing, range: 0...20, step: 0.5)
                 stepper("Index Padding", value: $glyphStrip.indexPadding, range: 0...20, step: 0.5, help: "Icon Spacing separates icons and stacked lines. Index Padding separates a space's number from its first icon.")
+                stepper("Space Padding", value: $glyphStrip.spacePadding, range: 0...20, step: 0.5, help: "Gap between one space's last glyph and the next space's first glyph.")
                 stepper("Maximum Length", value: $glyphStrip.autoResizeMaxLength, range: 0...2000, step: 25, help: "Shrinks glyphs to fit this length. 0 lets the strip grow at the configured sizes.")
                 settingsToggle("Highlight Current Space", isOn: $glyphStrip.highlightCurrentSpace, help: "Colours come from the \(effectiveThemeName.capitalized) theme: focused for the current space, + and hover; text elsewhere.")
 

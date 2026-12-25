@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Glyph strip `spacePadding` (default 4, 0–20): gap between one space segment's last glyph and the next segment's first glyph. Settings > Glyph Strip > Space Padding sets it.
+
 ## [2.5.0] - 2026-12-22
 
 ### Added

@@ -18,11 +18,15 @@ extension GlyphStrip {
     /// One slot per segment across `content`, each `widths[index]` wide and as
     /// tall as the content box. Used by both surfaces: the panel insets its
     /// content box, the status item centres the same slots in its button.
-    static func horizontalSlots(widths: [CGFloat], in content: CGRect) -> [CGRect] {
+    static func horizontalSlots(
+        widths: [CGFloat],
+        in content: CGRect,
+        gap: CGFloat = 0
+    ) -> [CGRect] {
         var x = content.minX
         return widths.map { width in
             let slot = CGRect(x: x, y: content.minY, width: width, height: content.height)
-            x += width
+            x += width + gap
             return slot
         }
     }

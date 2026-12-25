@@ -223,6 +223,7 @@ enum TOMLConfigDecoder {
         }
         if let value = number(table["iconSpacing"]) { config.iconSpacing = value }
         if let value = number(table["indexPadding"]) { config.indexPadding = value }
+        if let value = number(table["spacePadding"]) { config.spacePadding = value }
         if let value = number(table["hoverPadding"]) { config.hoverPadding = value }
         if let value = number(table["hoverCornerRadius"]) { config.hoverCornerRadius = value }
         if let value = table["showDisplaySeparators"] as? Bool { config.showDisplaySeparators = value }

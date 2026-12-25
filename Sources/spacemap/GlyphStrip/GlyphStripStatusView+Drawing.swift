@@ -141,7 +141,8 @@ extension GlyphStripStatusView {
         guard let slot = layout.slot(index) else { return nil }
         // Equal inset on every edge: glyph metrics make an ink-tight rect read
         // lopsided once the menu bar crops it, so the slot is the reference.
-        let inset = max(GlyphStripPanelController.segmentPadding - (controller?.hoverPadding ?? 0), 0)
+        let stripInset = controller?.horizontalSegmentInset ?? GlyphStripPanelController.segmentPadding
+        let inset = max(stripInset - (controller?.hoverPadding ?? 0), 0)
         let rect = slot.insetBy(dx: inset, dy: inset).intersection(bounds)
         return rect.width > 0 && rect.height > 0 ? rect : nil
     }

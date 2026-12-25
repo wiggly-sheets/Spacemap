@@ -109,6 +109,8 @@ final class GlyphStripPanelController: NSObject {
     /// Measured advance of each run, parallel to `attributedRuns`.
     var runAdvances: [[CGFloat]] = []
     var segmentWidths: [CGFloat] = []
+    /// Space padding used by the current render; auto-resize updates it.
+    var renderSpacePadding: Double = GlyphStripConfig.default.spacePadding
     var lastPaintedSegments: [GlyphStrip.Segment]?
     /// Segment options the current `segments` were built with, so a config edit
     /// between renders cannot remap drag payloads onto runs it did not build.

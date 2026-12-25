@@ -184,7 +184,10 @@ extension GlyphStripPanelController {
         }
         return GlyphStrip.hoverFill(
             // `dy: 0` keeps the full row height visible to the run-height clamp.
-            segmentRect: segmentRect(index)?.insetBy(dx: Self.segmentPadding, dy: 0),
+            segmentRect: segmentRect(index)?.insetBy(
+                dx: isVerticalLayout ? Self.segmentPadding : horizontalSegmentInset,
+                dy: 0
+            ),
             runHeight: runHeight(forSegment: index),
             padding: hoverPadding,
             cornerRadius: hoverCornerRadius,

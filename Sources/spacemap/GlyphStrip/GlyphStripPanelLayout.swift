@@ -24,7 +24,7 @@ extension GlyphStripPanelController {
             } else if isVerticalLayout {
                 input.placement = .centered
             } else {
-                input.placement = .inline(inset: Self.segmentPadding)
+                input.placement = .inline(inset: horizontalSegmentInset)
             }
         }
         return GlyphStrip.layout(
@@ -60,14 +60,18 @@ extension GlyphStripPanelController {
     private func slots(in bounds: CGRect, statusItem: Bool) -> [CGRect] {
         guard !bounds.isEmpty, !segmentWidths.isEmpty else { return [] }
         if statusItem {
-            let total = segmentWidths.reduce(0, +)
+            let total = horizontalGlyphWidth
             let content = CGRect(
                 x: max((bounds.width - total) / 2, 0),
                 y: 0,
                 width: total,
                 height: bounds.height
             )
-            return GlyphStrip.horizontalSlots(widths: segmentWidths, in: content)
+            return GlyphStrip.horizontalSlots(
+                widths: horizontalSegmentWidths,
+                in: content,
+                gap: horizontalInterSegmentGap
+            )
         }
         let content = contentBounds(in: bounds)
         if isVerticalLayout {
@@ -82,7 +86,11 @@ extension GlyphStripPanelController {
             }
             return GlyphStrip.verticalSlots(heights: heights, in: content)
         }
-        return GlyphStrip.horizontalSlots(widths: segmentWidths, in: content)
+        return GlyphStrip.horizontalSlots(
+            widths: horizontalSegmentWidths,
+            in: content,
+            gap: horizontalInterSegmentGap
+        )
     }
 
     /// Measured advance of every run. The status item shrinks a resolved native
@@ -308,6 +316,31 @@ extension GlyphStripPanelController {
     }
 
     static var horizontalPadding: CGFloat { segmentPadding }
+
+    /// A horizontal slot's inset inside its segment width. Splits `spacePadding`
+    /// evenly between the two adjoining segments until it reaches the built-in
+    /// `segmentPadding`; any excess becomes the gap between slots.
+    var horizontalSegmentInset: CGFloat {
+        min(Self.segmentPadding, CGFloat(renderSpacePadding) / 2)
+    }
+
+    /// Gap between adjacent horizontal slots, after both inner insets.
+    var horizontalInterSegmentGap: CGFloat {
+        max(CGFloat(renderSpacePadding) - 2 * horizontalSegmentInset, 0)
+    }
+
+    /// Segment widths for horizontal placement, matching `spacePadding`.
+    var horizontalSegmentWidths: [CGFloat] {
+        let delta = (horizontalSegmentInset - Self.segmentPadding) * 2
+        return segmentWidths.map { max($0 + delta, 0) }
+    }
+
+    /// Total drawn width of the horizontal segments, gap included.
+    var horizontalGlyphWidth: CGFloat {
+        let total = horizontalSegmentWidths.reduce(0, +)
+        let gaps = horizontalInterSegmentGap * CGFloat(max(horizontalSegmentWidths.count - 1, 0))
+        return total + gaps
+    }
 
     private static var didLogUnresolvedFace = false
 

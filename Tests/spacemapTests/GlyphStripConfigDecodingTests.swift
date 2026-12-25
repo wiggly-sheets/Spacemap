@@ -381,6 +381,7 @@ final class GlyphStripConfigDecodingTests: GlyphStripTestCase {
         original.hoverPadding = 2.5
         original.hoverCornerRadius = 7.5
         original.iconSpacing = 3.5
+        original.spacePadding = 5.5
         original.showDisplaySeparators = false
         original.showAddSpaceButton = false
         original.showPlaceholders = false

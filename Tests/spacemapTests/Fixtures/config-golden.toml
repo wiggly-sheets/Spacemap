@@ -204,6 +204,7 @@ horizontalPadding = 4.0
 displayMode = "floating"
 iconSpacing = 3.0
 indexPadding = 6.0
+spacePadding = 4.0
 hoverPadding = 1.0
 hoverCornerRadius = 4.0
 showDisplaySeparators = true
