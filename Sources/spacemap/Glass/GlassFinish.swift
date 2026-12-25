@@ -11,13 +11,14 @@ struct GlassFinish: Identifiable, Equatable {
 }
 
 enum GlassFinishes {
-    /// Neutral finish used by new configs.
-    static let defaultIndex = 0
-
-    /// Tinted configs start on the first finish that actually shows the tint:
-    /// most variants swallow the accent, so a neutral default would look untinted.
+    /// Neutral finish per style. Tinted uses the first finish that actually
+    /// shows the accent; Clear and Regular each use a finish from their own list.
     static func defaultIndex(for style: HUDGlassStyle) -> Int {
-        style == .tinted ? 2 : 0
+        switch style {
+        case .clear: return 11
+        case .regular: return 0
+        case .tinted: return 2
+        }
     }
 
     /// Variants measured to paint the accent over the desktop.
@@ -29,13 +30,16 @@ enum GlassFinishes {
         tintBearing.contains(index) ? index : defaultIndex(for: .tinted)
     }
 
-    /// Clear and Regular share one set: the same `_variant` index reads as the
-    /// same translucency family on either material.
-    private static let material: [GlassFinish] = [
+    /// Regular's frosted finishes.
+    private static let regular: [GlassFinish] = [
         GlassFinish(index: 0, name: "Frosted"),
         GlassFinish(index: 2, name: "Milky"),
         GlassFinish(index: 4, name: "Smoked"),
         GlassFinish(index: 6, name: "Opal"),
+    ]
+
+    /// Clear's translucent finishes.
+    private static let clear: [GlassFinish] = [
         GlassFinish(index: 11, name: "Prism"),
         GlassFinish(index: 12, name: "Sheer"),
         GlassFinish(index: 14, name: "Crystal"),
@@ -52,7 +56,11 @@ enum GlassFinishes {
     ]
 
     static func all(for style: HUDGlassStyle) -> [GlassFinish] {
-        style == .tinted ? tinted : material
+        switch style {
+        case .clear: return clear
+        case .regular: return regular
+        case .tinted: return tinted
+        }
     }
 
     static func isCurated(_ index: Int, style: HUDGlassStyle) -> Bool {

@@ -47,15 +47,15 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `uiScale` / `iconScale` | Double | 0.5 / 0.5 | 0.0–1.0 | HUD scale (effective: 0.5×–4.0×) / icon size (effective: 0.2×–1.0×) |
 | `theme` / `themeLight` / `themeDark` / `mode` | String | `default` / `""` / `""` / `auto` | theme names / `light‖dark‖auto` | Color theme, per-appearance overrides, and appearance mode |
 | `backgroundAlpha` | Double | 0.3 | 0.0–1.0 | Shared HUD opacity, used only when `matchBackgroundOpacity` is true; otherwise the per-style opacities apply |
-| `backgroundStyle` | String | `glass` | `glass‖solid` | HUD background style |
+| `backgroundStyle` | String | `glass` | `glass‖solid` | HUD background style; solid adapts to light/dark appearance while keeping theme hue |
 | `glassStyle` | String | `regular` | `clear‖regular‖tinted` | Glass sub-type; only read when `backgroundStyle` is `glass` |
-| `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | Int | 0 / 0 / 0 | 0...21 | Private glass finish per style; Settings lists the named finishes from `GlassFinishes.all(for:)` (tinted has its own list) |
+| `glassClearVariant` / `glassRegularVariant` / `glassTintedVariant` | Int | 11 / 0 / 2 | 0...21 | Private glass finish per style; Settings lists the named finishes from `GlassFinishes.all(for:)` (each style has its own list) |
 | `glassTintStrength` | String | `full` | `light‖medium‖full` | Accent alpha multiplier for tinted glass |
 | `glassTintedMaterial` | String | `clear` | `clear‖regular` | Material under the tint; no visible difference on macOS 27 |
 | `spacesMatchBackground` | Bool | true | — | Clear cells over the panel material |
-| `spacesBackgroundStyle` | String | `glass` | `none‖solid‖glass` | Per-cell fill when not matching |
+| `spacesBackgroundStyle` | String | `glass` | `none‖solid‖glass` | Per-cell fill when not matching; solid adapts to light/dark appearance |
 | `spacesGlassStyle` | String | `clear` | `clear‖regular‖tinted` | Cell glass sub-type |
-| `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | Int | 11 / 5 / 2 | 0...21 | Cell glass finish per style |
+| `spacesGlassClearVariant` / `spacesGlassRegularVariant` / `spacesGlassTintedVariant` | Int | 11 / 0 / 2 | 0...21 | Cell glass finish per style |
 | `spacesGlassTintedMaterial` | String | `clear` | `clear‖regular` | Cell tinted material; no visible difference |
 | `spacesGlassTintStrength` | String | `full` | `light‖medium‖full` | Accent alpha multiplier for tinted cells |
 | `spacesOpacity` / `spacesCornerRadius` | Double | 0.5 / 4 | 0...1 / 0...60 | Cell fill opacity and radius |
@@ -97,7 +97,7 @@ Technical deep-dive, debugging, and configuration details for contributors.
 | `spaceDropMode` | `SpaceDropMode` | `content` | — | Space drag action: swap contents or move spaces |
 | `spaceDragFocus` | `DragFocusMode` | `stay` | — | Focus after rearranging spaces |
 | `windowDragFocus` | `DragFocusMode` | `destination` | — | Focus after moving an app icon |
-| `hudAnimationsEnabled` / `hudAnimationStyle` / `hudAnimationSpeed` | Bool / String / String | true / `natural` / `regular` | `natural‖springy‖fast`; `regular‖fast‖veryFast‖slow‖verySlow` | HUD fade and cell-change motion; speed scales the duration; off is instant |
+| `hudAnimationsEnabled` / `hudAnimationStyle` / `hudAnimationSpeed` / `hudSpaceTransition` | Bool / String / String / String | true / `natural` / `regular` / `fade` | `natural‖springy‖fast`; `regular‖fast‖veryFast‖slow‖verySlow`; `fade‖slide‖none` | HUD fade and cell-change motion; speed scales the duration; space transition moves the focused border between cells; off is instant |
 | `hudSearchMode` | String | `smart` | `spaces‖windows‖smart‖off` | What typed letters match inside search. Settings shows a Search master switch with Space Names and Windows and Apps beneath it; both on is Smart, where a unique space name wins over a window list; Search off hides them and the search key does nothing. `/` starts search; bare letters stay command keys |
 | `hudSwipeLaunch` | String | `off` | `off‖modifier` | Trackpad launch: a horizontal swipe with the modifier held opens or closes the HUD |
 | `hudSwipeModifier` | String | `option` | `command‖fn‖option‖control‖shift` | Modifier required by `hudSwipeLaunch` |

@@ -438,6 +438,32 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(ThemeStore.normalizedName("Atom_One_Dark"), "atom one dark")
         XCTAssertEqual(ThemeStore.normalizedName("DEFAULT"), "default")
     }
+
+    func testSolidColourAdaptsToMismatchedAppearanceAndKeepsMatchingColours() {
+        XCTAssertEqual(AppTheme.adaptedSolidHex(0xf2f2f7, isDark: false), 0xf2f2f7)
+        XCTAssertEqual(AppTheme.adaptedSolidHex(0x1a1b26, isDark: true), 0x1a1b26)
+
+        let dark = AppTheme.adaptedSolidHex(0xf2f2f7, isDark: true)
+        XCTAssertNotEqual(dark, 0xf2f2f7)
+        let darkR = Double((dark >> 16) & 0xFF) / 255
+        let darkG = Double((dark >> 8) & 0xFF) / 255
+        let darkB = Double(dark & 0xFF) / 255
+        XCTAssertLessThan(max(darkR, darkG, darkB), 0.25)
+
+        let light = AppTheme.adaptedSolidHex(0x1a1b26, isDark: false)
+        XCTAssertNotEqual(light, 0x1a1b26)
+        let lightR = Double((light >> 16) & 0xFF) / 255
+        let lightG = Double((light >> 8) & 0xFF) / 255
+        let lightB = Double(light & 0xFF) / 255
+        XCTAssertGreaterThan(max(lightR, lightG, lightB), 0.85)
+
+        let red = AppTheme.adaptedSolidHex(0xe53935, isDark: true)
+        let redR = (red >> 16) & 0xFF
+        let redG = (red >> 8) & 0xFF
+        let redB = red & 0xFF
+        XCTAssertGreaterThan(redR, redG)
+        XCTAssertGreaterThan(redR, redB)
+    }
 }
 
 extension XCTestCase {

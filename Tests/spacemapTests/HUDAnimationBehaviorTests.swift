@@ -11,6 +11,11 @@ final class HUDAnimationBehaviorTests: XCTestCase {
         XCTAssertLessThan(style.duration(speed: .slow), style.duration(speed: .verySlow))
     }
 
+    func testSpaceTransitionOffersFadeSlideAndNone() {
+        XCTAssertEqual(HUDSpaceTransition.allCases, [.fade, .slide, .none])
+        XCTAssertEqual(HUDSpaceTransition.allCases.map(\.label), ["Fade", "Slide", "None"])
+    }
+
     func testOnlyScalingEntrancesScaleTheContent() {
         XCTAssertEqual(HUDEntranceStyle.scale.contentScale, 0.85)
         XCTAssertEqual(HUDEntranceStyle.grow.contentScale, 0.55)

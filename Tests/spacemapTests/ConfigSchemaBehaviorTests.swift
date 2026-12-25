@@ -57,7 +57,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertTrue(defaults.spacesMatchBackground)
         XCTAssertEqual(defaults.spacesBackgroundStyle, .glass)
         XCTAssertEqual(defaults.spacesGlassStyle, .clear)
-        XCTAssertEqual(defaults.spacesGlassClearVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(defaults.spacesGlassClearVariant, GlassFinishes.defaultIndex(for: .clear))
         XCTAssertEqual(defaults.spacesOpacity, 0.5)
         XCTAssertEqual(defaults.spacesCornerRadius, 4)
 
@@ -190,6 +190,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
             "windowDragFocus = \"destination\"\n",
             "hudAnimationStyle = \"natural\"\n",
             "hudAnimationSpeed = \"regular\"\n",
+            "hudSpaceTransition = \"fade\"\n",
             "hudSearchMode = \"smart\"\n",
             "hudSwipeLaunch = \"off\"\n",
             "hudSwipeModifier = \"option\"\n",
@@ -212,6 +213,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertEqual(config.windowDragFocus, SpacemapConfig.default.windowDragFocus)
         XCTAssertEqual(config.hudAnimationStyle, SpacemapConfig.default.hudAnimationStyle)
         XCTAssertEqual(config.hudAnimationSpeed, SpacemapConfig.default.hudAnimationSpeed)
+        XCTAssertEqual(config.hudSpaceTransition, SpacemapConfig.default.hudSpaceTransition)
         XCTAssertEqual(config.hudSearchMode, SpacemapConfig.default.hudSearchMode)
         XCTAssertEqual(config.hudSwipeLaunch, SpacemapConfig.default.hudSwipeLaunch)
         XCTAssertEqual(config.hudSwipeModifier, SpacemapConfig.default.hudSwipeModifier)
@@ -230,6 +232,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         var config = SpacemapConfig.default
         config.hudAnimationStyle = .springy
         config.hudAnimationSpeed = .verySlow
+        config.hudSpaceTransition = .slide
         config.hudSearchMode = .windows
         config.hudSwipeLaunch = .modifier
         config.hudSwipeModifier = .control
@@ -256,6 +259,7 @@ final class ConfigSchemaBehaviorTests: ConfigSchemaTestCase {
         XCTAssertFalse(needsRepair)
         XCTAssertEqual(reread.hudAnimationStyle, .springy)
         XCTAssertEqual(reread.hudAnimationSpeed, .verySlow)
+        XCTAssertEqual(reread.hudSpaceTransition, .slide)
         XCTAssertEqual(reread.hudSearchMode, .windows)
         XCTAssertEqual(reread.hudSwipeLaunch, .modifier)
         XCTAssertEqual(reread.hudSwipeModifier, .control)

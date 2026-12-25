@@ -190,6 +190,7 @@ extension HUDDisplay {
                && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
                ? currentConfig.hudAnimationStyle.animation(speed: currentConfig.hudAnimationSpeed)
                : nil,
+           focusedSpaceTransition: currentConfig.hudSpaceTransition,
            onSpaceDrop: onSpaceDrop,
            onWindowDrop: onWindowDrop,
            onDragActive: onDragActive,

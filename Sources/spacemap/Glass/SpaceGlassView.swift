@@ -12,13 +12,16 @@ enum CellSpaceBackground: Equatable {
 extension CellSpaceBackground {
     /// The cell background the `spaces*` keys describe. Every cell style reads
     /// this, so thumbnails honour the same glass keys as rects, hybrid and icons.
-    static func from(config: SpacemapConfig, resolvedTheme: AppTheme) -> CellSpaceBackground {
+    static func from(config: SpacemapConfig, resolvedTheme: AppTheme, isDark: Bool = false) -> CellSpaceBackground {
         guard !config.spacesMatchBackground else { return .theme }
         switch config.spacesBackgroundStyle {
         case .none:
             return .none
         case .solid:
-            return .solid(Color(hex: resolvedTheme.cellBg), config.spacesOpacity)
+            return .solid(
+                Color(hex: AppTheme.adaptedSolidHex(resolvedTheme.cellBg, isDark: isDark)),
+                config.spacesOpacity
+            )
         case .glass:
             let style = config.spacesGlassStyle
             let variant = style == .clear

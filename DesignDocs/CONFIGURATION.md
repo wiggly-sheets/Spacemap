@@ -25,10 +25,10 @@ themeLight = ""            # theme in the light slot (Light mode, Auto in light)
 themeDark = ""             # theme in the dark slot (Dark mode, Auto in dark); empty follows theme
 uiScale = 0.5
 backgroundAlpha = 0.3       # shared opacity when matchBackgroundOpacity is on
-backgroundStyle = "glass"   # glass, solid
+backgroundStyle = "glass"   # glass, solid; solid adapts to light/dark appearance
 glassStyle = "regular"      # clear | regular | tinted (glass only)
-glassClearVariant = 0       # named finish; Clear/Regular: 0 Frosted, 2 Milky, 4 Smoked,
-glassRegularVariant = 0     # 6 Opal, 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
+glassClearVariant = 11      # Clear: 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
+glassRegularVariant = 0     # Regular: 0 Frosted, 2 Milky, 4 Smoked, 6 Opal
 glassTintedVariant = 2      # Tinted: 9 Wash, 2 Vivid, 6 Deep, 4 Muted
 glassTintStrength = "full"  # light | medium | full
 glassTintedMaterial = "clear"   # kept for compatibility; clear and regular look the same
@@ -36,11 +36,11 @@ glassClearOpacity = 0.15    # per-style opacity; used unless matching
 glassRegularOpacity = 0.3
 glassTintedOpacity = 0.3
 spacesMatchBackground = true    # false gives cells their own layer
-spacesBackgroundStyle = "glass" # none | solid | glass
+spacesBackgroundStyle = "glass" # none | solid | glass; solid adapts to appearance
 spacesGlassStyle = "clear"      # clear | regular | tinted
 spacesOpacity = 0.5
 spacesCornerRadius = 4
-solidOpacity = 1.0          # solid fill, no blur
+solidOpacity = 1.0          # solid fill, no blur; follows light/dark appearance
 matchBackgroundOpacity = false  # true = all styles share backgroundAlpha
 hudShadow = true
 
@@ -102,8 +102,8 @@ indexSize = 11.0                  # space-number point size, clamped 6...24
 highlightCurrentSpace = true
 backgroundMaterial = "none"       # none (Transparent) | solid | liquidGlass
 glassStyle = "regular"            # liquidGlass only: clear | regular | tinted
-glassClearVariant = 0             # named finish; Clear/Regular: 0 Frosted, 2 Milky, 4 Smoked,
-glassRegularVariant = 0           # 6 Opal, 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
+glassClearVariant = 11            # Clear: 11 Prism, 12 Sheer, 14 Crystal, 15 Hairline
+glassRegularVariant = 0           # Regular: 0 Frosted, 2 Milky, 4 Smoked, 6 Opal
 glassTintedVariant = 2            # Tinted: 9 Wash, 2 Vivid, 6 Deep, 4 Muted
 glassTintStrength = "full"        # light | medium | full
 glassTintedMaterial = "clear"     # kept for compatibility; clear and regular look the same
@@ -175,7 +175,7 @@ theme = ""                        # follow main HUD theme; or a theme name
 | `[spacePins]` | one quoted app name per line, mapped to a space number 1-32. Values above 16 pass macOS's limit, so yabai uses an undocumented API that a macOS update can break. Spacemap adds these as runtime yabai rules and re-adds them after a yabai restart; `.yabairc` is never edited |
 | `[spaceTemplates]` | one quoted template name per line, each an inline table with a `layout` (`bsp`, `stack`, `float`), optional `hotkey` in `[hudKeys]` syntax, and optional `pins` list of app names. Applying a template sets the focused space's layout and pins those apps there |
 | `[appearance]` | `theme`, `themeLight`, `themeDark`, `mode`, `backgroundAlpha`, `backgroundStyle`, `glassStyle`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintStrength`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `matchBackgroundOpacity`, `hudShadow`, `hudCornerRadius`, `hudFontName`, `hudFontSize`, `hudTextColor`, `spacesMatchBackground`, `spacesBackgroundStyle`, `spacesGlassStyle`, `spacesGlassClearVariant`, `spacesGlassRegularVariant`, `spacesGlassTintedVariant`, `spacesGlassTintedMaterial`, `spacesGlassTintStrength`, `spacesOpacity`, `spacesCornerRadius`, `uiScale`, `iconScale` |
-| `[behavior]` | `autoHideTimeout`, `jumpToSpaceEnabled`, `fuzzySpaceJumpEnabled`, `focusSpaceOnWindowDrop`, `focusSpaceOnWindowDropModifier`, `showHUDOnSpaceChange`, `showHUDInteractionFeedback`, `spaceDropMode`, `spaceDragFocus`, `windowDragFocus`, `hudAnimationsEnabled`, `hudAnimationStyle`, `hudAnimationSpeed`, `hudSearchMode`, `hudSwipeLaunch`, `hudSwipeModifier`, `hudSwipeInverted`, `hudSwipeSensitivity`, `hudCreatesMissingSpaces`, `hudLeftClickAction`, `hudRightClickAction`, `hudMiddleClickAction`, `gridGrowsPastMaxSpaces`, `searchAutoHideTimeout`, `hudEntranceStyle`, `showBSPLayoutBadge`, `showStackLayoutBadge`, `showFloatLayoutBadge`, `showThumbnailWallpaper`, `presence`, `updateMode`, `glyphStripHotkey` (session-only strip toggle, default unbound) |
+| `[behavior]` | `autoHideTimeout`, `jumpToSpaceEnabled`, `fuzzySpaceJumpEnabled`, `focusSpaceOnWindowDrop`, `focusSpaceOnWindowDropModifier`, `showHUDOnSpaceChange`, `showHUDInteractionFeedback`, `spaceDropMode`, `spaceDragFocus`, `windowDragFocus`, `hudAnimationsEnabled`, `hudAnimationStyle`, `hudAnimationSpeed`, `hudSpaceTransition`, `hudSearchMode`, `hudSwipeLaunch`, `hudSwipeModifier`, `hudSwipeInverted`, `hudSwipeSensitivity`, `hudCreatesMissingSpaces`, `hudLeftClickAction`, `hudRightClickAction`, `hudMiddleClickAction`, `gridGrowsPastMaxSpaces`, `searchAutoHideTimeout`, `hudEntranceStyle`, `showBSPLayoutBadge`, `showStackLayoutBadge`, `showFloatLayoutBadge`, `showThumbnailWallpaper`, `presence`, `updateMode`, `glyphStripHotkey` (session-only strip toggle, default unbound) |
 | `[behavior.hudPosition]` | `kind` (`center`, `top`, `bottom`, `custom`); custom adds `x`/`y` (0...1 spare-width/height fractions) and an optional `screen` display identity, written by dragging the HUD |
 | `[hudKeys]` | one key per HUD action (`left`, `right`, `up`, `down`, `first`, `last`, `recent`, `close`, `newSpace`, `newSpaceAndFocus`, `deleteSpace`, `layoutBSP`, `layoutStack`, `layoutFloat`, `cycleLayout`, `moveSpaceBack`, `moveSpaceForward`, `previousSpace`, `nextSpace`), each a list of hotkeys; an empty list leaves the action unbound |
 | `[glyphStrip]` | `enabled`, `theme`, `showSpaceNumbers`, `spaceLabelStyle`, `showLayoutSuffix`, `showAppIcons`, `dedupeAppsPerSpace`, `maxIconsPerSpace`, `iconSize`, `indexSize`, `iconSpacing`, `indexPadding`, `spacePadding`, `highlightCurrentSpace`, `backgroundMaterial`, `glassStyle`, `matchHUDAppearance`, `backgroundOpacity`, `matchBackgroundOpacity`, `glassClearVariant`, `glassRegularVariant`, `glassTintedVariant`, `glassTintedMaterial`, `glassClearOpacity`, `glassRegularOpacity`, `glassTintedOpacity`, `solidOpacity`, `cornerRadius`, `margin`, `plainMargin`, `padding`, `lockPadding`, `horizontalPadding`, `displayMode`, `hoverPadding`, `hoverCornerRadius`, `showDisplaySeparators`, `showAddSpaceButton`, `showPlaceholders`, `leftClickAction`, `rightClickAction`, `middleClickAction`, `scrollUpAction`, `scrollDownAction`, `previewScale`, `position`, `plainPosition`, `orientation`, `verticalLayout`, `customX`, `customY`, `customScreen`, `plainCustomX`, `plainCustomY`, `plainCustomScreen`, `lockPosition`, `borderEnabled` |

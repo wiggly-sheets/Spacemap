@@ -16,7 +16,11 @@ extension GlyphStrip {
     /// `text`, `cellBg`) — there are no per-element colour keys any more.
     static func color(for name: String, theme: AppTheme) -> NSColor? {
         guard name != noColor, let hex = theme.value(for: name) else { return nil }
-        return NSColor(
+        return color(hex: hex)
+    }
+
+    static func color(hex: UInt32) -> NSColor {
+        NSColor(
             srgbRed: CGFloat((hex >> 16) & 0xff) / 255,
             green: CGFloat((hex >> 8) & 0xff) / 255,
             blue: CGFloat(hex & 0xff) / 255,

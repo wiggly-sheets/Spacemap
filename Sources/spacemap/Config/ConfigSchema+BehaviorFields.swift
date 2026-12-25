@@ -112,6 +112,12 @@ extension ConfigSchema {
             encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
         ).erased,
         Field(
+            key: "hudSpaceTransition", section: "behavior",
+            keyPath: \.hudSpaceTransition,
+            decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },
+            encode: { ConfigLoader.tomlString($0.rawValue) }, repair: .silentDefault
+        ).erased,
+        Field(
             key: "hudLeftClickAction", section: "behavior",
             keyPath: \.hudLeftClickAction,
             decode: { ($0 as? String).flatMap { TOMLConfigDecoder.parsedEnum(from: $0) } },

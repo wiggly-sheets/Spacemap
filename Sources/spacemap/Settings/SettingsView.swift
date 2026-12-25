@@ -284,6 +284,7 @@ struct SettingsView: View {
             hudAnimationsEnabled: draft.binding(\.hudAnimationsEnabled),
             hudAnimationStyle: draft.binding(\.hudAnimationStyle),
             hudAnimationSpeed: draft.binding(\.hudAnimationSpeed),
+            hudSpaceTransition: draft.binding(\.hudSpaceTransition),
             hudSearchMode: draft.binding(\.hudSearchMode),
             hudSwipeLaunch: draft.binding(\.hudSwipeLaunch),
             hudSwipeModifier: draft.binding(\.hudSwipeModifier),

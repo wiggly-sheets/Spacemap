@@ -17,6 +17,7 @@ struct GridView: View {
     let noticeState: HUDNoticeState
     /// `nil` means animations are off.
     let hudAnimation: Animation?
+    let focusedSpaceTransition: HUDSpaceTransition
     /// Captured once by the caller, so the theme and the dark variants
     /// resolve from the same appearance read.
     let isDark: Bool
@@ -72,7 +73,7 @@ struct GridView: View {
                           cornerRadius: CGFloat(state.config.hudCornerRadius),
                           alpha: state.config.effectiveBackgroundOpacity(for: state.config.backgroundStyle),
                           isDarkMode: isDark,
-                          themeColor: Color(hex: resolvedTheme.background),
+                          themeColor: Color(hex: AppTheme.adaptedSolidHex(resolvedTheme.background, isDark: isDark)),
                           tintColor: Color(hex: resolvedTheme.focused)
                               .opacity(Double(state.config.glassTintStrength.alpha)),
                           glassTintedMaterial: state.config.glassTintedMaterial,
@@ -81,6 +82,9 @@ struct GridView: View {
         .overlay(alignment: .topLeading) {
             displayBoundaryOverlay
         }
+        .overlay(alignment: .topLeading) {
+            focusedSlideOverlay
+        }
         .overlay {
             HUDNumberOverlay(state: numberState, theme: resolvedTheme, fontName: state.config.hudFontName, overrideColor: hudTextOverride)
         }
@@ -88,7 +92,7 @@ struct GridView: View {
             HUDNoticeOverlay(state: noticeState, theme: resolvedTheme, fontName: state.config.hudFontName, overrideColor: hudTextOverride)
                 .padding(.bottom, effectivePadding)
         }
-        .animation(hudAnimation, value: state.focusedIndex)
+        .animation(focusedSpaceTransition == .fade ? hudAnimation : nil, value: state.focusedIndex)
         .animation(hudAnimation, value: state.spaces.count)
     }
     
@@ -156,6 +160,28 @@ struct GridView: View {
         .allowsHitTesting(false)
     }
     
+    @ViewBuilder
+    private var focusedSlideOverlay: some View {
+        if focusedSpaceTransition == .slide,
+           let focusedIndex = state.focusedIndex,
+           let position = visibleSpaceIndices.firstIndex(of: focusedIndex) {
+            let columns = max(1, state.config.cols)
+            let row = position / columns
+            let column = position % columns
+            let slotWidth = effectiveCellWidth + effectiveGap
+            let slotHeight = effectiveCellHeight + effectiveGap
+            RoundedRectangle(cornerRadius: cellCornerRadius)
+                .strokeBorder(Color(hex: resolvedTheme.focused), lineWidth: CellView.CellBorder.emphasized)
+                .frame(width: effectiveCellWidth, height: effectiveCellHeight)
+                .offset(
+                    x: effectivePadding + CGFloat(column) * slotWidth,
+                    y: effectivePadding + CGFloat(row) * slotHeight
+                )
+                .animation(focusedSpaceTransition == .slide ? hudAnimation : nil, value: state.focusedIndex)
+                .allowsHitTesting(false)
+        }
+    }
+
     private func makeCell(for spaceIndex: Int, row: Int) -> some View {
         let cellSpaceIndex = spaceIndex
         let cellSpaceLabel = spaceLabel(for: spaceIndex)
@@ -181,6 +207,7 @@ struct GridView: View {
                 )
             } ?? "",
             isFocused: cellIsFocused,
+            drawsFocusBorder: focusedSpaceTransition != .slide,
             isDropTarget: cellIsDropTarget,
             isActive: cellIsActive,
             isSearchDimmed: cellIsSearchDimmed,
@@ -227,7 +254,11 @@ struct GridView: View {
     }
 
     private var spaceBackground: CellSpaceBackground {
-        CellSpaceBackground.from(config: state.config, resolvedTheme: resolvedTheme)
+        CellSpaceBackground.from(config: state.config, resolvedTheme: resolvedTheme, isDark: isDark)
+    }
+
+    private var cellCornerRadius: CGFloat {
+        spaceBackground == .theme ? 4 : CGFloat(state.config.spacesCornerRadius)
     }
 
     private var effectiveScale: CGFloat { GridLayout.effectiveScale(for: uiScale) }
@@ -255,6 +286,7 @@ struct GridView: View {
         spaceIndices: [Int]? = nil,
         usesNativeGlass: Bool = false,
         hudAnimation: Animation? = .easeInOut(duration: 0.32),
+        focusedSpaceTransition: HUDSpaceTransition = .fade,
         onSpaceDrop: ((Int, NSPoint) -> Void)? = nil,
         onWindowDrop: (([Int], Int, NSPoint) -> Void)? = nil,
         onDragActive: ((Bool) -> Void)? = nil,
@@ -266,6 +298,7 @@ struct GridView: View {
         self._numberState = ObservedObject(wrappedValue: numberState)
         self.noticeState = noticeState
         self.hudAnimation = hudAnimation
+        self.focusedSpaceTransition = focusedSpaceTransition
         self.usesNativeGlass = usesNativeGlass
         self.onSpaceDrop = onSpaceDrop
         self.onWindowDrop = onWindowDrop

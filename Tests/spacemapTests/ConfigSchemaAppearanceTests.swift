@@ -70,8 +70,8 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
 
     func testPerStyleGlassVariantsClampAndRoundTrip() throws {
         let defaults = SpacemapConfig.default
-        XCTAssertEqual(defaults.glassClearVariant, GlassFinishes.defaultIndex)
-        XCTAssertEqual(defaults.glassRegularVariant, GlassFinishes.defaultIndex)
+        XCTAssertEqual(defaults.glassClearVariant, GlassFinishes.defaultIndex(for: .clear))
+        XCTAssertEqual(defaults.glassRegularVariant, GlassFinishes.defaultIndex(for: .regular))
         XCTAssertEqual(defaults.glassTintedVariant, GlassFinishes.defaultIndex(for: .tinted))
 
         var config = SpacemapConfig.default
@@ -146,18 +146,21 @@ final class ConfigSchemaAppearanceTests: ConfigSchemaTestCase {
         XCTAssertTrue(SpacemapConfig.default.hudAnimationsEnabled)
         XCTAssertEqual(SpacemapConfig.default.hudAnimationStyle, .natural)
         XCTAssertEqual(SpacemapConfig.default.hudEntranceStyle, .fade)
+        XCTAssertEqual(SpacemapConfig.default.hudSpaceTransition, .fade)
         XCTAssertTrue(SpacemapConfig.default.showHUDInteractionFeedback)
 
         var config = SpacemapConfig.default
         XCTAssertEqual(config.showHUDInteractionFeedback, true)
         config.hudAnimationsEnabled = false
         config.hudAnimationStyle = .springy
+        config.hudSpaceTransition = .slide
         config.hudEntranceStyle = .slideFromLeft
         config.showHUDInteractionFeedback = false
         config.showThumbnailWallpaper = true
         let reread = try decoded(written(config)).config
         XCTAssertFalse(reread.hudAnimationsEnabled)
         XCTAssertEqual(reread.hudAnimationStyle, .springy)
+        XCTAssertEqual(reread.hudSpaceTransition, .slide)
         XCTAssertEqual(reread.hudEntranceStyle, .slideFromLeft)
         XCTAssertFalse(reread.showHUDInteractionFeedback)
         XCTAssertTrue(reread.showThumbnailWallpaper)

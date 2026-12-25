@@ -61,6 +61,18 @@ final class CellViewBackgroundTests: CellViewGridViewTestCase {
         )
     }
 
+    func testDarkSolidSpacesBackgroundAdaptsTheThemeCellColour() {
+        var config = SpacemapConfig.default
+        config.spacesMatchBackground = false
+        config.spacesBackgroundStyle = .solid
+        config.spacesOpacity = 0.75
+
+        XCTAssertEqual(
+            CellSpaceBackground.from(config: config, resolvedTheme: .default, isDark: true),
+            .solid(Color(hex: AppTheme.adaptedSolidHex(AppTheme.default.cellBg, isDark: true)), 0.75)
+        )
+    }
+
     func testNoneSpacesBackgroundDrawsNoCellFill() {
         var config = SpacemapConfig.default
         config.spacesMatchBackground = false

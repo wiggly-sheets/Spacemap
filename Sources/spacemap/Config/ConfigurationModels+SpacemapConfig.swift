@@ -97,8 +97,8 @@ struct SpacemapConfig: Equatable {
     /// Glass sub-type, only read when `backgroundStyle == .glass`.
     var glassStyle: HUDGlassStyle = .regular
     /// Private `NSGlassEffectView._variant` finish per glass style, 0...21.
-    var glassClearVariant: Int = GlassFinishes.defaultIndex
-    var glassRegularVariant: Int = GlassFinishes.defaultIndex
+    var glassClearVariant: Int = GlassFinishes.defaultIndex(for: .clear)
+    var glassRegularVariant: Int = GlassFinishes.defaultIndex(for: .regular)
     var glassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     /// Material tinted glass draws over. Kept for config compatibility; on
     /// macOS 27 clear and regular render the same under a tint.
@@ -114,8 +114,8 @@ struct SpacemapConfig: Equatable {
     var spacesMatchBackground: Bool = true
     var spacesBackgroundStyle: SpacesBackgroundStyle = .glass
     var spacesGlassStyle: HUDGlassStyle = .clear
-    var spacesGlassClearVariant: Int = GlassFinishes.defaultIndex
-    var spacesGlassRegularVariant: Int = GlassFinishes.defaultIndex
+    var spacesGlassClearVariant: Int = GlassFinishes.defaultIndex(for: .clear)
+    var spacesGlassRegularVariant: Int = GlassFinishes.defaultIndex(for: .regular)
     var spacesGlassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     var spacesGlassTintedMaterial: HUDGlassMaterial = .clear
     var spacesGlassTintStrength: HUDTintStrength = .full
@@ -191,6 +191,8 @@ struct SpacemapConfig: Equatable {
     var hudAnimationsEnabled: Bool = true
     var hudAnimationStyle: HUDAnimationStyle = .natural
     var hudAnimationSpeed: HUDAnimationSpeed = .regular
+    /// How the focus ring moves when switching spaces: fade, slide, or none.
+    var hudSpaceTransition: HUDSpaceTransition = .fade
     /// What typed letters match: space names, window titles, or both.
     /// What clicking a space cell runs. Right and middle default to nothing.
     var hudLeftClickAction: GlyphStripAction = .focusSpace
@@ -277,6 +279,7 @@ struct SpacemapConfig: Equatable {
         hudAnimationsEnabled: true,
         hudAnimationStyle: .natural,
         hudAnimationSpeed: .regular,
+        hudSpaceTransition: .fade,
         hudLeftClickAction: .focusSpace, hudRightClickAction: .none, hudMiddleClickAction: .none,
         hudSearchMode: .smart,
         hudSwipeLaunch: .off,

@@ -13,6 +13,7 @@ struct CellView: View {
     let spaceName: String?
     let spaceLayoutBadge: String
     let isFocused: Bool
+    let drawsFocusBorder: Bool
     let isDropTarget: Bool
     let isActive: Bool
     /// Typed entry matched another space, so this cell recedes.
@@ -73,6 +74,7 @@ init(spaceIndex: Int,
             spaceName: String? = nil,
             spaceLayoutBadge: String = "",
             isFocused: Bool,
+            drawsFocusBorder: Bool = true,
             isDropTarget: Bool,
             isActive: Bool,
              isSearchDimmed: Bool = false,
@@ -109,6 +111,7 @@ init(spaceIndex: Int,
         self.spaceName = spaceName
         self.spaceLayoutBadge = spaceLayoutBadge
         self.isFocused = isFocused
+        self.drawsFocusBorder = drawsFocusBorder
         self.isDropTarget = isDropTarget
         self.isActive = isActive
         self.isSearchDimmed = isSearchDimmed

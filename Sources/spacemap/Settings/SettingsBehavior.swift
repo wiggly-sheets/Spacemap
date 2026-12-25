@@ -27,6 +27,7 @@ struct SettingsBehavior: View {
     @Binding var hudAnimationsEnabled: Bool
     @Binding var hudAnimationStyle: HUDAnimationStyle
     @Binding var hudAnimationSpeed: HUDAnimationSpeed
+    @Binding var hudSpaceTransition: HUDSpaceTransition
     @Binding var hudSearchMode: HUDSearchMode
     @Binding var hudSwipeLaunch: HUDSwipeLaunch
     @Binding var hudSwipeModifier: WindowDropFocusModifier
@@ -238,7 +239,7 @@ if scope == .hud {
     }
 
     private var animationSection: some View {
-        Section(header: SettingsSectionHeader(title: "Animations", help: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.\nNatural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.\nStretches or shortens every HUD animation. Regular is the reference length.").settingsAnchor("behavior.animations")) {
+        Section(header: SettingsSectionHeader(title: "Animations", help: "How the HUD arrives and leaves: slide from a screen edge, or scale, grow and contract from 85%, 55% and 120%.\nNatural is a calm ease. Springy overshoots and bounces back. Snappy is a quick ease out.\nStretches or shortens every HUD animation. Regular is the reference length.\nSpace Transition controls how focus moving between spaces looks: fade, slide or none.").settingsAnchor("behavior.animations")) {
             settingsToggle("HUD Animations", isOn: $hudAnimationsEnabled, help: "Animates the HUD fade, highlights and add/delete changes. Off makes them instant.")
             if hudAnimationsEnabled {
                 Picker("Entrance", selection: $hudEntranceStyle) {
@@ -258,6 +259,13 @@ if scope == .hud {
                 Picker("Speed", selection: $hudAnimationSpeed) {
                     ForEach(HUDAnimationSpeed.allCases) { speed in
                         Text(speed.label).tag(speed)
+                    }
+                }
+                .pickerStyle(.menu)
+
+                Picker("Space Transition", selection: $hudSpaceTransition) {
+                    ForEach(HUDSpaceTransition.allCases) { transition in
+                        Text(transition.label).tag(transition)
                     }
                 }
                 .pickerStyle(.menu)

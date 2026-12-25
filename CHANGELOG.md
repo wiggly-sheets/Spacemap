@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Glyph strip `spacePadding` (default 4, 0–20): gap between one space segment's last glyph and the next segment's first glyph. Settings > Glyph Strip > Space Padding sets it.
+- `[behavior] hudSpaceTransition` (default `fade`): choose how the HUD changes focused space: `fade` crossfades, `slide` moves the focus ring between cells, and `none` changes instantly. Settings > HUD > Animations > Space Transition sets it; the existing animation toggle still turns all HUD motion off.
+
+### Changed
+
+- Solid HUD, space-cell and glyph-strip fills now follow the app's light or dark appearance while keeping the theme's hue, so a light theme no longer paints a bright white surface in dark mode. Glass and theme colours are unchanged.
+- Glass finishes are now split by material style instead of shared. Clear offers Prism (11), Sheer (12), Crystal (14), Hairline (15) and defaults to Prism. Regular offers Frosted (0), Milky (2), Smoked (4), Opal (6) and defaults to Frosted. Tinted keeps Wash (9), Vivid (2), Deep (6), Muted (4) and defaults to Vivid. Saved finish numbers outside a style's list still apply as Custom.
 
 ## [2.5.0] - 2026-12-22
 

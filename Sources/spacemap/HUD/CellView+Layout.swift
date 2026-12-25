@@ -83,7 +83,7 @@ extension CellView {
     var borderColor: Color {
         let t = resolvedTheme
         if isDropTarget { return Color(hex: t.dropTarget) }
-        if isFocused { return Color(hex: t.focused) }
+        if showsFocusBorder { return Color(hex: t.focused) }
         if !spaceExists { return Color(hex: t.text).opacity(isDarkMode ? 0.7 : 0.75) }
         if isDarkMode { return Color(hex: t.text).opacity(CellOpacity.borderDark) }
         return Color(hex: 0x999999).opacity(CellOpacity.borderLight)
@@ -91,13 +91,15 @@ extension CellView {
 
     /// Dashes mark a space that yabai has not created. Focus and drop targets
     /// keep a solid emphasized outline so the selection still reads first.
+    var showsFocusBorder: Bool { isFocused && drawsFocusBorder }
+
     var borderDash: [CGFloat] {
         guard !spaceExists, !isFocused, !isDropTarget else { return [] }
         return [4, 3]
     }
 
     var borderWidth: CGFloat {
-        if isDropTarget || isFocused { return CellBorder.emphasized }
+        if isDropTarget || showsFocusBorder { return CellBorder.emphasized }
         // A missing space needs to read at a glance, not disappear at 0.5 pt.
         return spaceExists ? CellBorder.normal : 1
     }

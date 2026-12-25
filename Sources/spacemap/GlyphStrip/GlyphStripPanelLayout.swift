@@ -216,8 +216,10 @@ extension GlyphStripPanelController {
     /// uses that role); otherwise the strip's own `cellBg`.
     var solidColor: NSColor {
         let role = config.glyphStrip.matchHUDAppearance ? "background" : "cellBg"
-        return GlyphStrip.color(for: role, theme: themeStore.named(effectiveThemeName))
-            ?? .windowBackgroundColor
+        let theme = themeStore.named(effectiveThemeName)
+        guard let hex = theme.value(for: role) else { return .windowBackgroundColor }
+        let isDark = config.mode.usesDark(systemDark: ThemeMode.systemAppearanceIsDark)
+        return GlyphStrip.color(hex: AppTheme.adaptedSolidHex(hex, isDark: isDark))
     }
 
     /// The glass layer only exists for `.liquidGlass`.

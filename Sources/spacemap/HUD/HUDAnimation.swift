@@ -73,6 +73,23 @@ enum HUDAnimationSpeed: String, CaseIterable, Identifiable, Equatable {
     }
 }
 
+/// How focus moves between spaces in the HUD.
+enum HUDSpaceTransition: String, CaseIterable, Identifiable, Equatable {
+    case fade
+    case slide
+    case none
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .fade: return "Fade"
+        case .slide: return "Slide"
+        case .none: return "None"
+        }
+    }
+}
+
 /// How the HUD panel arrives and leaves. Kept separate from timing so a fast
 /// fade and a slow slide can share the same motion scale.
 enum HUDEntranceStyle: String, CaseIterable, Identifiable, Equatable {

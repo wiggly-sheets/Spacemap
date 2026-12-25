@@ -14,11 +14,15 @@ final class GlassFinishTests: XCTestCase {
         }
     }
 
-    func testTintedUsesItsOwnNames() {
+    func testStylesHaveTheirOwnFinishLists() {
+        XCTAssertEqual(Set(GlassFinishes.all(for: .clear).map(\.index)), [11, 12, 14, 15])
+        XCTAssertEqual(Set(GlassFinishes.all(for: .regular).map(\.index)), [0, 2, 4, 6])
         XCTAssertEqual(GlassFinishes.name(for: 2, style: .tinted), "Vivid")
-        XCTAssertEqual(GlassFinishes.name(for: 0, style: .clear), "Frosted")
+        XCTAssertEqual(GlassFinishes.name(for: 0, style: .regular), "Frosted")
         XCTAssertEqual(GlassFinishes.name(for: 6, style: .tinted), "Deep")
         XCTAssertEqual(GlassFinishes.name(for: 12, style: .clear), "Sheer")
+        XCTAssertFalse(GlassFinishes.isCurated(0, style: .clear))
+        XCTAssertFalse(GlassFinishes.isCurated(11, style: .regular))
         XCTAssertFalse(GlassFinishes.isCurated(12, style: .tinted))
     }
 
@@ -29,7 +33,8 @@ final class GlassFinishTests: XCTestCase {
         XCTAssertFalse(GlassFinishes.isCurated(11, style: .tinted))
         XCTAssertFalse(GlassFinishes.isCurated(15, style: .tinted))
         XCTAssertEqual(GlassFinishes.defaultIndex(for: .tinted), 2)
-        XCTAssertEqual(GlassFinishes.defaultIndex(for: .clear), 0)
+        XCTAssertEqual(GlassFinishes.defaultIndex(for: .clear), 11)
+        XCTAssertEqual(GlassFinishes.defaultIndex(for: .regular), 0)
     }
 
     func testTintedVariantNeverFallsBackToUntintedGlass() {

@@ -85,6 +85,61 @@ struct AppTheme: Equatable {
         }
     }
 
+    /// Solid surfaces follow the active light or dark appearance while keeping
+    /// the theme's hue. Surfaces already on the right side of the appearance
+    /// keep their exact theme colour.
+    static func adaptedSolidHex(_ hex: UInt32, isDark: Bool) -> UInt32 {
+        let r = Double((hex >> 16) & 0xFF) / 255
+        let g = Double((hex >> 8) & 0xFF) / 255
+        let b = Double(hex & 0xFF) / 255
+        let maxC = max(r, g, b)
+        let minC = min(r, g, b)
+        let delta = maxC - minC
+        let saturation = maxC == 0 ? 0 : delta / maxC
+
+        let target: Double?
+        if isDark {
+            target = maxC > 0.45 ? 0.16 : nil
+        } else {
+            target = maxC < 0.55 ? 0.93 : nil
+        }
+        guard let target else { return hex }
+
+        let hue: Double
+        if delta == 0 {
+            hue = 0
+        } else if maxC == r {
+            hue = ((g - b) / delta).truncatingRemainder(dividingBy: 6) / 6
+        } else if maxC == g {
+            hue = ((b - r) / delta + 2) / 6
+        } else {
+            hue = ((r - g) / delta + 4) / 6
+        }
+        let normalizedHue = hue < 0 ? hue + 1 : hue
+        return hsbHex(hue: normalizedHue, saturation: saturation, brightness: target)
+    }
+
+    private static func hsbHex(hue: Double, saturation: Double, brightness: Double) -> UInt32 {
+        let h = (hue - floor(hue)) * 6
+        let sector = Int(floor(h)) % 6
+        let f = h - floor(h)
+        let p = brightness * (1 - saturation)
+        let q = brightness * (1 - saturation * f)
+        let t = brightness * (1 - saturation * (1 - f))
+        let rgb: (Double, Double, Double)
+        switch sector {
+        case 0: rgb = (brightness, t, p)
+        case 1: rgb = (q, brightness, p)
+        case 2: rgb = (p, brightness, t)
+        case 3: rgb = (p, q, brightness)
+        case 4: rgb = (t, p, brightness)
+        default: rgb = (brightness, p, q)
+        }
+        return UInt32((rgb.0 * 255).rounded()) << 16
+            | UInt32((rgb.1 * 255).rounded()) << 8
+            | UInt32((rgb.2 * 255).rounded())
+    }
+
     static let `default` = AppTheme(
         background: 0xf2f2f7, focused: 0x007aff, text: 0x333333,
         dropTarget: 0x007aff, cellBg: 0xe5e5ea, cellBgFocused: 0xd1d1d6,

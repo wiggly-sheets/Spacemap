@@ -138,8 +138,8 @@ struct GlyphStripConfig: Equatable {
     var highlightCurrentSpace: Bool = true
     var backgroundMaterial: GlyphStripBackgroundMaterial = .none
     var glassStyle: HUDGlassStyle = .regular
-    var glassClearVariant: Int = GlassFinishes.defaultIndex
-    var glassRegularVariant: Int = GlassFinishes.defaultIndex
+    var glassClearVariant: Int = GlassFinishes.defaultIndex(for: .clear)
+    var glassRegularVariant: Int = GlassFinishes.defaultIndex(for: .regular)
     var glassTintedVariant: Int = GlassFinishes.defaultIndex(for: .tinted)
     var glassTintedMaterial: HUDGlassMaterial = .clear
     var matchHUDAppearance: Bool = false
