@@ -208,6 +208,15 @@ struct SettingsGlyphStrip: View {
                 }
             }
 
+            if !glyphStrip.matchHUDAppearance {
+                SettingsThemeEditor(
+                    theme: stripThemeBinding,
+                    themeStore: themeStore,
+                    anchor: "glyphStrip.themeEditor",
+                    fields: GlyphStrip.themeColorNames
+                )
+            }
+
             Section(header: SettingsSectionHeader(title: "Hover Highlight").settingsAnchor("glyphStrip.hover")) {
                 stepper("Hover Padding", value: $glyphStrip.hoverPadding, range: 0...12, step: 0.5)
                 stepper("Hover Corner Radius", value: $glyphStrip.hoverCornerRadius, range: 0...20, step: 0.5, help: "The highlight is the hovered glyph box plus Hover Padding, not the menu bar height.")
@@ -245,6 +254,14 @@ struct SettingsGlyphStrip: View {
                 glyphStrip.backgroundMaterial = .solid
             }
         }
+    }
+
+    /// Editor reads the painted strip theme and saves into the strip's own slot.
+    private var stripThemeBinding: Binding<String> {
+        Binding(
+            get: { effectiveThemeName },
+            set: { glyphStrip.theme = $0 }
+        )
     }
 
     /// Preview is the only action that captures the screen.

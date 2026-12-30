@@ -8,6 +8,8 @@ import AppKit
 struct SettingsThemeEditor: View {
     @Binding var theme: String
     let themeStore: ThemeStore
+    var anchor: String = "appearance.themeEditor"
+    var fields: [String] = AppTheme.colorNames
 
     @State private var name = ""
     @State private var hexes: [String: String] = [:]
@@ -17,14 +19,14 @@ struct SettingsThemeEditor: View {
     @State private var status: String?
 
     var body: some View {
-        Section(header: SettingsSectionHeader(title: "Theme Editor", help: "Load Selected copies the selected theme into the fields below. Saving an existing theme writes a separate \"(Edited)\" copy, so the original stays untouched. Change the name to create a new theme instead.\nA field that is not a six-digit hex value turns red and blocks saving. Saving writes a TOML theme into ~/.config/spacemap/themes and selects it. Saving a bundled or installed theme creates an (Edited) copy; saving that copy updates it. External edits reload on Load Selected or the next Settings open.").settingsAnchor("appearance.themeEditor")) {
+        Section(header: SettingsSectionHeader(title: "Theme Editor", help: "Load Selected copies the selected theme into the fields below. Saving an existing theme writes a separate \"(Edited)\" copy, so the original stays untouched. Change the name to create a new theme instead.\nA field that is not a six-digit hex value turns red and blocks saving. Saving writes a TOML theme into ~/.config/spacemap/themes and selects it. Saving a bundled or installed theme creates an (Edited) copy; saving that copy updates it. External edits reload on Load Selected or the next Settings open.").settingsAnchor(anchor)) {
             HStack {
                 TextField("Theme Name", text: $name)
                 Button("Load Selected") { load(theme) }
                     .liquidGlassButtonStyle()
             }
 
-            ForEach(AppTheme.colorNames, id: \.self) { key in
+            ForEach(fields, id: \.self) { key in
                 HStack {
                     Text(label(for: key))
                     Spacer()
@@ -64,6 +66,9 @@ struct SettingsThemeEditor: View {
         case "cellBg": return "Cell Background"
         case "cellBgFocused": return "Cell Background Focused"
         case "dropTarget": return "Drop Target"
+        case "rect1": return "Rectangle 1"
+        case "rect2": return "Rectangle 2"
+        case "rect3": return "Rectangle 3"
         default: return key.capitalized
         }
     }

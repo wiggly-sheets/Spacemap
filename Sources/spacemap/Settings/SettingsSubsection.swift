@@ -42,7 +42,7 @@ extension SettingsSubsection {
         case "behavior.search": return "Search"
         case "behavior.feedback": return "Feedback"
         case "glyphStrip.general", "glyphStrip.contents": return "Contents"
-        case "glyphStrip.appearance", "glyphStrip.hover": return "Looks"
+        case "glyphStrip.appearance", "glyphStrip.themeEditor", "glyphStrip.hover": return "Looks"
         case "glyphStrip.clicks": return "Actions"
         case "behavior.hotkeys", "behavior.hudKeys": return "Shortcuts"
         case "general.permissions", "general.setup", "advanced.permissions": return "Setup"
@@ -191,6 +191,11 @@ extension SettingsView.SidebarSection {
                     id: "glyphStrip.appearance",
                     title: "Appearance",
                     keywords: ["glass", "theme", "clear", "regular", "tinted", "finish", "opacity", "border", "corner"]
+                ),
+                SettingsSubsection(
+                    id: "glyphStrip.themeEditor",
+                    title: "Theme",
+                    keywords: ["theme", "colour", "color", "hex", "editor"]
                 ),
                 SettingsSubsection(
                     id: "glyphStrip.hover",

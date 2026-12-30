@@ -8,6 +8,9 @@ extension GlyphStrip {
     /// nil for it so callers skip a layer instead of drawing black.
     static let noColor = "none"
 
+    /// Theme colours the strip actually draws with; the editor shows only these.
+    static let themeColorNames = ["background", "focused", "text", "cellBg"]
+
     /// Resolves a theme colour name to a drawable colour. `nil` for `noColor`,
     /// and `nil` for a name the theme does not define so callers fall back
     /// rather than drawing black.
