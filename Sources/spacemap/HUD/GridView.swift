@@ -92,7 +92,8 @@ struct GridView: View {
             HUDNoticeOverlay(state: noticeState, theme: resolvedTheme, fontName: state.config.hudFontName, overrideColor: hudTextOverride)
                 .padding(.bottom, effectivePadding)
         }
-        .animation(focusedSpaceTransition == .fade ? hudAnimation : nil, value: state.focusedIndex)
+        // Slide uses the same curve for cell focus colours as for the moving ring.
+        .animation(focusedSpaceTransition == .none ? nil : hudAnimation, value: state.focusedIndex)
         .animation(hudAnimation, value: state.spaces.count)
     }
     
@@ -177,7 +178,7 @@ struct GridView: View {
                     x: effectivePadding + CGFloat(column) * slotWidth,
                     y: effectivePadding + CGFloat(row) * slotHeight
                 )
-                .animation(focusedSpaceTransition == .slide ? hudAnimation : nil, value: state.focusedIndex)
+                .animation(hudAnimation, value: state.focusedIndex)
                 .allowsHitTesting(false)
         }
     }
